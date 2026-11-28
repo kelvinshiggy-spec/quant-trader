@@ -186,7 +186,7 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
 
     @app.get("/api/books")
     def books(user=Depends(auth)):
-        from ..books import BOOK_CAPITAL, DEMOTE, PROMOTE, SCHEMA
+        from ..books import DEMOTE, PROMOTE, SCHEMA
         for stmt in SCHEMA.strip().split(";"):  # the engine may not have created the table yet
             if stmt.strip():
                 db.execute(stmt)
@@ -207,13 +207,13 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
                    "trades": db.query("SELECT signal_strategy, underlying, contract, status, entry_time, entry_premium, "
                                       "last_bid, stop_premium, expiry, delta, exit_time, exit_premium, pnl, r, exit_reason "
                                       "FROM options_trades ORDER BY entry_time DESC LIMIT 50")}
-        return {"as_of": b.get("at"), "capital": BOOK_CAPITAL, "strategies": b.get("strategies", []), "options": options,
+        return {"as_of": b.get("at"), "capital": s.risk_ceiling.starting_capital, "strategies": b.get("strategies", []), "options": options,
                 "open": opens, "closed": closed, "promote_rule": PROMOTE, "demote_rule": DEMOTE,
                 "market": market_status(),
-                "note": ("Every strategy runs its own simulated $100 book on the same live prices, the same cost model "
+                "note": ("Every strategy runs its own simulated $%.0f book on the same live prices, the same cost model "
                          "and the same risk limits. Only validated, owner-approved experimental or forward-promoted "
                          "strategies place real paper orders. Promotion and demotion rules were fixed before any "
-                         "forward result was seen.")}
+                         "forward result was seen." % s.risk_ceiling.starting_capital)}
 
     @app.get("/api/positions")
     def positions(user=Depends(auth)):

@@ -135,7 +135,7 @@ async function renderBooks() {
     <div class="card"><h2>Open simulated trades</h2>${table([["Strategy", (r) => esc(r.strategy)], ["Symbol", (r) => esc(r.symbol)],
       ["Entry", (r) => num(r.entry_price)], ["Now", (r) => num(r.current_price)], ["Stop", (r) => num(r.stop)],
       ["P&L", (r) => `<span class="${sgn(r.pnl_now)}">${money(r.pnl_now)}</span>`], ["Since", (r) => esc((r.entry_time || "").slice(0, 16))]], d.open || [])}</div>
-    <div class="card"><h2>Options book (own $100)</h2><p class="muted small">Buys one call on each swing signal the bot trades,
+    <div class="card"><h2>Options book (own ${money(d.capital)})</h2><p class="muted small">Buys one call on each swing signal the bot trades,
       if a contract with 21-60 days and delta 0.3-0.7 fits half the book. Buys at the ask, sells at the bid; stop at half the premium.
       ${d.options && d.options.live ? "Places REAL PAPER orders on Alpaca (experimental)." : "Simulated only."} Last check: ${esc((d.options && d.options.last && d.options.last.at) || "-")}
       ${((d.options && d.options.last && d.options.last.log) || []).map((x) => esc(x.symbol + ": " + x.result)).join("; ")}</p>

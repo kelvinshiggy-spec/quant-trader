@@ -33,7 +33,7 @@ from .options_book import NAME as OPT_NAME, OptionsBook
 from .db import DB
 from .execution import TradeManager, TradePlan
 from .guardian import AccountState, CapitalGuardian, Proposal
-from .ledger import Ledger
+from .ledger import Ledger, top_up
 from .markettime import ET, PT, fmt_pt, now_utc, pt_schedule_for, session
 from .notify import Notifier
 from .regime import coarse, daily_regimes, describe_current
@@ -65,15 +65,24 @@ class Engine:
         self.limits = self._load_limits()
         led = self.db.kv_get("ledger")
         ledger = Ledger.from_dict(led) if led else Ledger(self.limits.starting_capital, settings.account_type)
+        self.marks = self.db.kv_get("marks", {})
+        dep = top_up(ledger, self.marks, self.limits.starting_capital) if led else 0.0
+        if dep:
+            self.db.kv_set("ledger", ledger.to_dict())
+            self.db.kv_set("marks", self.marks)
+            # keep the equity curve comparable: earlier points get the same deposit added
+            self.db.execute("UPDATE equity SET equity = equity + ?, cash = cash + ?, settled = settled + ?", (dep, dep, dep))
+            self.db.event("info", "capital", f"virtual capital raised by ${dep:.2f} to "
+                          f"${self.limits.starting_capital:.2f} (owner approved); not counted as profit")
         self.tm = TradeManager(self.broker, self.db, ledger, self.notify, clock=clock)
         self.guardian = CapitalGuardian(self.limits)
         self.costs = CostModel()
-        self.options = OptionsBook(self.db, self.broker, live=settings.options_paper_orders and settings.mode == "paper")
+        self.options = OptionsBook(self.db, self.broker, live=settings.options_paper_orders and settings.mode == "paper",
+                                   capital=self.limits.starting_capital)
         self._opt_managed = None
         self._upcoming_try = 0.0
         self.books = Books(self.db, self.limits, settings.account_type, self.costs)
         self._book_only: dict[str, list[dict]] = {}
-        self.marks = self.db.kv_get("marks", {})
         self.bars: dict[str, pd.DataFrame] = {}
         self.daily: dict[str, pd.DataFrame] = {}
         self._daily_asof: dict[str, dt.date] = {}   # day each symbol's daily bars were last refreshed
@@ -1174,11 +1183,11 @@ class Engine:
         o = self.options.stats()
         rows.append(dict(o, timeframe="1Day", asset_class="us_option",
                          description="One listed call (21-60 days, delta 0.3-0.7) on each swing signal the bot trades; "
-                                     "buys at the ask, sells at the bid, software stop at half the premium. Own $100.",
+                                     "buys at the ask, sells at the bid, software stop at half the premium. Own $%.0f." % self.options.capital,
                          research_status="forward test only",
                          forward="experimental (real paper orders)" if self.options.live else "testing (simulated only)",
-                         forward_why="Owner chose real paper option orders on 2026-11-27; own $100 ledger, never the "
-                                     "stock account's cash." if self.options.live else "Simulated only.",
+                         forward_why="Owner chose real paper option orders on 2026-11-27; own $%.0f ledger, never the "
+                                     "stock account's cash." % self.options.capital if self.options.live else "Simulated only.",
                          real_paper_orders=self.options.live,
                          holdout_mean_r=None, holdout_trades=None))
         opens = self.books.open_trades()

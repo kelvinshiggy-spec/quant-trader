@@ -24,7 +24,7 @@ import numpy as np
 from .config import RiskLimits
 from .costs import CostModel
 from .guardian import AccountState, CapitalGuardian, Proposal
-from .ledger import Ledger, LedgerViolation
+from .ledger import Ledger, LedgerViolation, top_up
 from .markettime import ET
 
 log = logging.getLogger("books")
@@ -65,7 +65,9 @@ def _holm(p: dict[str, float]) -> dict[str, float]:
 class Books:
     def __init__(self, db, limits: RiskLimits, account_type: str = "cash", costs: CostModel | None = None):
         self.db = db
-        self.limits = RiskLimits.from_dict({**limits.to_dict(), "starting_capital": BOOK_CAPITAL})
+        # each book gets the same capital as the main account (2026-11-28: owner raised it to $1000)
+        self.capital = float(limits.starting_capital or BOOK_CAPITAL)
+        self.limits = RiskLimits.from_dict(limits.to_dict())
         self.guardian = CapitalGuardian(self.limits)
         self.account_type = account_type
         self.costs = costs or CostModel()
@@ -80,8 +82,13 @@ class Books:
     def state(self, strategy: str) -> dict:
         st = self.db.kv_get(self._key(strategy))
         if not st:
-            st = {"ledger": Ledger(BOOK_CAPITAL, self.account_type).to_dict(), "marks": {}, "consec": 0,
+            st = {"ledger": Ledger(self.capital, self.account_type).to_dict(), "marks": {}, "consec": 0,
                   "last_loss_at": None, "created": None}
+        elif st["ledger"]["starting_cash"] < self.capital - 1e-9:
+            led = Ledger.from_dict(st["ledger"])
+            if top_up(led, st["marks"], self.capital):
+                st["ledger"] = led.to_dict()
+                self._save(strategy, st)
         return st
 
     def _save(self, strategy: str, st: dict) -> None:
@@ -274,7 +281,7 @@ class Books:
             r = np.array([c["r"] for c in closed if c["r"] is not None], dtype=float)
             wins, losses = r[r > 0].sum(), -r[r < 0].sum()
             out.append({
-                "strategy": name, "engine": engine, "equity": round(eq, 4), "return_pct": round((eq / BOOK_CAPITAL - 1) * 100, 3),
+                "strategy": name, "engine": engine, "equity": round(eq, 4), "return_pct": round((eq / Ledger.from_dict(st["ledger"]).starting_cash - 1) * 100, 3),
                 "realized": round(led.realized_pnl, 4), "fees": round(led.fees_paid, 4),
                 "closed_trades": int(len(r)), "open_trades": len(self.open_trades(name)),
                 "win_rate": round(float((r > 0).mean()) * 100, 1) if len(r) else None,

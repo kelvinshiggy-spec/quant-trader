@@ -38,6 +38,16 @@ def _ceiling(env: dict) -> str:
     if env.get("RISK_PER_TRADE_PCT"):
         # may only LOWER per-trade risk (2026-11-27: 0.25% so 8 swing positions fit the same $2 daily risk budget)
         lim.risk_per_trade_pct = min(lim.risk_per_trade_pct, float(env["RISK_PER_TRADE_PCT"]))
+    if env.get("STARTING_CAPITAL"):
+        # 2026-11-28: owner approved raising the virtual budget from $100 to $1000 (paper only). Percent limits scale
+        # with it; the few dollar-denominated thresholds are scaled by the same factor.
+        cap = float(env["STARTING_CAPITAL"])
+        if not 0 < cap <= 1000:
+            raise SystemExit("STARTING_CAPITAL must be between 0 and 1000 (the owner-approved budget)")
+        k = cap / lim.starting_capital
+        lim.starting_capital = cap
+        lim.profit_giveback_min_peak = round(lim.profit_giveback_min_peak * k, 2)
+        lim.principal_floor = round(lim.principal_floor * k, 2)
     return json.dumps(lim.to_dict(), separators=(",", ":"))
 
 

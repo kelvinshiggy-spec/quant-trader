@@ -204,6 +204,13 @@ class Ledger:
     def exposure(self, prices: dict[str, float]) -> float:
         return self.positions_value(prices) + self.reserved
 
+    def deposit(self, amount: float) -> None:
+        """Add (virtual) capital. Counts as starting cash, not as profit."""
+        if amount <= 0:
+            raise LedgerViolation("deposit must be positive")
+        self.starting_cash += amount
+        self.settled_cash += amount
+
     # ---------------- persistence ----------------
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -231,3 +238,19 @@ class Ledger:
         if self.reserved > self.total_cash + 1e-6:
             errs.append("reservations exceed cash")
         return errs
+
+
+MARK_KEYS = ("day_start", "week_start", "peak", "session_peak")
+
+
+def top_up(led: Ledger, marks: dict, target: float) -> float:
+    """Raise a ledger's capital to `target` (owner-approved budget change). Equity marks shift by the same
+    amount so the loss limits, drawdown and profit-giveback rules see no fake gain or loss. Returns the deposit."""
+    d = round(float(target) - float(led.starting_cash), 8)
+    if d <= 0:
+        return 0.0
+    led.deposit(d)
+    for k in MARK_KEYS:
+        if marks.get(k) is not None:
+            marks[k] = marks[k] + d
+    return d

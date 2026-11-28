@@ -36,7 +36,7 @@ import uuid
 import numpy as np
 
 from .books import _bootstrap_p
-from .ledger import Ledger, LedgerViolation
+from .ledger import Ledger, LedgerViolation, top_up
 from .markettime import ET
 
 log = logging.getLogger("options_book")
@@ -69,8 +69,9 @@ ORDER_TIMEOUT_S = 120
 
 
 class OptionsBook:
-    def __init__(self, db, broker=None, live: bool = False):
+    def __init__(self, db, broker=None, live: bool = False, capital: float = CAPITAL):
         self.db, self.broker, self.live = db, broker, live
+        self.capital = float(capital)
         for stmt in SCHEMA.strip().split(";"):
             if stmt.strip():
                 self.db.execute(stmt)
@@ -87,8 +88,13 @@ class OptionsBook:
     # ---------------------------------------------------------------- state
     def state(self) -> dict:
         st = self.db.kv_get("optbook") or {}
-        st.setdefault("ledger", Ledger(CAPITAL, "cash").to_dict())
+        st.setdefault("ledger", Ledger(self.capital, "cash").to_dict())
         st.setdefault("marks", {})
+        if st["ledger"]["starting_cash"] < self.capital - 1e-9:  # owner-approved budget increase
+            led = Ledger.from_dict(st["ledger"])
+            if top_up(led, st["marks"], self.capital):
+                st["ledger"] = led.to_dict()
+                self._save(st)
         return st
 
     def _save(self, st: dict) -> None:
@@ -104,7 +110,7 @@ class OptionsBook:
 
     def _mark(self, st: dict, eq: float) -> None:
         m = st["marks"]
-        m["peak"] = max(m.get("peak", CAPITAL), eq)
+        m["peak"] = max(m.get("peak", self.capital), eq)
         m["max_dd_pct"] = max(m.get("max_dd_pct", 0.0), (m["peak"] - eq) / m["peak"] * 100 if m["peak"] else 0.0)
 
     # ---------------------------------------------------------------- entries
@@ -319,7 +325,7 @@ class OptionsBook:
         closed = self.db.query("SELECT r FROM options_trades WHERE status='closed' AND exit_reason!='missing_position'")
         r = np.array([c["r"] for c in closed if c["r"] is not None], dtype=float)
         wins, losses = r[r > 0].sum(), -r[r < 0].sum()
-        return {"strategy": NAME, "engine": "options", "equity": round(eq, 4), "return_pct": round((eq / CAPITAL - 1) * 100, 3),
+        return {"strategy": NAME, "engine": "options", "equity": round(eq, 4), "return_pct": round((eq / led.starting_cash - 1) * 100, 3),
                 "realized": round(led.realized_pnl, 4), "fees": round(led.fees_paid, 4), "closed_trades": int(len(r)),
                 "open_trades": len(self.open_trades()),
                 "win_rate": round(float((r > 0).mean()) * 100, 1) if len(r) else None,
