@@ -39,7 +39,8 @@ def run(end: dt.date | None = None) -> dict:
     hd = HistoricalData(os.environ["ALPACA_PAPER_API_KEY"], os.environ["ALPACA_PAPER_API_SECRET"],
                         os.environ.get("QT_CACHE", "data/cache"), "sip")
     jobs = {"L3_btc_15m_trend": ("15Min", ["BTC/USD"]),
-            "L_crypto_trend": ("1Hour", ["BTC/USD", "ETH/USD", "SOL/USD", "PAXG/USD"])}
+            "L_crypto_trend": ("1Hour", ["BTC/USD", "ETH/USD", "SOL/USD", "PAXG/USD"]),
+            "L4_crypto_washout": ("1Hour", ["BTC/USD", "ETH/USD", "SOL/USD", "PAXG/USD"])}
     res = {}
     for name, (tf, syms) in jobs.items():
         fr = frames(hd, syms, tf, dt.date(2023, 10, 1), end)

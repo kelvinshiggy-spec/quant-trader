@@ -344,6 +344,29 @@ class CryptoMeanReversion(Strategy):
         return frame(f, cond, stop, target=f["ema24"], strength=50 - f["rsi14"])
 
 
+@dataclass
+class CryptoWashout(Strategy):
+    """Owner request 2026-11-28 ("place a couple of trades today" in a falling crypto market). Like
+    L2_crypto_reversion but WITHOUT the rising-trend filter: buys an hourly RSI washout once a green bar
+    prints, targets the 24-hour EMA. Alpaca crypto cannot be shorted, so this is the only falling-market setup.
+    Not tuned on any data."""
+    name: str = "L4_crypto_washout"
+    letter: str = "L"
+    timeframe: str = "1Hour"
+    asset_class: str = "crypto"
+    overnight: bool = True
+    description: str = "Hourly RSI(14) washout below 30 then a green bar, any trend; target EMA24, 2.5 ATR stop, max 2 days."
+    defaults: dict = field(default_factory=lambda: {"rsi": 30})
+
+    def exit_plan(self):
+        return ExitPlan(max_bars=48, flatten_eod=False)
+
+    def signals(self, f):
+        cond = (f["rsi14"].shift(1) < self.p("rsi")) & (f["close"] > f["open"]) & (f["ema24"] > f["close"])
+        stop = f["close"] - 2.5 * f["atr"]
+        return frame(f, cond, stop, target=f["ema24"], strength=50 - f["rsi14"])
+
+
 # ---------------- M. Swing (daily, multi-day) ----------------
 @dataclass
 class SwingPullback(Strategy):
@@ -532,6 +555,7 @@ ALL_STRATEGIES: list[type[Strategy]] = [
 BY_NAME = {cls().name: cls for cls in ALL_STRATEGIES}
 # live-only (forward tested in its book and on paper; the research runner has no 15-minute crypto dataset)
 BY_NAME[BTC15mTrend().name] = BTC15mTrend
+BY_NAME[CryptoWashout().name] = CryptoWashout
 
 
 def make(name: str, params: dict | None = None) -> Strategy:
