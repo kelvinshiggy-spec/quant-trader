@@ -104,6 +104,7 @@ class Settings:
     experimental_strategies: tuple = ()
     # owner override (paper only): trades although research REJECTED it; drops out if forward-demoted
     override_strategies: tuple = ()
+    test_trade: str = ""  # one-off owner-requested paper test trade, e.g. "BTC/USD" (placed once)
     options_paper_orders: bool = False  # owner 2026-11-27: real paper option orders, own $100 book
     # PAPER ONLY, owner request 2026-11-27: if no trade opened by FORCE_TRADE_AFTER_MIN minutes after the open,
     # take the best-ranked opportunity anyway (stop, guardian limits, $100 budget, flattened by the close).
@@ -210,6 +211,7 @@ def load_settings(env: dict | None = None, require_credentials: bool = True) -> 
         min_daily_trades=int(env.get("MIN_DAILY_TRADES", "0") or 0) if mode == "paper" else 0,
         force_trade_after_min=int(env.get("FORCE_TRADE_AFTER_MIN", "45") or 45),
         experimental_strategies=tuple(x.strip() for x in env.get("EXPERIMENTAL_STRATEGIES", "").split(",") if x.strip()),
+        test_trade=env.get("TEST_TRADE", "").strip(),
         options_paper_orders=_bool(env.get("OPTIONS_PAPER_ORDERS"), False),
         override_strategies=tuple(x.strip() for x in env.get("OVERRIDE_STRATEGIES", "").split(",") if x.strip()),
         notify_level=env.get("NOTIFY_LEVEL", "important").lower(),

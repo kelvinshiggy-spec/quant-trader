@@ -524,6 +524,10 @@ class Engine:
             if sym not in self.CRYPTO_CORE and adv < self.CRYPTO_MIN_ADV:
                 continue
             evaluated += 1
+            t = held.get(sym)
+            if t and t["strategy"] == self.TEST and tf == "1Hour":  # hourly bar for the test trade's 24 h exit
+                self.crypto_closed_bar[sym] = {"close": float(last["close"]), "atr": float(last["atr"]),
+                                               "exit_sig": False, "tf": tf, "bar_minutes": minutes}
             for r in strategies:
                 inst = r["_inst"]
                 if inst.universe and sym not in inst.universe:
@@ -573,6 +577,45 @@ class Engine:
                                                     "stop": o.stop, "spread_bps": round(o.spread_bps, 1),
                                                     "taken": bool(o.signal)} for o in opps],
                                        "strategies": [r["strategy"] for r in strategies]})
+
+    TEST = "TEST_one_off"
+
+    def one_off_test_trade(self, now: dt.datetime) -> None:
+        """PAPER ONLY, once per TEST_TRADE value (owner 2026-11-28: "Yes" to one guaranteed small crypto test trade).
+        No signal or edge behind it. Guardian-sized, stop 2.5 hourly ATR below, closed after 24 hours if the stop
+        is not hit. Tagged TEST_one_off so it is tracked apart from every strategy."""
+        sym = self.s.test_trade
+        if not sym or self.s.mode != "paper" or self.db.kv_get("test_trade_done") == sym or self.integrity:
+            return
+        if "/" in sym and not self.s.allow_crypto:
+            return
+        last = self.crypto_last.get(sym)
+        self.refresh_quotes([sym])
+        px = self.prices.get(sym)
+        if not last or not px:
+            return  # wait for the crypto scan to load bars and a quote
+        stop = px - max(2.5 * last["atr"], 0.01 * px)
+        spread = self.spreads.get(sym, 5.0)
+        cost_bps = self.costs.round_trip_bps("crypto", spread)
+        prop = Proposal(sym, "crypto", self.TEST, px, stop, cost_bps, spread, 0.0, last["atr"], 0.0, None)
+        d = self.guardian.evaluate(prop, self.account_state(now))
+        self.db.kv_set("test_trade_done", sym)  # one attempt only, whatever happens
+        if not d.approved:
+            self.db.event("important", "test_trade", f"one-off test trade {sym} blocked by guardian: {d.reasons}")
+            return
+        q = self.broker.latest_quotes([sym]).get(sym, {})
+        tid = now.strftime("%Y%m%d%H%M%S") + uuid.uuid4().hex[:6]
+        plan = TradePlan(
+            trade_id=tid, symbol=sym, asset_class="crypto", strategy=self.TEST, strategy_version="1",
+            notional=d.notional, entry_ref=q.get("ask") or px, stop=stop, target=None, trail_atr=0.0,
+            trail_activate_r=1.0, breakeven_r=0.0, max_bars=24, flatten_eod=False, atr=last["atr"], score=0.0,
+            regime="crypto", thesis="ONE-OFF TEST TRADE (owner request 2026-11-28; no signal, no edge)",
+            exit_plan="stop %.2f (2.5 hourly ATR); sold after 24 hours if the stop is not hit" % stop,
+            explanation={"guardian": d.to_dict(), "test_trade": True}, est_cost_bps=cost_bps,
+            planned_risk=d.risk_dollars, timeframe="1Hour")
+        if self.tm.open_trade(plan):
+            self.db.event("important", "test_trade", f"one-off TEST paper trade: BUY {sym} ~${d.notional:.2f}, stop {stop:.2f}")
+            self.notify("trade_open", f"One-off test paper trade: {sym} (no signal; owner request)")
 
     def crypto_manage(self, now: dt.datetime, regular_manager_runs: bool) -> None:
         """Stops/targets/trails for crypto books and real crypto paper trades every cycle, around the clock."""
@@ -995,6 +1038,7 @@ class Engine:
                 self.integrity.pop(f"stale:{s}", None)
         try:
             self.crypto_cycle(now)
+            self.one_off_test_trade(now)
             in_window = bool(sess) and sess[0] - dt.timedelta(minutes=30) <= now <= sess[1] + dt.timedelta(minutes=30)
             self.crypto_manage(now, in_window)
         except Exception:  # noqa: BLE001

@@ -137,3 +137,20 @@ def test_crypto_not_traded_without_owner_switch(tmp_path, monkeypatch):
     e = Engine(s, broker=b, db=db, hist=FakeHist(), notifier=lambda *a, **k: None, clock=lambda: t[0])
     e.startup(); e.cycle()
     assert db.one("SELECT COUNT(*) c FROM trades")["c"] == 0
+
+
+def test_one_off_test_trade_is_placed_once_with_stop(tmp_path, monkeypatch):
+    import qt.engine as engmod
+    for k in [k for k, v in library.BY_NAME.items() if v().timeframe in ("1Hour", "15Min")]:
+        monkeypatch.delitem(engmod.BY_NAME, k, raising=False)
+    s = settings(tmp_path, ALLOW_CRYPTO_EXECUTION="true", TEST_TRADE="BTC/USD")
+    t = [dt.datetime(2026, 11, 28, 15, 2, tzinfo=dt.timezone.utc)]
+    bars = _hourly(pd.Timestamp("2026-11-28 15:00", tz="UTC"))
+    monkeypatch.setitem(engmod.BY_NAME, "Z_crypto", CryptoAlways)  # gives the scan a strategy so bars load
+    b = SimBroker(prices={"BTC/USD": float(bars["close"].iloc[-2])}, now=t[0], bars_data={"BTC/USD": bars})
+    db = DB(s.db_path)
+    e = Engine(s, broker=b, db=db, hist=FakeHist(), notifier=lambda *a, **k: None, clock=lambda: t[0])
+    e.startup(); e.cycle(); e.cycle()
+    trs = db.query("SELECT * FROM trades WHERE strategy='TEST_one_off'")
+    assert len(trs) == 1 and trs[0]["thesis"].startswith("ONE-OFF TEST TRADE") and trs[0]["stop_price"] < b.prices["BTC/USD"]
+    assert trs[0]["planned_risk"] <= 0.5 + 1e-9
