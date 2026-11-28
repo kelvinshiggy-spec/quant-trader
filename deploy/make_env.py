@@ -71,6 +71,7 @@ def build(env: dict, overnight: bool, auto_approve: bool, experimental: str = ""
         # owner 2026-11-27: every strategy places real PAPER orders (ALL); options real paper orders, own $100
         "OVERRIDE_STRATEGIES": env.get("OVERRIDE_STRATEGIES", ""),
         "OPTIONS_PAPER_ORDERS": env.get("OPTIONS_PAPER_ORDERS", "false"),   # owner-approved, unvalidated, paper only
+        "TEST_TRADE": env.get("TEST_TRADE", ""),  # one-off owner test trade; placed once per value
         "MIN_DAILY_TRADES": str(min_daily_trades),  # paper only; ignored in live mode
         "SWING_WIDE_UNIVERSE": env.get("SWING_WIDE_UNIVERSE", "0"),
         # owner-approved risk ceiling; only fields the owner changed differ from the spec defaults
