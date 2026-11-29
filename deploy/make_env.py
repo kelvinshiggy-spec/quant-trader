@@ -94,7 +94,7 @@ def build(env: dict, overnight: bool, auto_approve: bool, experimental: str = ""
         "TELEGRAM_BOT_TOKEN": env.get("TELEGRAM_BOT_TOKEN", ""),
         "TELEGRAM_CHAT_ID": env.get("TELEGRAM_CHAT_ID", ""),
         "RESEARCH_WORKERS": "1",
-        "RESEARCH_MEM_LIMIT": "900m",
+        "RESEARCH_MEM_LIMIT": "600m",  # 2026-11-29: 900m pushed the 1 GB server into swap
     }
     for k, v in lines.items():
         if "\n" in v:

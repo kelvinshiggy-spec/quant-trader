@@ -43,8 +43,10 @@ services:
     command: ["nice", "-n", "15", "python", "-m", "qt.research.scheduler"]
     environment:
       RESEARCH_WORKERS: "${RESEARCH_WORKERS:-1}"
-    mem_limit: "${RESEARCH_MEM_LIMIT:-900m}"
-    cpus: 1.0
+    # 2026-11-29: at 900m/1 CPU the weekly run pushed the 1 GB server into heavy swap and starved DNS lookups,
+    # so the engine lost Alpaca for minutes at a time. Research is allowed to be slow; trading is not.
+    mem_limit: "${RESEARCH_MEM_LIMIT:-600m}"
+    cpus: 0.5
     healthcheck:
       test: ["CMD", "python", "-m", "qt.healthcheck", "research"]
       interval: 300s
@@ -67,6 +69,7 @@ services:
     environment:
       AUTOHEAL_CONTAINER_LABEL: autoheal
       AUTOHEAL_INTERVAL: "30"
+      CURL_TIMEOUT: "90"   # a slow Docker API under load made autoheal exit (curl code 28) instead of waiting
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 

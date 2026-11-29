@@ -12,6 +12,10 @@ OUT=$(mktemp)
 # On failure the api container is restarted once and the test repeated; failures are logged as events.
 # right after a deploy the api is still starting: give it up to 2 minutes before testing (no false alarm)
 for _ in $(seq 1 24); do curl -s -m 5 -o /dev/null http://127.0.0.1:8080/api/health && break; sleep 5; done
+# restart any service that exited and was not brought back (e.g. autoheal exited 2026-11-29 and stayed down)
+if docker compose ps -a --format '{{.Name}} {{.State}}' | grep -q ' exited'; then
+  docker compose up -d --no-build --no-recreate >/dev/null 2>&1 || true
+fi
 SELFTEST=$(docker compose exec -T api python -m qt.api.selftest --record 2>&1)
 if ! echo "$SELFTEST" | grep -q "dashboard_selftest: OK"; then
   docker compose restart api >/dev/null 2>&1 || true
