@@ -58,6 +58,7 @@ def main():
     workers = int(os.environ.get("RESEARCH_WORKERS", "1"))
     symbols = [x for x in os.environ.get("RESEARCH_SYMBOLS", "").split(",") if x] or None
     from .runner import run
+    auto = os.environ.get("RESEARCH_AUTO", "false").strip().lower() in ("1", "true", "yes")
     while True:
         try:
             db.heartbeat("research", "idle")
@@ -69,7 +70,9 @@ def main():
             # WEEKLY on a non-trading day (2026-11-28): a full run takes 15+ hours on the small server and starved
             # the engine and dashboard of CPU when it ran nightly. The forward books select strategies daily.
             last_d = dt.date.fromisoformat(last) if last else dt.date(2000, 1, 1)
-            due_nightly = sess is None and (today - last_d).days >= 6
+            # 2026-11-30: even weekly, the run swapped the 1 GB server so hard that it missed Monday's open. Scheduled
+            # runs are now OFF unless RESEARCH_AUTO=true (a bigger machine); a run requested from the dashboard still runs.
+            due_nightly = auto and sess is None and (today - last_d).days >= 6
             if db.kv_get("backup_last_day", "") != today.isoformat() and (sess is None or now > sess[1]):
                 p = backup(db, s.data_dir)
                 db.kv_set("backup_last_day", today.isoformat())

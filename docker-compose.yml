@@ -46,6 +46,7 @@ services:
     # 2026-11-29: at 900m/1 CPU the weekly run pushed the 1 GB server into heavy swap and starved DNS lookups,
     # so the engine lost Alpaca for minutes at a time. Research is allowed to be slow; trading is not.
     mem_limit: "${RESEARCH_MEM_LIMIT:-600m}"
+    memswap_limit: "${RESEARCH_MEM_LIMIT:-600m}"   # no swap for research: it must not push the engine into swap
     cpus: 0.5
     healthcheck:
       test: ["CMD", "python", "-m", "qt.healthcheck", "research"]
