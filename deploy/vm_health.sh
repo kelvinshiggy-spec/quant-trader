@@ -41,7 +41,7 @@ fi
   echo "--- dashboard self-test (details)"
   echo "$SELFTEST"
   echo "--- heartbeats and recent events (database)"
-  docker compose exec -T api python - <<'PY' 2>&1 | tail -40
+  docker compose exec -T api python - <<'PY' 2>&1 | tail -80
 import sqlite3
 c = sqlite3.connect("file:/app/data/qt.db?mode=ro", uri=True, timeout=5)
 for r in c.execute("SELECT component, ts, status FROM heartbeats"):
@@ -75,7 +75,8 @@ for r in c.execute("SELECT strategy, status, COUNT(*) FROM opportunities WHERE t
 for r in c.execute("SELECT ts, symbol, strategy, status, round(score,1), substr(reason, 1, 160) FROM opportunities "
                    "WHERE ts >= date('now') AND status != 'REJECT' ORDER BY score DESC LIMIT 8"):
     print("top", *r)
-for r in c.execute("SELECT symbol, strategy, status, notional, entry_price, stop_price FROM trades "
+for r in c.execute("SELECT symbol, strategy, status, notional, entry_price, stop_price, exit_price, "
+                   "round(COALESCE(pnl, 0), 2), exit_reason, entry_time, exit_time FROM trades "
                    "WHERE status IN ('open', 'pending') OR session >= date('now')"):
     print("trade", *r)
 PY
