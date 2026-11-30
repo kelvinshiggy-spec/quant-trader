@@ -18,7 +18,9 @@ if docker compose ps -a --format '{{.Name}} {{.State}}' | grep -q ' exited'; the
 fi
 SELFTEST=$(docker compose exec -T api python -m qt.api.selftest --record 2>&1)
 if ! echo "$SELFTEST" | grep -q "dashboard_selftest: OK"; then
-  docker compose restart api >/dev/null 2>&1 || true
+  # recreate rather than restart: after a forced reboot "exec" into the old api container failed with a missing
+  # overlayfs path (2026-11-30), and a plain restart kept that broken container
+  docker compose up -d --no-build --no-deps --force-recreate api >/dev/null 2>&1 || true
   for _ in $(seq 1 12); do sleep 10; curl -s -m 5 -o /dev/null http://127.0.0.1:8080/api/health && break; done
   SELFTEST="$SELFTEST
 after restarting api:
