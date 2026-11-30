@@ -49,6 +49,7 @@ BAR_MIN = 5
 # owner "minimize risk": an override (research-rejected) strategy stops placing paper orders once its forward
 # book has 15 closed trades with an average R at or below 0 (fixed 2026-11-27, before any forward result)
 OVERRIDE_CUT = {"min_trades": 15, "max_mean_r": 0.0}
+WIDE_QUOTE_BPS = 100.0  # quotes wider than this are not used as prices
 VERSION = "1.0.0"
 
 
@@ -230,8 +231,13 @@ class Engine:
             bid, ask = v.get("bid") or 0, v.get("ask") or 0
             if bid > 0 and ask > 0 and ask >= bid:
                 mid = (bid + ask) / 2
-                self.prices[s] = mid
                 self.spreads[s] = (ask - bid) / mid * 1e4
+                # 2026-11-30: a one-sided IEX quote on PANW (mid 1.4% under the real price) fired the software stop.
+                # A quote wider than WIDE_QUOTE_BPS is not a price: keep the last good one (entries still see the
+                # wide spread and the price ages into "stale", which blocks new entries on that symbol).
+                if self.spreads[s] > WIDE_QUOTE_BPS:
+                    continue
+                self.prices[s] = mid
                 self.quote_ts[s] = v.get("ts") or self.clock()
 
     def ensure_daily(self, today: dt.date) -> None:

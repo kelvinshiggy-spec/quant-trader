@@ -57,3 +57,15 @@ def test_books_and_options_top_up(tmp_path):
     assert b2.stats()[0]["return_pct"] == 0.0
     ob2 = OptionsBook(db, capital=1000.0)
     assert ob2.state()["ledger"]["starting_cash"] == 1000.0 and ob2.stats()["return_pct"] == 0.0
+
+
+def test_wide_quote_is_not_used_as_price(tmp_path, monkeypatch):
+    """2026-11-30: a one-sided IEX quote (mid 1.4% under the market) fired PANW's software stop."""
+    e, _ = make(tmp_path, monkeypatch)
+    e.prices["PANW"] = 409.0
+    monkeypatch.setattr(e.broker, "latest_quotes", lambda syms: {"PANW": {"bid": 397.5, "ask": 409.2}})
+    e.refresh_quotes(["PANW"])
+    assert e.prices["PANW"] == 409.0 and e.spreads["PANW"] > 100
+    monkeypatch.setattr(e.broker, "latest_quotes", lambda syms: {"PANW": {"bid": 408.9, "ask": 409.1}})
+    e.refresh_quotes(["PANW"])
+    assert e.prices["PANW"] == 409.0 and e.spreads["PANW"] < 10
