@@ -1,204 +1,161 @@
 {
  "reference_account": 50000,
- "account_label": "$50k margin account, 0.5% risk/trade, max 10 positions",
- "window": "2026-06-25 to 2026-11-30 (110 trading days)",
+ "account_label": "$50k margin account, 0.5% risk/trade, max 10 positions, measured spreads",
+ "window": "recent 110 trading days (2026-06-25 to 2026-11-30); ranked by 2024-Jun 2026 results",
  "variants": [
   {
-   "name": "gap_fade|gap=0.05",
-   "trades": 366,
-   "win_rate": 0.44808743169398907,
-   "pf": 1.1023022851159838,
-   "avg_day": -14.081443521120312,
-   "avg_week": -64.53994947180144,
-   "pct_profit_days": 0.42727272727272725,
-   "max_dd": -3024.1975067721633,
-   "status": "FAIL"
+   "name": "1b:gap_fade|gap=0.05",
+   "trades": 144,
+   "win_rate": 0.4027777777777778,
+   "pf": 0.6293262944920044,
+   "avg_day": -31.888408141727453,
+   "avg_week": -146.15520398291756,
+   "pct_profit_days": 0.22727272727272727,
+   "max_dd": -4219.434754482571,
+   "status": "FAIL (2024-26: -2.6 bps/trade)"
   },
   {
-   "name": "gap_fade|gap=0.03",
-   "trades": 518,
-   "win_rate": 0.4420849420849421,
-   "pf": 1.0948723974988808,
-   "avg_day": -8.025369215093072,
-   "avg_week": -36.78294223584327,
-   "pct_profit_days": 0.42727272727272725,
-   "max_dd": -4235.526365387541,
-   "status": "FAIL"
-  },
-  {
-   "name": "orb5|stop=0.5",
-   "trades": 2094,
-   "win_rate": 0.4049665711556829,
-   "pf": 0.9672562180372359,
-   "avg_day": -92.42459523247143,
-   "avg_week": -423.61272814882744,
-   "pct_profit_days": 0.4,
-   "max_dd": -18040.304571029665,
-   "status": "FAIL"
-  },
-  {
-   "name": "orb15_or|tr=0",
-   "trades": 1783,
-   "win_rate": 0.45653393157599553,
-   "pf": 0.9358300476139003,
-   "avg_day": -75.5296158676469,
-   "avg_week": -346.1774060600481,
-   "pct_profit_days": 0.38181818181818183,
-   "max_dd": -13631.135215147055,
-   "status": "FAIL"
-  },
-  {
-   "name": "orb15_or|tr=2",
-   "trades": 1783,
-   "win_rate": 0.45933819405496357,
-   "pf": 0.9195596833210864,
-   "avg_day": -85.3769908919665,
-   "avg_week": -391.3112082548464,
+   "name": "1b:orb5|stop=0.5",
+   "trades": 2123,
+   "win_rate": 0.45077720207253885,
+   "pf": 0.9823687675163251,
+   "avg_day": -157.24814632478268,
+   "avg_week": -720.7206706552539,
    "pct_profit_days": 0.4090909090909091,
-   "max_dd": -14744.731741621956,
-   "status": "FAIL"
+   "max_dd": -20402.031342871906,
+   "status": "FAIL (2024-26: -4.5 bps/trade)"
   },
   {
-   "name": "vwap_pb",
-   "trades": 735,
-   "win_rate": 0.5414965986394558,
-   "pf": 0.8538200205158237,
-   "avg_day": -74.1587320484585,
-   "avg_week": -339.8941885554349,
-   "pct_profit_days": 0.44545454545454544,
-   "max_dd": -9853.35950299554,
-   "status": "FAIL"
+   "name": "1b:orb5|stop=0.25",
+   "trades": 2123,
+   "win_rate": 0.32642487046632124,
+   "pf": 0.9017499665083724,
+   "avg_day": -187.0693312665572,
+   "avg_week": -857.4011016383871,
+   "pct_profit_days": 0.35454545454545455,
+   "max_dd": -25318.380528551726,
+   "status": "FAIL (2024-26: -5.9 bps/trade)"
   },
   {
-   "name": "washout|k=1.5",
-   "trades": 336,
-   "win_rate": 0.3958333333333333,
-   "pf": 0.8229521633627512,
-   "avg_day": -99.99045284664712,
-   "avg_week": -458.2895755471327,
-   "pct_profit_days": 0.3,
-   "max_dd": -11165.222382851314,
-   "status": "FAIL"
+   "name": "1b:sweep",
+   "trades": 328,
+   "win_rate": 0.3719512195121951,
+   "pf": 0.696173168498934,
+   "avg_day": -170.1209199173161,
+   "avg_week": -779.7208829543655,
+   "pct_profit_days": 0.37272727272727274,
+   "max_dd": -17179.63987159751,
+   "status": "FAIL (2024-26: -7.8 bps/trade)"
   },
   {
-   "name": "hod_cont|move=0.5",
-   "trades": 1376,
-   "win_rate": 0.407703488372093,
-   "pf": 0.7640552804725105,
-   "avg_day": -189.62546940381978,
-   "avg_week": -869.1167347675073,
+   "name": "etf:last30|XLU",
+   "trades": 109,
+   "win_rate": 0.3853211009174312,
+   "pf": 0.5234449843488664,
+   "avg_day": -13.069432681477299,
+   "avg_week": -59.90156645677096,
    "pct_profit_days": 0.38181818181818183,
-   "max_dd": -21061.1562845335,
-   "status": "FAIL"
+   "max_dd": -1531.9871905537848,
+   "status": "FAIL (2024-26: -7.9 bps/trade)"
   },
   {
-   "name": "hod_cont|move=1.0",
-   "trades": 785,
-   "win_rate": 0.41146496815286626,
-   "pf": 0.714897955197273,
-   "avg_day": -134.58794210251273,
-   "avg_week": -616.8614013031832,
-   "pct_profit_days": 0.44545454545454544,
-   "max_dd": -14550.428434236905,
-   "status": "FAIL"
+   "name": "1b:gap_fade|gap=0.03",
+   "trades": 273,
+   "win_rate": 0.38461538461538464,
+   "pf": 0.6147084406391529,
+   "avg_day": -61.99113115201499,
+   "avg_week": -284.12601778006876,
+   "pct_profit_days": 0.23636363636363636,
+   "max_dd": -8558.1823253311,
+   "status": "FAIL (2024-26: -7.9 bps/trade)"
   },
   {
-   "name": "orb5|stop=0.25",
-   "trades": 2094,
-   "win_rate": 0.24212034383954154,
-   "pf": 0.690141798800491,
-   "avg_day": -497.6733153308022,
-   "avg_week": -2281.002695266177,
-   "pct_profit_days": 0.2818181818181818,
-   "max_dd": -60767.47316059795,
-   "status": "FAIL"
+   "name": "1b:orb15_or|tr=0",
+   "trades": 1804,
+   "win_rate": 0.4351441241685144,
+   "pf": 0.847453167701055,
+   "avg_day": -196.50313861537705,
+   "avg_week": -900.6393853204783,
+   "pct_profit_days": 0.38181818181818183,
+   "max_dd": -21084.25383028076,
+   "status": "FAIL (2024-26: -8.2 bps/trade)"
   },
   {
-   "name": "washout|k=2.0",
-   "trades": 177,
-   "win_rate": 0.3728813559322034,
-   "pf": 0.5930489709217946,
-   "avg_day": -68.53021401055591,
-   "avg_week": -314.09681421504797,
-   "pct_profit_days": 0.2,
-   "max_dd": -7604.194070960429,
-   "status": "FAIL"
-  },
-  {
-   "name": "orb5|stop=0.1",
-   "trades": 2094,
-   "win_rate": 0.08930276981852914,
-   "pf": 0.442534097776405,
-   "avg_day": -692.4100465718561,
-   "avg_week": -3173.546046787674,
-   "pct_profit_days": 0.20909090909090908,
-   "max_dd": -76020.90685982448,
-   "status": "FAIL"
+   "name": "1b:hod_cont|move=1.0",
+   "trades": 389,
+   "win_rate": 0.4087403598971722,
+   "pf": 0.6852980814948733,
+   "avg_day": -83.85831389626505,
+   "avg_week": -384.35060535788153,
+   "pct_profit_days": 0.36363636363636365,
+   "max_dd": -10632.59593763749,
+   "status": "FAIL (2024-26: -8.6 bps/trade)"
   }
  ],
  "hours": [
   {
    "bucket": "9:00-9:59 ET",
-   "n": 8040,
-   "bps": -18.756999049686637
+   "n": 24957,
+   "bps": -18.7344626679331
   },
   {
    "bucket": "10:00-10:59 ET",
-   "n": 3417,
-   "bps": -22.411024386339047
+   "n": 9584,
+   "bps": -20.04376236965168
   },
   {
    "bucket": "11:00-11:59 ET",
-   "n": 1268,
-   "bps": -19.48553810365392
+   "n": 3191,
+   "bps": -26.747245917646
   },
   {
    "bucket": "12:00-12:59 ET",
-   "n": 593,
-   "bps": -25.66457847184691
+   "n": 1602,
+   "bps": -16.01138763963628
   },
   {
    "bucket": "13:00-13:59 ET",
-   "n": 436,
-   "bps": -7.178557083352328
+   "n": 1061,
+   "bps": -12.815886075659698
   },
   {
    "bucket": "14:00-14:59 ET",
-   "n": 267,
-   "bps": 17.021332899205618
+   "n": 850,
+   "bps": -4.816659106493093
   },
   {
    "bucket": "15:00-15:59 ET",
-   "n": 120,
-   "bps": -4.472335416288718
+   "n": 1827,
+   "bps": -9.10031340742085
   }
  ],
  "liquidity": [
   {
    "bucket": "ADV < $50M",
-   "n": 3352,
-   "bps": -47.682722372113005
+   "n": 3445,
+   "bps": -59.95323584059972
   },
   {
    "bucket": "ADV $50-200M",
-   "n": 6051,
-   "bps": -18.718300462183844
+   "n": 6216,
+   "bps": -28.529995701010225
   },
   {
    "bucket": "ADV $200M-1B",
-   "n": 3845,
-   "bps": 0.14561235539674042
+   "n": 15231,
+   "bps": -14.270471553035177
   },
   {
    "bucket": "ADV > $1B",
-   "n": 893,
-   "bps": 6.8350578840413485
+   "n": 18180,
+   "bps": -11.206781796797669
   }
  ],
  "forward_start": "2026-12-01",
+ "n_quotes": 889,
  "verdict": "NOT PROFITABLE - FURTHER DEVELOPMENT REQUIRED",
- "verdict_date": "Preliminary, 2026-12-01",
- "summary": "No day-trading or scalping strategy is profitable after costs on the last 110 trading days. Lead to test: only very liquid in-play stocks (ADV > $1B) were positive. Real bid/ask spreads at entry are wider than the cost model, so true results are somewhat worse.",
- "capital_needed": "None yet (no edge). If an edge validates: ~$50k-100k; never below $25k (PDT rule)",
- "requirements": "1) Pass on 2024 - Jun 2026 development data: >= 200 trades, profit factor >= 1.1 at 2x costs, Holm-adjusted p <= 0.05. 2) Hold up on the last 110 days. 3) >= 20 forward trading days and >= 100 trades, profitable, with real paper fills inside the cost model. 4) Go-live proposal with capital and maximum loss limits, approved by Kelvin."
+ "verdict_date": "Updated 2026-12-01 after 2024-2026 validation",
+ "summary": "54 day-trading variants (7 strategy families x 3 scanner universes + 14 ETFs), 2024 to Jun 2026 then the recent 110 days, with real bid/ask spreads: none passed. The best (5-min opening range breakout on in-play stocks trading > $1B/day) has a real but tiny edge before costs (+7 bps per trade) that costs (8-11 bps per round trip) wipe out.",
+ "capital_needed": "Not reachable with any tested strategy. $100/day = 0.2%/day on $50k (~50%/year), well beyond the measured edges.",
+ "requirements": "A strategy must pass on 2024 - Jun 2026 data (>= 200 trades, profit factor >= 1.1 with real spreads and at 2x costs, Holm-adjusted p <= 0.05), hold up on the recent 110 days, then show >= 20 forward days and >= 100 trades profitable with real paper fills. Then a go-live proposal with capital and maximum loss limits for Kelvin's approval. No strategy is at step 1 yet."
 }
