@@ -27,7 +27,7 @@ log = logging.getLogger("daytrade-forward")
 FWD = ROOT / 'forward'
 FIRST_FORWARD_DAY = dt.date(2026, 12, 1)
 ORB_VARIANTS = {'orb5|stop=0.1': 0.10, 'orb5|stop=0.25': 0.25, 'orb5|stop=0.5': 0.50}
-SIZES = (5000, 10000, 25000, 50000, 100000)
+SIZES = (1000, 2500, 5000, 10000, 20000, 25000, 40000, 50000, 100000)
 
 
 def _z(ts):
