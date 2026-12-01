@@ -11,8 +11,8 @@ from qt.daytrade.orb import load_min1, side_cost_bps
 from qt.daytrade.fetch import ROOT
 
 
-def run(sym='SPY', stress=1.0):
-    days = sorted(p.stem for p in (ROOT / 'min1').glob('*.parquet'))
+def run(sym='SPY', stress=1.0, days=None):
+    days = days or sorted(p.stem for p in (ROOT / 'min1').glob('*.parquet'))
     mats = {}
     for d in days:
         b = load_min1(d); b = b[b['symbol'] == sym].sort_values('t')

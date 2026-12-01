@@ -19,7 +19,7 @@ import pandas as pd
 import requests
 
 BASE = "https://data.alpaca.markets/v2/stocks/bars"
-ROOT = Path("data/dt")
+ROOT = Path(os.environ.get("QT_DT_ROOT", "data/dt"))
 
 
 class Limiter:

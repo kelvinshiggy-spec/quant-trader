@@ -7,9 +7,17 @@ sys.path.insert(0, '.')
 from qt.daytrade.fetch import get_bars, ROOT
 
 
-def picks(top_rv=20, top_gap=10):
-    pf = pd.read_parquet(ROOT / 'prefilter.parquet')
-    o5 = pd.concat([pd.read_parquet(p).assign(date=pd.Timestamp(p.stem).date()) for p in sorted((ROOT / 'open5').glob('*.parquet'))])
+def load_open5(days=None):
+    fs = sorted((ROOT / 'open5').glob('*.parquet'))
+    if days is not None:
+        want = {str(d) for d in days}
+        fs = [p for p in fs if p.stem in want]
+    return pd.concat([pd.read_parquet(p).assign(date=pd.Timestamp(p.stem).date()) for p in fs])
+
+
+def picks(top_rv=20, top_gap=10, pf=None, o5=None):
+    pf = pd.read_parquet(ROOT / 'prefilter.parquet') if pf is None else pf
+    o5 = load_open5() if o5 is None else o5
     o5 = o5.sort_values(['symbol', 'date'])
     o5['avg5'] = o5.groupby('symbol')['v'].transform(lambda s: s.shift(1).rolling(14, min_periods=10).mean())
     o5['relvol'] = o5['v'] / o5['avg5']

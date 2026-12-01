@@ -39,3 +39,10 @@ A strategy that fails is reported as failed. Rules are not loosened after seeing
 ## Account sizes
 $5k, $10k (cash account: long only, 1x), $25k, $50k, $100k (margin: 4x intraday, shorts if easy-to-borrow);
 0.5% risk per trade, max 10 open positions, per-position participation <= 0.2% of ADV, daily stop -2%.
+
+## Addendum 2026-12-01 ~14:40 UTC (before any DEV result was seen)
+TEST-window breakdown showed a liquidity gradient (mean net per trade: ADV$ < $50M -48 bps, $50-200M -19 bps,
+$200M-1B 0 bps, > $1B +7 bps). Hypothesis H1: restricting the scanner picks to ADV$ >= $1B (and, separately,
+>= $200M) makes the setups profitable. Because H1 was found on TEST, it is judged on DEV only (Holm family grows to
+16 x 3 liquidity filters = 48 tests); TEST numbers for H1 are not evidence. Scanner for H1: same rules, liquidity
+filter applied before ranking (top 20 relvol + top 10 gaps among liquid names).
