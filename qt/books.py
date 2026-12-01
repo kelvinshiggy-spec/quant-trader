@@ -53,6 +53,20 @@ def _bootstrap_p(r: np.ndarray, n_boot: int = 4000, seed: int = 7) -> float:
     return float((means <= 0).mean())
 
 
+def verdict(n: int, mean_r, p, pf) -> str:
+    """Plain-language 'can we judge this strategy yet?' (2026-12-01, owner wants to see the best strategy fast).
+    Uses the pre-registered promotion minimum; the significance test is the bootstrap p-value of mean R > 0
+    (unadjusted here; promotion itself still requires the Holm-adjusted p across all strategies)."""
+    need = PROMOTE["min_trades"]
+    if n < need:
+        return f"Too early: {n} of {need} trades"
+    if mean_r is None or mean_r <= 0:
+        return "No edge: losing on average"
+    if p is not None and p <= PROMOTE["max_holm_p"] and (pf or 0) >= PROMOTE["min_pf"]:
+        return f"Likely edge (p={p:.3f})"
+    return f"Not proven yet (p={p:.2f})" if p is not None else "Not proven yet"
+
+
 def _holm(p: dict[str, float]) -> dict[str, float]:
     items = sorted(p.items(), key=lambda x: x[1])
     m, out, run = len(items), {}, 0.0
@@ -289,6 +303,8 @@ class Books:
                 "profit_factor": round(float(wins / losses), 2) if losses > 0 else (None if not len(r) else 99.0),  # 99 = no losers
                 "max_dd_pct": round(st["marks"].get("max_dd_pct", 0.0), 2), "p_value": round(_bootstrap_p(r), 4) if len(r) >= 2 else None,
                 "since": st.get("created")})
+            out[-1]["verdict"] = verdict(out[-1]["closed_trades"], out[-1]["mean_r"], out[-1]["p_value"],
+                                         out[-1]["profit_factor"])
         return out
 
     def evaluate(self, now: dt.datetime) -> dict:

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import logging
 import signal
 import threading
@@ -443,7 +444,9 @@ class Engine:
     # ------------------------------------------------------------ crypto (24/7, hourly)
     CRYPTO_CORE = ("BTC/USD", "ETH/USD", "SOL/USD", "PAXG/USD")  # PAXG = tokenised gold
     STABLECOINS = ("USDC", "USDT", "USDG", "DAI", "PYUSD", "TUSD", "BUSD", "FDUSD", "USDP")
-    CRYPTO_MIN_ADV = 500_000.0  # $/day; thinner pairs have spreads that eat any edge
+    # $/day; thinner pairs have spreads that eat any edge. 2026-12-01: configurable (CRYPTO_MIN_ADV) so more pairs
+    # can be traded for more forward data; the live spread check (max_spread_bps) still rejects wide markets.
+    CRYPTO_MIN_ADV = float(os.environ.get("CRYPTO_MIN_ADV", "500000") or 500000)
 
     def crypto_universe(self, today: dt.date) -> list[str]:
         if self._crypto_universe_date == today and self._crypto_universe:
@@ -1206,7 +1209,7 @@ class Engine:
             snaps = self.broker.snapshots(syms)
             ranked = stage1_rank(snaps, {u["symbol"]: u["adv"] for u in self.universe}, now, open_, close_)
             held = [t["symbol"] for t in self.tm.active_trades()]
-            self.watchlist = choose_watchlist(ranked, held, 30)
+            self.watchlist = choose_watchlist(ranked, held, self.s.watchlist_size)
             self.db.kv_set("watchlist", self.watchlist)
             self.db.kv_set("stage1", {"ts": now.isoformat(), "scanned": len(snaps),
                                       "top": ranked.head(30).replace({np.nan: None}).to_dict("records") if not ranked.empty else []})

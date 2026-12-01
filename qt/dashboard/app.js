@@ -127,7 +127,10 @@ async function renderBooks() {
     ${table([["Strategy", (r) => esc(r.strategy)], ["Engine", (r) => esc(eng(r.engine))],
       ["Equity", (r) => `${money(r.equity)} <span class="${sgn(r.return_pct)}">(${pct(r.return_pct)})</span>`],
       ["Trades", (r) => r.closed_trades + (r.open_trades ? ` (+${r.open_trades} open)` : "") + (r.mean_r === null ? "" : `, avg ${num(r.mean_r)}R`)],
+      ["Enough data?", (r) => esc(r.verdict || "-")],
       ["Status", (r) => `<span class="tag">${esc(r.forward)}</span> ${r.real_paper_orders ? "real paper orders" : "book only"}`]], rows, true)}
+    <p class="muted small">"Enough data?" needs ${esc(pr.min_trades)} closed trades before judging. "Likely edge" means average R above 0 with
+      p at most ${esc(pr.max_holm_p)} (bootstrap test) and profit factor at least ${esc(pr.min_pf)}. Results on paper are not a promise for real money.</p>
     <p class="muted small">Tap a strategy for win rate, profit factor, drawdown and research results.</p>
     <p class="muted small">Promotion needs at least ${esc(pr.min_trades)} forward trades, Holm-adjusted p at most ${esc(pr.max_holm_p)}, profit factor at least
       ${esc(pr.min_pf)}, average R at least ${esc(pr.min_mean_r)} and a positive return. Demotion after ${esc(dr.min_trades)} trades if average R is at or below

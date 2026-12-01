@@ -33,11 +33,22 @@ def _ceiling(env: dict) -> str:
     import json
     from qt.config import RiskLimits
     lim = RiskLimits()
-    if env.get("MAX_POSITIONS"):
-        lim.max_positions = int(env["MAX_POSITIONS"])  # 2026-11-27: owner approved 8 (per-trade risk unchanged)
-    if env.get("RISK_PER_TRADE_PCT"):
-        # may only LOWER per-trade risk (2026-11-27: 0.25% so 8 swing positions fit the same $2 daily risk budget)
-        lim.risk_per_trade_pct = min(lim.risk_per_trade_pct, float(env["RISK_PER_TRADE_PCT"]))
+    # Owner-approved maxima (paper only). 2026-12-01: Kelvin chose 2% risk per trade ($20 of $1000) to get results
+    # faster, with position/total exposure caps raised so that risk can actually be used (a cash account can never
+    # spend more than its cash). Same day Kelvin chose (decision card) daily 16%, weekly 40%, drawdown halt 50%.
+    approved = {"RISK_PER_TRADE_PCT": ("risk_per_trade_pct", 2.0),
+                "MAX_POSITION_ALLOC_PCT": ("max_position_alloc_pct", 100.0),
+                "MAX_TOTAL_ALLOC_PCT": ("max_total_alloc_pct", 100.0),
+                "MAX_DAILY_LOSS_PCT": ("max_daily_loss_pct", 16.0),
+                "MAX_WEEKLY_LOSS_PCT": ("max_weekly_loss_pct", 40.0),
+                "MAX_DRAWDOWN_PCT": ("max_drawdown_pct", 50.0),
+                "MAX_POSITIONS": ("max_positions", 12)}
+    for var, (attr, cap) in approved.items():
+        if env.get(var):
+            v = float(env[var])
+            if not 0 < v <= cap:
+                raise SystemExit(f"{var} must be above 0 and at most {cap:g} (the owner-approved maximum)")
+            setattr(lim, attr, int(v) if attr == "max_positions" else v)
     if env.get("STARTING_CAPITAL"):
         # 2026-11-28: owner approved raising the virtual budget from $100 to $1000 (paper only). Percent limits scale
         # with it; the few dollar-denominated thresholds are scaled by the same factor.
@@ -84,6 +95,8 @@ def build(env: dict, overnight: bool, auto_approve: bool, experimental: str = ""
         "TEST_TRADE": env.get("TEST_TRADE", ""),  # one-off owner test trade; placed once per value
         "MIN_DAILY_TRADES": str(min_daily_trades),  # paper only; ignored in live mode
         "SWING_WIDE_UNIVERSE": env.get("SWING_WIDE_UNIVERSE", "0"),
+        "WATCHLIST_SIZE": env.get("WATCHLIST_SIZE", "30"),
+        "CRYPTO_MIN_ADV": env.get("CRYPTO_MIN_ADV", "500000"),
         # owner-approved risk ceiling; only fields the owner changed differ from the spec defaults
         "QT_RISK_CEILING_JSON": _ceiling(env),
         "DASHBOARD_DOMAIN": "auto",  # replaced on the server with <ip-with-dashes>.sslip.io

@@ -69,3 +69,16 @@ def test_wide_quote_is_not_used_as_price(tmp_path, monkeypatch):
     monkeypatch.setattr(e.broker, "latest_quotes", lambda syms: {"PANW": {"bid": 408.9, "ask": 409.1}})
     e.refresh_quotes(["PANW"])
     assert e.prices["PANW"] == 409.0 and e.spreads["PANW"] < 10
+
+
+def test_owner_approved_risk_maxima():
+    lim = json.loads(_ceiling({"STARTING_CAPITAL": "1000", "RISK_PER_TRADE_PCT": "2", "MAX_POSITION_ALLOC_PCT": "100",
+                               "MAX_TOTAL_ALLOC_PCT": "100"}))
+    assert lim["risk_per_trade_pct"] == 2.0 and lim["max_position_alloc_pct"] == 100.0
+    assert lim["max_total_alloc_pct"] == 100.0 and lim["max_daily_loss_pct"] == 2.0  # loss limits untouched
+    for bad in ({"RISK_PER_TRADE_PCT": "2.5"}, {"MAX_TOTAL_ALLOC_PCT": "150"}, {"MAX_DAILY_LOSS_PCT": "17"}, {"MAX_POSITIONS": "13"}):
+        try:
+            _ceiling(bad)
+            raise AssertionError(f"{bad} must be refused")
+        except SystemExit:
+            pass

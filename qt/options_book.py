@@ -35,7 +35,7 @@ import uuid
 
 import numpy as np
 
-from .books import _bootstrap_p
+from .books import _bootstrap_p, verdict
 from .ledger import Ledger, LedgerViolation, top_up
 from .markettime import ET
 
@@ -332,4 +332,7 @@ class OptionsBook:
                 "mean_r": round(float(r.mean()), 3) if len(r) else None,
                 "profit_factor": round(float(wins / losses), 2) if losses > 0 else (None if not len(r) else 99.0),
                 "max_dd_pct": round(st["marks"].get("max_dd_pct", 0.0), 2),
-                "p_value": round(_bootstrap_p(r), 4) if len(r) >= 2 else None, "since": st.get("created")}
+                "p_value": round(_bootstrap_p(r), 4) if len(r) >= 2 else None, "since": st.get("created"),
+                "verdict": verdict(int(len(r)), round(float(r.mean()), 3) if len(r) else None,
+                                   round(_bootstrap_p(r), 4) if len(r) >= 2 else None,
+                                   round(float(wins / losses), 2) if losses > 0 else (None if not len(r) else 99.0))}
