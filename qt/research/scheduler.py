@@ -97,14 +97,25 @@ def main():
                 p = backup(db, s.data_dir)
                 db.kv_set("backup_last_day", today.isoformat())
                 db.event("info", "backup", f"database backup {p.name}")
-            done_fwd = (db.kv_get("daytrade_forward_last") or {}).get("day")
-            if sess is not None and now > sess[1] + dt.timedelta(minutes=25) and done_fwd != today.isoformat():
-                try:
-                    daytrade_forward(db, s.data_dir, today)
-                except Exception as e:  # noqa: BLE001
-                    log.exception("day-trading forward test failed")
-                    db.event("error", "daytrade_forward", f"{type(e).__name__}: {e}")
-                    db.kv_set("daytrade_forward_last", {"day": today.isoformat(), "status": f"error: {e}"[:300]})
+            # day-trading forward test: every closed session since 2026-12-01 that has not been scored yet
+            # (one per loop; catches up after a deploy or an outage). A day that errors is retried up to 3 times.
+            fdone = db.kv_get("daytrade_forward_days") or {}
+            d = dt.date(2026, 12, 1)
+            while d <= today:
+                ss = session(d)
+                if ss is not None and now > ss[1] + dt.timedelta(minutes=25) and fdone.get(d.isoformat(), 0) not in ("ok",) \
+                        and (not isinstance(fdone.get(d.isoformat()), int) or fdone[d.isoformat()] < 3):
+                    try:
+                        daytrade_forward(db, s.data_dir, d)
+                        fdone[d.isoformat()] = "ok"
+                    except Exception as e:  # noqa: BLE001
+                        log.exception("day-trading forward test failed")
+                        db.event("error", "daytrade_forward", f"{d}: {type(e).__name__}: {e}")
+                        fdone[d.isoformat()] = int(fdone.get(d.isoformat()) or 0) + 1
+                        db.kv_set("daytrade_forward_last", {"day": d.isoformat(), "status": f"error: {e}"[:300]})
+                    db.kv_set("daytrade_forward_days", fdone)
+                    break
+                d += dt.timedelta(days=1)
             if due_nightly or req:
                 db.heartbeat("research", "running")
                 db.kv_set("research_requested", None)
