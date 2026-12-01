@@ -34,11 +34,12 @@ def prefilter(df):
     df['atr14'] = tr.groupby(df['symbol']).transform(lambda s: s.rolling(14, min_periods=14).mean())
     df['avgv14'] = g['v'].transform(lambda s: s.rolling(14, min_periods=14).mean())
     # values known before today's open = previous row
-    for k in ('atr14', 'avgv14', 'c'):
+    for k in ('atr14', 'avgv14', 'c', 'h', 'l'):
         df['prev_' + k] = df.groupby('symbol')[k].shift(1)
     df['lev'] = df['symbol'].map(lambda s: bool(LEV.search(names.get(s, ''))))
     ok = (df['prev_c'] > 5) & (df['prev_avgv14'] >= 1e6) & (df['prev_atr14'] >= 0.5) & ~df['lev']
-    return df[ok][['symbol', 'date', 'o', 'prev_c', 'prev_atr14', 'prev_avgv14', 'v', 'c', 'h', 'l']]
+    # same-day h/l/c/v are NOT returned (they are unknown at 09:35); only today's open is
+    return df[ok][['symbol', 'date', 'o', 'prev_c', 'prev_h', 'prev_l', 'prev_atr14', 'prev_avgv14']]
 
 
 if __name__ == '__main__':

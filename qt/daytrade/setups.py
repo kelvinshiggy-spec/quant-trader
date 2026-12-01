@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from qt.daytrade.orb import load_min1, side_cost_bps
 
-SETUPS = ['orb15_or', 'hod_cont', 'gap_fade', 'vwap_pb', 'washout']
+SETUPS = ['orb15_or', 'hod_cont', 'gap_fade', 'vwap_pb', 'washout', 'sweep']
 
 
 def _arrays(b):
@@ -134,6 +134,8 @@ def signals(setup, mins, o, h, l, c, vwap, pk, prm=None):
                     if tgt < c[i]:
                         yield i, -1, stop, tgt, False
                     return
+    elif setup == 'sweep':
+        yield from _sweep(mins, o, h, l, c, vwap, pk, prm)
     elif setup == 'washout':
         armed = 0
         for i in np.where((mins >= 5) & (mins < 150))[0]:
@@ -159,6 +161,7 @@ GRID = {  # fixed before the DEV run (PROTOCOL.md); first entry = textbook defau
     'gap_fade': [{'gap': 0.03}, {'gap': 0.05}],
     'vwap_pb': [{}],
     'washout': [{'k': 1.5}, {'k': 2.0}],
+    'sweep': [{}],  # added 2026-12-01 ~14:45 UTC before any DEV/TEST run (PROTOCOL addendum 2)
 }
 
 
@@ -166,6 +169,28 @@ def variants():
     for s, lst in GRID.items():
         for prm in lst:
             yield s, prm, s + ('' if not prm else '|' + ','.join(f'{k}={v}' for k, v in prm.items()))
+
+
+def _sweep(mins, o, h, l, c, vwap, pk, prm):
+    atr = pk['prev_atr14']; pl, ph = pk.get('prev_l', np.nan), pk.get('prev_h', np.nan)
+    if not np.isfinite(pl) or not np.isfinite(ph):
+        return
+    swept_dn = swept_up = None
+    for i in np.where((mins >= 15) & (mins < 150))[0]:
+        if swept_dn is None and l[i] < pl - 0.1 * atr:
+            swept_dn = i
+        if swept_up is None and h[i] > ph + 0.1 * atr:
+            swept_up = i
+        if swept_dn is not None and i - swept_dn <= 15 and c[i] > pl:
+            stop = l[swept_dn:i + 1].min() - 0.05 * atr; risk = c[i] - stop
+            if risk > 0:
+                yield i, 1, stop, c[i] + 2 * risk, False
+            return
+        if swept_up is not None and i - swept_up <= 15 and c[i] < ph:
+            stop = h[swept_up:i + 1].max() + 0.05 * atr; risk = stop - c[i]
+            if risk > 0:
+                yield i, -1, stop, c[i] - 2 * risk, False
+            return
 
 
 def run_setups(P, setups=None, stress=1.0, spread_fn=None):

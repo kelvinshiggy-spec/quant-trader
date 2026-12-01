@@ -46,3 +46,9 @@ $200M-1B 0 bps, > $1B +7 bps). Hypothesis H1: restricting the scanner picks to A
 >= $200M) makes the setups profitable. Because H1 was found on TEST, it is judged on DEV only (Holm family grows to
 16 x 3 liquidity filters = 48 tests); TEST numbers for H1 are not evidence. Scanner for H1: same rules, liquidity
 filter applied before ranking (top 20 relvol + top 10 gaps among liquid names).
+
+## Addendum 2 2026-12-01 ~14:45 UTC (before any DEV or TEST run of these)
+Two more strategies, published/standard rules, no tuning: `sweep` (liquidity sweep of the prior-day low/high by
+>= 0.1 ATR between 09:45 and 12:00, reclaimed within 15 minutes -> fade, stop beyond the sweep extreme, 2R target)
+and `last30` (Gao et al. 2018 last-half-hour momentum on 14 index/sector ETFs). Holm family size now 18 x 3 liquidity
+filters for stock setups + 14 ETFs. For these two, TEST is genuinely unseen.
