@@ -243,6 +243,10 @@ async function renderSystem() {
     ${kpi("Pending orders", d.pending_orders.length)}${kpi("Avg ack latency", num(d.latency?.ack, 0) + "ms")}${kpi("Avg slippage", num(d.latency?.slip, 1) + "bps")}</div>
     <div class="card"><h2>Integrity</h2>${Object.keys(integ).length ? "<ul>" + Object.values(integ).map((x) => `<li class="neg">${esc(x)}</li>`).join("") + "</ul>" : `<p class="pos">All checks passing</p>`}
     <div class="kv"><div>Live data</div><div>${esc(d.data_feeds.live)}</div><div>Research data</div><div>${esc(d.data_feeds.research)}</div></div></div>
+    <div class="card"><h2>Execution audit</h2><p class="muted small">Read-only checks every 30 minutes: duplicate orders, ledger vs Alpaca,
+      protective stops, fill slippage, live data vs consolidated prices, loss limits. Last run ${esc((d.audit && d.audit.at || "-").slice(0, 16))}.</p>
+      ${table([["Check", (r) => esc(r.name.replace(/_/g, " "))], ["Result", (r) => `<span class="${r.status === "ok" ? "pos" : r.status === "fail" ? "neg" : ""}">${esc(r.status.toUpperCase())}</span>`],
+        ["Detail", (r) => esc(r.detail)]], (d.audit && d.audit.checks) || [])}</div>
     <div class="card"><h2>Events</h2>${table([["Time", (r) => esc(r.ts).slice(0, 19)], ["Level", (r) => esc(r.level)], ["Kind", (r) => esc(r.kind)], ["Message", (r) => esc(r.message)]], d.events)}</div>`;
 }
 

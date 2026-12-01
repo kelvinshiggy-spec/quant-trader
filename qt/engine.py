@@ -34,6 +34,7 @@ from .options_book import NAME as OPT_NAME, OptionsBook
 from .db import DB
 from .execution import TradeManager, TradePlan
 from .guardian import AccountState, CapitalGuardian, Proposal
+from .audit import run_audit
 from .ledger import Ledger, top_up
 from .markettime import ET, PT, fmt_pt, now_utc, pt_schedule_for, session
 from .notify import Notifier
@@ -95,6 +96,7 @@ class Engine:
         self._crypto_universe: list = []
         self._crypto_universe_date = None
         self._books_published = -1e9
+        self._audited = -1e9
         self.daily_date: dt.date | None = None
         self.regimes: pd.DataFrame | None = None
         self.watchlist: list[str] = self.db.kv_get("watchlist", default_universe()[:20])
@@ -126,6 +128,12 @@ class Engine:
     def flags(self) -> dict:
         return self.db.kv_get("flags", {"paused": False, "emergency": False, "drawdown_halt": False,
                                         "ignored_symbols": [], "asset_classes": ["us_equity"]})
+
+    def entries_blocked_by(self) -> list[str]:
+        """Owner switches and integrity problems that stop ALL new real paper entries (stocks, crypto, options)."""
+        f = self.flags()
+        return [k for k in ("emergency", "paused", "drawdown_halt") if f.get(k)] + \
+            list(self.integrity) + list(self.tm.om.integrity_issues)
 
     def set_flag(self, k, v):
         f = self.flags()
@@ -434,9 +442,13 @@ class Engine:
             self.feed_books(opps, now, "swing")
             sigs = sorted([o for o in opps if o.signal and o.strategy_status in ("validated", "experimental", "promoted")
                            and "+" not in o.strategy], key=lambda o: -o.score)
-            if sigs:
+            stop_why = self.entries_blocked_by()
+            if sigs and self.options.live and stop_why:
+                # 2026-12-01: real paper option orders obey emergency shutdown, pause, halts and integrity checks
+                self.db.event("info", "options_skipped", "option entries skipped: " + ", ".join(stop_why[:5]))
+            elif sigs:
                 try:
-                    self.options.consider(sigs, self.broker, now)  # simulated options book (never ordered)
+                    self.options.consider(sigs, self.broker, now)  # options book (real paper orders when live)
                 except Exception:  # noqa: BLE001
                     log.exception("options book entry failed")
         self.db.kv_set("daily_cycle_done", stamp)
@@ -1161,6 +1173,27 @@ class Engine:
                 self.publish_books(now)
             except Exception:  # noqa: BLE001
                 log.exception("book publish failed")
+        if time.monotonic() - self._audited > self.AUDIT_EVERY_S or self.db.kv_get("audit_requested"):
+            self._audited = time.monotonic()
+            self.db.kv_set("audit_requested", None)
+            try:
+                self.audit(now)
+            except Exception:  # noqa: BLE001
+                log.exception("audit failed")
+
+    AUDIT_EVERY_S = 1800
+
+    def audit(self, now) -> dict:
+        """Read-only execution/data audit (qt/audit.py); new failures are logged and notified once."""
+        sess = session(now.astimezone(ET).date())
+        a = run_audit(self, now, bool(sess) and sess[0] <= now <= sess[1])
+        self.db.kv_set("audit", a)
+        fails = sorted(f"{c['name']}: {c['detail']}" for c in a["checks"] if c["status"] == "fail")
+        for f in sorted(set(fails) - set(self.db.kv_get("audit_fails", []) or [])):
+            self.db.event("critical", "audit", f)
+            self.notify("error", f"Audit problem: {f}")
+        self.db.kv_set("audit_fails", fails)
+        return a
 
     ENGINE_OF = {"5Min": "day", "1Day": "swing", "1Hour": "crypto", "15Min": "crypto"}
 

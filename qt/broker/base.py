@@ -91,6 +91,10 @@ class SimBroker(Broker):
         self._check()
         return [dict(o) for o in self.orders.values() if o["status"] not in TERMINAL]
 
+    def recent_orders(self, after, limit=500):
+        self._check()
+        return [dict(o) for o in self.orders.values() if o["submitted_at"] >= after][:limit]
+
     def get_order_by_client_id(self, cid):
         self._check()
         for o in self.orders.values():

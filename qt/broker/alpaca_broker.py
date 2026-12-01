@@ -104,6 +104,16 @@ class AlpacaBroker(Broker):
             raise _classify(e) from e
         return [_norm_order(o) for o in os_]
 
+    def recent_orders(self, after: dt.datetime, limit: int = 500) -> list[dict]:
+        """All orders (any status) submitted after `after` (for the duplicate-order audit)."""
+        from alpaca.trading.enums import QueryOrderStatus
+        from alpaca.trading.requests import GetOrdersRequest
+        try:
+            os_ = self.trading.get_orders(GetOrdersRequest(status=QueryOrderStatus.ALL, after=after, limit=limit))
+        except Exception as e:  # noqa: BLE001
+            raise _classify(e) from e
+        return [_norm_order(o) for o in os_]
+
     def get_order_by_client_id(self, cid: str) -> dict | None:
         from alpaca.common.exceptions import APIError
         try:

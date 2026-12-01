@@ -291,7 +291,7 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
         return {"mode": s.mode, "heartbeats": hb, "live": live, "events": ev, "pending_orders": pend,
                 "errors_24h": errors, "latency": lat, "data_feeds": {"live": "IEX real-time (free plan, single exchange)",
                                                                        "research": "SIP historical (>15 min delayed)"},
-                "now_pt": fmt_pt(now_utc())}
+                "audit": db.kv_get("audit") or {}, "now_pt": fmt_pt(now_utc())}
 
     @app.get("/api/reports")
     def reports(user=Depends(auth)):
