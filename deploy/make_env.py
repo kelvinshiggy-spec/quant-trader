@@ -52,9 +52,10 @@ def _ceiling(env: dict) -> str:
     if env.get("STARTING_CAPITAL"):
         # 2026-11-28: owner approved raising the virtual budget from $100 to $1000 (paper only). Percent limits scale
         # with it; the few dollar-denominated thresholds are scaled by the same factor.
+        # 2026-12-01: owner chose (decision card) $50k paper capital with 0.5% risk per trade ($250).
         cap = float(env["STARTING_CAPITAL"])
-        if not 0 < cap <= 1000:
-            raise SystemExit("STARTING_CAPITAL must be between 0 and 1000 (the owner-approved budget)")
+        if not 0 < cap <= 50000:
+            raise SystemExit("STARTING_CAPITAL must be between 0 and 50000 (the owner-approved budget)")
         k = cap / lim.starting_capital
         lim.starting_capital = cap
         lim.profit_giveback_min_peak = round(lim.profit_giveback_min_peak * k, 2)

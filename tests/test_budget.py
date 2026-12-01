@@ -17,7 +17,7 @@ def test_ceiling_scales_dollar_thresholds():
     assert lim["profit_giveback_min_peak"] == 10.0 and lim["principal_floor"] == 950.0
     assert lim["max_daily_loss_pct"] == 2.0  # percentages unchanged
     try:
-        _ceiling({"STARTING_CAPITAL": "5000"})
+        _ceiling({"STARTING_CAPITAL": "50001"})  # owner-approved budget is $50k (2026-12-01)
         raise AssertionError("above the approved budget must be refused")
     except SystemExit:
         pass
