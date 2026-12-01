@@ -54,6 +54,13 @@ for r in c.execute("SELECT ts, kind, substr(message, 1, 300) FROM events WHERE k
 for k in ("daily_cycle_done", "universe_date", "risk_limits", "upcoming_done", "optbook_last"):
     r = c.execute("SELECT v FROM kv WHERE k=?", (k,)).fetchone()
     print("kv", k, r[0] if r else None)
+r = c.execute("SELECT v FROM kv WHERE k='guardian_status'").fetchone()
+if r:
+    import json as _j
+    g = _j.loads(r[0])
+    print("guardian", {k: (round(v, 2) if isinstance(v, float) else v) for k, v in g.items()
+                       if k in ("can_open_new", "blocking_reasons", "equity", "risk_capacity_per_trade",
+                                "daily_budget_left", "weekly_budget_left", "drawdown_budget_left")})
 r = c.execute("SELECT v FROM kv WHERE k='crypto_scan'").fetchone()
 if r:
     import json as _j
