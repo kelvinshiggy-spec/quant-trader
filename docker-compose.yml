@@ -70,6 +70,23 @@ services:
       retries: 3
       start_period: 300s
 
+  scanner:
+    <<: *common
+    # universal signal scanner (gold/silver/oil/miners/currency ETFs, crypto) with ntfy/Telegram pushes; NO orders
+    command: ["nice", "-n", "5", "python", "-m", "qt.multi.scanner"]
+    environment:
+      QT_RPM: "30"
+      QT_NO_NUMBA: "1"
+    mem_limit: "${SCANNER_MEM_LIMIT:-250m}"
+    memswap_limit: "${SCANNER_MEM_LIMIT:-250m}"
+    cpus: 0.3
+    healthcheck:
+      test: ["CMD", "python", "-m", "qt.healthcheck", "scanner"]
+      interval: 120s
+      timeout: 30s
+      retries: 3
+      start_period: 300s
+
   caddy:
     image: caddy:2.8.4
     restart: unless-stopped
