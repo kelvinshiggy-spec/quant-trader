@@ -451,7 +451,7 @@ def _clean(o):
 # ------------------------------------------------------------------ master decision engine / portfolio sim
 def portfolio_sim(trades: pd.DataFrame, start, end, capital=1000.0, risk_pct=2.0, max_positions=12,
                   max_total_alloc=1.0, allowed: dict | None = None, priority: dict | None = None,
-                  daily_loss_pct=16.0) -> dict:
+                  daily_loss_pct=16.0, seed: int | None = None) -> dict:
     """Trade-list portfolio simulation at the live sizing ($1000, 2% risk). Entries in time order; one position per
     symbol (no duplicate exposure, conflicting signals on a held symbol are skipped); at most `max_positions`;
     total notional <= equity (cash account, no margin); size = risk / stop distance, cut if cash is short.
@@ -466,7 +466,8 @@ def portfolio_sim(trades: pd.DataFrame, start, end, capital=1000.0, risk_pct=2.0
     if allowed is not None:
         t = t[[r in allowed.get(k, set()) for k, r in zip(t["sk"], t["regime"])]]
     pr = [(priority or {}).get(f"{k}|{r}", 0.0) for k, r in zip(t["sk"], t["regime"])]
-    t = t.assign(pr=pr).sort_values(["et", "pr"], ascending=[True, False])
+    tb = np.random.default_rng(seed).random(len(t)) if seed is not None else np.arange(len(t))
+    t = t.assign(pr=pr, tb=tb).sort_values(["et", "pr", "tb"], ascending=[True, False, True])
     eq = capital
     open_pos = []  # (exit_time, symbol, notional, pnl)
     taken, skipped = [], {"duplicate_symbol": 0, "max_positions": 0, "no_cash": 0, "daily_loss_halt": 0}
@@ -528,6 +529,22 @@ def portfolio_sim(trades: pd.DataFrame, start, end, capital=1000.0, risk_pct=2.0
             "trades_per_day": float(len(tk) / len(days)), "skipped": skipped,
             "by_strategy": tk.groupby("sk")["pnl"].agg(["count", "sum"]).round(2).to_dict("index"),
             "curve": {str(k): round(float(v), 2) for k, v in curve.items()}}
+
+
+def portfolio_mc(trades: pd.DataFrame, start, end, n: int = 100, **kw) -> dict:
+    """Same-day signals compete for limited cash, so which ones a $1000 account takes is arbitrary. Run the
+    simulation with n random tie-break orders and report the spread (added after the first stage-6 run showed
+    single-order results swing by more than 60 points with the order alone)."""
+    runs = [portfolio_sim(trades, start, end, seed=i, **kw) for i in range(n)]
+    rets = np.array([r["ret_pct"] for r in runs])
+    med = runs[int(np.argsort(rets)[len(rets) // 2])]
+    out = dict(med)
+    out.update({"ret_pct": float(np.median(rets)), "ret_p5": float(np.percentile(rets, 5)),
+                "ret_p95": float(np.percentile(rets, 95)), "prob_loss": float((rets < 0).mean()),
+                "sharpe": float(np.median([r.get("sharpe", 0) for r in runs])),
+                "max_dd_pct": float(np.median([r.get("max_dd_pct", 0) for r in runs])),
+                "trades": int(np.median([r["trades"] for r in runs])), "orders_tested": n})
+    return out
 
 
 def buy_hold(sym, start, end, capital=1000.0, crypto=False):
@@ -766,13 +783,13 @@ def stage6(frozen, top5, tf_all):
         o = {"alone": {}, "alone_gated": {}}
         for k in top5:
             x = sel(w, k)
-            o["alone"][k] = portfolio_sim(x, a, b)
-            o["alone_gated"][k] = portfolio_sim(x, a, b, allowed=allowed)
+            o["alone"][k] = portfolio_mc(x, a, b)
+            o["alone_gated"][k] = portfolio_mc(x, a, b, allowed=allowed)
         m = pd.concat([sel(w, k) for k in top5]) if top5 else w.iloc[0:0]
-        o["combined_ungated"] = portfolio_sim(m, a, b)
-        o["master_engine"] = portfolio_sim(m, a, b, allowed=allowed, priority=prio)
+        o["combined_ungated"] = portfolio_mc(m, a, b)
+        o["master_engine"] = portfolio_mc(m, a, b, allowed=allowed, priority=prio)
         allf = pd.concat([sel(w, k) for k in frozen]) if frozen else w.iloc[0:0]
-        o["all_finalists_ungated"] = portfolio_sim(allf, a, b)
+        o["all_finalists_ungated"] = portfolio_mc(allf, a, b, n=40)
         o["benchmarks"] = {"SPY_buy_hold": buy_hold("SPY", a, b), "QQQ_buy_hold": buy_hold("QQQ", a, b),
                            "BTC_buy_hold": buy_hold("BTC/USD", a, b, crypto=True),
                            "SPY_sma200_timing": sma200_timing("SPY", a, b), "cash": {"ret_pct": 0.0, "max_dd_pct": 0.0}}
@@ -818,6 +835,14 @@ def main():
         (OUT / "frozen_config.json").write_text(json.dumps(_clean(meta), indent=1, default=str))
         (OUT / "dev_rows.json").write_text(json.dumps(_clean(rows0 + rows), default=str))
         log.info("DEV1M DONE: %d 1-min combos, %d new finalists, top5=%s", len(rows), len(frozen), top5)
+    if a.stage == "stage6":
+        meta = json.loads((OUT / "frozen_config.json").read_text())
+        tfin = pd.read_parquet(OUT / "final_trades.parquet")
+        tfin["sess_date"] = pd.to_datetime(tfin["sess_date"]).dt.date
+        fin = json.loads((OUT / "final_results.json").read_text())
+        fin["portfolio"] = _clean(stage6(meta["finalists"], meta["top5"], tfin))
+        (OUT / "final_results.json").write_text(json.dumps(fin, default=str))
+        log.info("STAGE6 DONE %.0fs", time.time() - T)
     if a.stage in ("all", "final"):
         meta = json.loads((OUT / "frozen_config.json").read_text())
         frozen, top5 = meta["finalists"], meta["top5"]
