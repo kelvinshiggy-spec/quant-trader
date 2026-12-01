@@ -227,6 +227,13 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
                 "forward_status": db.kv_get("daytrade_forward_last") or {},
                 "paper": {k: v for k, v in (db.kv_get("daytrade_state") or {}).items() if k in ("pos", "trades", "halted", "day")}}
 
+    @app.get("/api/signals")
+    def signals(user=Depends(auth)):
+        """Universal scanner output (gold/silver/oil/miners/currency ETFs, crypto): read-only, places no orders."""
+        import json as _json
+        f = Path(s.data_dir) / "multi" / "signals.json"
+        return _json.loads(f.read_text()) if f.exists() else {"generated": None, "signals": []}
+
     @app.get("/api/positions")
     def positions(user=Depends(auth)):
         live = db.kv_get("live") or {}

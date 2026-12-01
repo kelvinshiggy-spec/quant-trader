@@ -1,0 +1,466 @@
+[
+ {
+  "sym": "IAU",
+  "strat": "trend_sma",
+  "tf": "1d",
+  "params": {
+   "n": 100,
+   "atrk": 6.0,
+   "short": 0
+  },
+  "status": "watch",
+  "describe": "close above the moving average (trend following)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 15,
+   "test_pf": 6.3523492596892615,
+   "test_win": 0.2,
+   "test_mean_bps": 572.4954978532969,
+   "test_maxdd": -0.1190883460682518,
+   "dev_mean_bps": 31.347863111382164,
+   "passed": false
+  }
+ },
+ {
+  "sym": "GLD",
+  "strat": "trend_sma",
+  "tf": "1d",
+  "params": {
+   "n": 100,
+   "atrk": 6.0,
+   "short": 0
+  },
+  "status": "watch",
+  "describe": "close above the moving average (trend following)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 15,
+   "test_pf": 6.266249341593194,
+   "test_win": 0.2,
+   "test_mean_bps": 567.9609746564398,
+   "test_maxdd": -0.1200220649366337,
+   "dev_mean_bps": 40.67524195127965,
+   "passed": false
+  }
+ },
+ {
+  "sym": "DBA",
+  "strat": "trend_sma",
+  "tf": "1d",
+  "params": {
+   "n": 200,
+   "atrk": 3.0,
+   "short": 0
+  },
+  "status": "watch",
+  "describe": "close above the moving average (trend following)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 17,
+   "test_pf": 5.849851115205083,
+   "test_win": 0.35294117647058826,
+   "test_mean_bps": 204.97759865291295,
+   "test_maxdd": -0.05062436633987599,
+   "dev_mean_bps": 58.37689952931713,
+   "passed": false
+  }
+ },
+ {
+  "sym": "GDX",
+  "strat": "trend_sma",
+  "tf": "1d",
+  "params": {
+   "n": 50,
+   "atrk": 6.0,
+   "short": 0
+  },
+  "status": "watch",
+  "describe": "close above the moving average (trend following)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 32,
+   "test_pf": 2.084681639379788,
+   "test_win": 0.40625,
+   "test_mean_bps": 196.80090589944857,
+   "test_maxdd": -0.23114162844237007,
+   "dev_mean_bps": 84.06292311897556,
+   "passed": false
+  }
+ },
+ {
+  "sym": "SLV",
+  "strat": "trend_sma",
+  "tf": "1d",
+  "params": {
+   "n": 50,
+   "atrk": 3.0,
+   "short": 0
+  },
+  "status": "watch",
+  "describe": "close above the moving average (trend following)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 37,
+   "test_pf": 1.89526748436618,
+   "test_win": 0.24324324324324326,
+   "test_mean_bps": 178.31721036195412,
+   "test_maxdd": -0.2876847904912936,
+   "dev_mean_bps": 71.69780748304561,
+   "passed": false
+  }
+ },
+ {
+  "sym": "USO",
+  "strat": "trend_sma",
+  "tf": "1d",
+  "params": {
+   "n": 200,
+   "atrk": 6.0,
+   "short": 0
+  },
+  "status": "watch",
+  "describe": "close above the moving average (trend following)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 25,
+   "test_pf": 1.5177620904421976,
+   "test_win": 0.08,
+   "test_mean_bps": 121.06033261467077,
+   "test_maxdd": -0.42919196855230457,
+   "dev_mean_bps": 103.94381235609315,
+   "passed": false
+  }
+ },
+ {
+  "sym": "QQQ",
+  "strat": "donchian",
+  "tf": "1d",
+  "params": {
+   "n": 55,
+   "atrk": 4.0
+  },
+  "status": "watch",
+  "describe": "close beyond the Donchian channel (Turtle-style breakout)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 27,
+   "test_pf": 1.4280345818914828,
+   "test_win": 0.6666666666666666,
+   "test_mean_bps": 98.70451723072927,
+   "test_maxdd": -0.20040419613959215,
+   "dev_mean_bps": 75.77393001743815,
+   "passed": false
+  }
+ },
+ {
+  "sym": "DBC",
+  "strat": "trend_sma",
+  "tf": "1d",
+  "params": {
+   "n": 200,
+   "atrk": 6.0,
+   "short": 0
+  },
+  "status": "watch",
+  "describe": "close above the moving average (trend following)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 20,
+   "test_pf": 1.7389372343741516,
+   "test_win": 0.15,
+   "test_mean_bps": 84.98687290157277,
+   "test_maxdd": -0.19159464321540998,
+   "dev_mean_bps": 224.59192095233752,
+   "passed": false
+  }
+ },
+ {
+  "sym": "SPY",
+  "strat": "rsi2",
+  "tf": "1d",
+  "params": {
+   "lo": 5,
+   "filt": 0,
+   "tgt": 2.0
+  },
+  "status": "watch",
+  "describe": "RSI(2) deeply oversold (Connors pullback)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 26,
+   "test_pf": 2.3553808708935424,
+   "test_win": 0.6923076923076923,
+   "test_mean_bps": 55.69593126305264,
+   "test_maxdd": -0.06933583948181421,
+   "dev_mean_bps": 49.37105063157857,
+   "passed": false
+  }
+ },
+ {
+  "sym": "GDXJ",
+  "strat": "rsi2",
+  "tf": "1d",
+  "params": {
+   "lo": 5,
+   "filt": 0,
+   "tgt": 2.0
+  },
+  "status": "watch",
+  "describe": "RSI(2) deeply oversold (Connors pullback)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 24,
+   "test_pf": 1.2746877670657721,
+   "test_win": 0.7083333333333334,
+   "test_mean_bps": 48.660327430426314,
+   "test_maxdd": -0.15685178365937869,
+   "dev_mean_bps": 34.52331379200073,
+   "passed": false
+  }
+ },
+ {
+  "sym": "IWM",
+  "strat": "rsi2",
+  "tf": "1d",
+  "params": {
+   "lo": 5,
+   "filt": 1,
+   "tgt": 1.0
+  },
+  "status": "watch",
+  "describe": "RSI(2) deeply oversold (Connors pullback)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 21,
+   "test_pf": 1.5481380093905879,
+   "test_win": 0.8571428571428571,
+   "test_mean_bps": 43.33110672605025,
+   "test_maxdd": -0.05977152163797117,
+   "dev_mean_bps": 27.941907306731807,
+   "passed": false
+  }
+ },
+ {
+  "sym": "PPLT",
+  "strat": "trend_sma",
+  "tf": "1d",
+  "params": {
+   "n": 50,
+   "atrk": 6.0,
+   "short": 0
+  },
+  "status": "watch",
+  "describe": "close above the moving average (trend following)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 39,
+   "test_pf": 1.2878871848978288,
+   "test_win": 0.23076923076923078,
+   "test_mean_bps": 43.04872707025454,
+   "test_maxdd": -0.2583029572093546,
+   "dev_mean_bps": 9.80699960416534,
+   "passed": false
+  }
+ },
+ {
+  "sym": "CPER",
+  "strat": "trend_sma",
+  "tf": "1d",
+  "params": {
+   "n": 200,
+   "atrk": 6.0,
+   "short": 0
+  },
+  "status": "watch",
+  "describe": "close above the moving average (trend following)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 24,
+   "test_pf": 1.240982149819828,
+   "test_win": 0.25,
+   "test_mean_bps": 29.689241603583508,
+   "test_maxdd": -0.16028536987152342,
+   "dev_mean_bps": 266.6532119849748,
+   "passed": false
+  }
+ },
+ {
+  "sym": "SOLUSD",
+  "strat": "rsi2",
+  "tf": "1d",
+  "params": {
+   "lo": 5,
+   "filt": 0,
+   "tgt": 1.0
+  },
+  "status": "watch",
+  "describe": "RSI(2) deeply oversold (Connors pullback)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 37,
+   "test_pf": 1.1119989346571415,
+   "test_win": 0.7027027027027027,
+   "test_mean_bps": 25.749721292014204,
+   "test_maxdd": -0.3193543255257413,
+   "dev_mean_bps": 160.96047253636823,
+   "passed": false
+  }
+ },
+ {
+  "sym": "SLV",
+  "strat": "volume_breakout",
+  "tf": "15m",
+  "params": {
+   "n": 60,
+   "vk": 3.0,
+   "atrk": 2.0,
+   "r": 0,
+   "tf": 15
+  },
+  "status": "watch",
+  "describe": "close beyond the recent range on 2-3x average volume",
+  "record": {
+   "window": "TEST 2025-10..2026-11",
+   "test_n": 99,
+   "test_pf": 1.385065162783198,
+   "test_win": 0.42424242424242425,
+   "test_mean_bps": 23.71104506252069,
+   "test_maxdd": -0.18392973127167023,
+   "dev_mean_bps": 5.466671130633642,
+   "passed": false
+  }
+ },
+ {
+  "sym": "PALL",
+  "strat": "rsi2",
+  "tf": "1d",
+  "params": {
+   "lo": 5,
+   "filt": 0,
+   "tgt": 2.0
+  },
+  "status": "watch",
+  "describe": "RSI(2) deeply oversold (Connors pullback)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 32,
+   "test_pf": 1.138678450894784,
+   "test_win": 0.65625,
+   "test_mean_bps": 23.285402631760817,
+   "test_maxdd": -0.18546297480926988,
+   "dev_mean_bps": 34.93689125719258,
+   "passed": false
+  }
+ },
+ {
+  "sym": "UNG",
+  "strat": "rsi2",
+  "tf": "1d",
+  "params": {
+   "lo": 5,
+   "filt": 0,
+   "tgt": 1.0
+  },
+  "status": "watch",
+  "describe": "RSI(2) deeply oversold (Connors pullback)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 35,
+   "test_pf": 1.073625305196578,
+   "test_win": 0.6571428571428571,
+   "test_mean_bps": 15.282330591318226,
+   "test_maxdd": -0.2703638885838777,
+   "dev_mean_bps": 55.721737979421384,
+   "passed": false
+  }
+ },
+ {
+  "sym": "UUP",
+  "strat": "donchian",
+  "tf": "1d",
+  "params": {
+   "n": 55,
+   "atrk": 4.0
+  },
+  "status": "watch",
+  "describe": "close beyond the Donchian channel (Turtle-style breakout)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 30,
+   "test_pf": 1.1915421902893584,
+   "test_win": 0.6666666666666666,
+   "test_mean_bps": 11.593849049141406,
+   "test_maxdd": -0.07874887468723757,
+   "dev_mean_bps": 11.948634104119146,
+   "passed": false
+  }
+ },
+ {
+  "sym": "FXY",
+  "strat": "trend_sma",
+  "tf": "1d",
+  "params": {
+   "n": 100,
+   "atrk": 3.0,
+   "short": 1
+  },
+  "status": "watch",
+  "describe": "close above the moving average (trend following)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 35,
+   "test_pf": 1.130020415088683,
+   "test_win": 0.37142857142857144,
+   "test_mean_bps": 7.383440220862145,
+   "test_maxdd": -0.08521201631522957,
+   "dev_mean_bps": 11.55527139857456,
+   "passed": false
+  }
+ },
+ {
+  "sym": "IAU",
+  "strat": "volume_breakout",
+  "tf": "15m",
+  "params": {
+   "n": 60,
+   "vk": 2.0,
+   "atrk": 2.0,
+   "r": 0,
+   "tf": 15
+  },
+  "status": "watch",
+  "describe": "close beyond the recent range on 2-3x average volume",
+  "record": {
+   "window": "TEST 2025-10..2026-11",
+   "test_n": 120,
+   "test_pf": 1.1361218376367865,
+   "test_win": 0.43333333333333335,
+   "test_mean_bps": 4.200464433249014,
+   "test_maxdd": -0.056465182559935045,
+   "dev_mean_bps": 1.8383186345175544,
+   "passed": false
+  }
+ },
+ {
+  "sym": "FXA",
+  "strat": "rsi2",
+  "tf": "1d",
+  "params": {
+   "lo": 10,
+   "filt": 1,
+   "tgt": 2.0
+  },
+  "status": "watch",
+  "describe": "RSI(2) deeply oversold (Connors pullback)",
+  "record": {
+   "window": "TEST 2023-01..2026-11",
+   "test_n": 29,
+   "test_pf": 1.0409067166173838,
+   "test_win": 0.5172413793103449,
+   "test_mean_bps": 0.9763198657740678,
+   "test_maxdd": -0.0339312638577417,
+   "dev_mean_bps": 0.7243881198154482,
+   "passed": false
+  }
+ }
+]

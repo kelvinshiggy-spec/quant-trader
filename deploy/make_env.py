@@ -114,6 +114,11 @@ def build(env: dict, overnight: bool, auto_approve: bool, experimental: str = ""
         "NOTIFY_LEVEL": env.get("NOTIFY_LEVEL", "important"),
         "TELEGRAM_BOT_TOKEN": env.get("TELEGRAM_BOT_TOKEN", ""),
         "TELEGRAM_CHAT_ID": env.get("TELEGRAM_CHAT_ID", ""),
+        # universal signal scanner (qt/multi/scanner.py, read-only): ntfy topic is kept across redeploys; the owner
+        # subscribes to it in the free ntfy phone app. Only validated signals are pushed unless SCANNER_NOTIFY_ALL.
+        "NTFY_TOPIC": env.get("NTFY_TOPIC") or prev.get("NTFY_TOPIC") or ("qt-signals-" + secrets.token_hex(8)),
+        "SCANNER_NOTIFY_ALL": env.get("SCANNER_NOTIFY_ALL", prev.get("SCANNER_NOTIFY_ALL", "false")),
+        "SCANNER_INTERVAL_S": env.get("SCANNER_INTERVAL_S", "60"),
         "RESEARCH_WORKERS": "1",
         "RESEARCH_MEM_LIMIT": "600m",  # 2026-11-29: 900m pushed the 1 GB server into swap
     }

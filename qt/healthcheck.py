@@ -26,6 +26,12 @@ def main(component: str) -> int:
         except Exception:  # noqa: BLE001
             return 1
         return 0
+    if component == "scanner":
+        hb = Path(os.environ.get("QT_MULTI_ROOT", "data/multi")) / "scanner_heartbeat"
+        try:
+            return 0 if dt.datetime.now().timestamp() - float(hb.read_text()) < 900 else 1
+        except (OSError, ValueError):
+            return 1
     try:
         con = sqlite3.connect(f"file:{_db_path()}?mode=ro", uri=True, timeout=10)
         hb = con.execute("SELECT ts, status FROM heartbeats WHERE component=?", (component,)).fetchone()
