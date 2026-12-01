@@ -61,6 +61,37 @@ def ensure_min1(day, syms):
     pd.concat([have, new]).to_parquet(p)
 
 
+def bg5_day(day, P1, gaps=(0.07, 0.10)):
+    from .pack import _day
+    from .sweep import SPREAD, k_orb
+    P1 = P1.copy()
+    P1['adv_d'] = P1['prev_avgv14'] * P1['prev_c']
+    res = _day((str(day), P1.to_dict('records')))
+    if not res:
+        return pd.DataFrame()
+    meta = pd.DataFrame([r for r, _ in res])
+    X = np.stack([a for _, a in res]).astype(np.float64)
+    liq = pd.cut(meta['adv_d'], [0, 5e7, 2e8, 1e9, 1e14], labels=['<50M', '50-200M', '200M-1B', '>1B']).astype(str)
+    co = np.array([(SPREAD[(x, 0)] / 2 + 2.15) / 1e4 for x in liq])
+    cd = np.array([(SPREAD[(x, 1)] / 2 + 2.15) / 1e4 for x in liq])
+    out = []
+    for g in gaps:
+        keep = (meta['gap'].abs() >= g).to_numpy()
+        if not keep.any():
+            continue
+        r = k_orb(X[keep], meta['prev_atr14'].to_numpy(np.float64)[keep], co[keep], cd[keep], 5, 0.5, 0.0, 120, 0, 389)
+        m = meta[keep].reset_index(drop=True)
+        for i in range(len(m)):
+            if np.isnan(r[i, 0]):
+                continue
+            et = pd.Timestamp(f'{day} 09:30', tz='America/New_York').tz_convert('UTC') + pd.Timedelta(minutes=int(r[i, 2]))
+            out.append(dict(setup=f'biggap|gap={g}', date=day, symbol=m.loc[i, 'symbol'],
+                            side=1 if X[keep][i, 3, 4] > X[keep][i, 0, 0] else -1, ret=float(r[i, 0]), risk=float(r[i, 1]),
+                            r=float(r[i, 0] / r[i, 1]), entry_t=et, exit_t=pd.Timestamp(f'{day} 15:59', tz='America/New_York').tz_convert('UTC'),
+                            hour=int(9 + (r[i, 2] + 30) // 60), adv_d=float(m.loc[i, 'adv_d']), price=float(X[keep][i, 0, int(r[i, 2])]), src='1b'))
+    return pd.DataFrame(out)
+
+
 def run_day(day: dt.date) -> dict:
     syms = sorted({a['symbol'] for a in assets() if '.' not in a['symbol'] and '/' not in a['symbol']})
     dd = ROOT / 'daily'
@@ -86,6 +117,12 @@ def run_day(day: dt.date) -> dict:
         ensure_min1(x, ['SPY', 'QQQ'])
     ensure_min1(day, list(P['symbol']) + ['SPY', 'QQQ'])
     T = [run_setups(P)]
+    # Big-gap breakout (BG5, frozen 2026-12-01 sprint): $1B+ ADV scanner, |gap| >= 7% / 10%
+    P1 = make_picks(pf=pf[pf['date'].isin(hist)], o5=o5, min_adv=1e9)
+    P1 = P1[P1['date'] == day]
+    if len(P1):
+        ensure_min1(day, list(P1['symbol']))
+        T.append(bg5_day(day, P1))
     for name, st in ORB_VARIANTS.items():
         t = orb_trades(P, n_min=5, stop_atr=st)
         if len(t):

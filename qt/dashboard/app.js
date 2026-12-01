@@ -311,8 +311,8 @@ async function renderDaytrade() {
     <div class="card"><h2>Backtest: ${esc(R.window || "")} (after costs, ${esc(R.account_label || "$25k account")})</h2>
       ${table([["Strategy", (r) => esc(r.name)], ["Trades", (r) => r.trades], ["Win", (r) => pct(100 * r.win_rate)], ["PF", (r) => num(r.pf)],
         ["Avg/day", (r) => `<span class="${sgn(r.avg_day)}">${money(r.avg_day)}</span>`], ["Avg/week", (r) => money(r.avg_week)],
-        ["Profitable days", (r) => pct(100 * r.pct_profit_days)], ["Max DD", (r) => money(r.max_dd)], ["Status", (r) => esc(r.status || "")]], bt.slice(0, 5))}
-      ${bt.length > 5 ? `<p class="muted small">Top 5 of ${bt.length} by profit factor shown; all ${bt.length} failed or are unvalidated.</p>` : ""}</div>
+        ["Profitable days", (r) => pct(100 * r.pct_profit_days)], ["Max DD", (r) => money(r.max_dd)], ["Status", (r) => esc(r.status || "")]], bt.slice(0, 8))}
+      </div>
     <div class="card"><h2>Hours and liquidity (backtest, per trade)</h2>
       ${table([["Bucket", (r) => esc(r.bucket)], ["Trades", (r) => r.n], ["Avg/trade", (r) => `<span class="${sgn(r.bps)}">${num(r.bps, 1)} bps</span>`]], (R.hours || []).concat(R.liquidity || []))}</div>
     <div class="card"><h2>Latest scanner picks (stocks in play)</h2><p class="muted small">${esc((F.picks || []).map((p) => p.symbol).join(", ") || "Appears after the first forward run.")}</p></div>
