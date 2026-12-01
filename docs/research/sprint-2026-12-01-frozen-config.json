@@ -1,0 +1,744 @@
+{
+ "frozen_at_utc": "2026-12-01T06:22:10+00:00",
+ "git_commit": "f9801d7a0382160d604ed02186110ba6311be12c",
+ "top5": [
+  "T16_fvg|stock_daily|1Day",
+  "T13_volume_breakout|stock_daily|1Day",
+  "T28_failed_breakout|stock_daily|1Day",
+  "T36_vol_regime|stock_daily|1Day",
+  "M_swing_rsi2|stock_daily|1Day"
+ ],
+ "finalists": {
+  "T40_gap_momentum|stock_intraday|15Min": {
+   "strategy": "T40_gap_momentum",
+   "group": "stock_intraday",
+   "tf": "15Min",
+   "params": {
+    "intraday": true,
+    "stop_atr": 2.0,
+    "target_r": 2.0
+   },
+   "allowed_regimes": [
+    "high_vol",
+    "sideways"
+   ],
+   "priority": {
+    "bull": -0.08161,
+    "high_vol": 0.18001,
+    "selloff": -0.09097,
+    "sideways": 0.02282
+   },
+   "wf_sharpe": 0.52282,
+   "wf_mean_r": 0.03567
+  },
+  "T13_volume_breakout|stock_intraday|30Min": {
+   "strategy": "T13_volume_breakout",
+   "group": "stock_intraday",
+   "tf": "30Min",
+   "params": {
+    "intraday": true,
+    "stop_atr": 1.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "selloff"
+   ],
+   "priority": {
+    "bull": -0.00016,
+    "high_vol": -0.10092,
+    "selloff": 0.37526,
+    "sideways": -0.09359
+   },
+   "wf_sharpe": 0.62689,
+   "wf_mean_r": 0.03155
+  },
+  "E_trend_following|stock_daily|1Day": {
+   "strategy": "E_trend_following",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "adx": 25,
+    "trail": 3.5
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol"
+   ],
+   "priority": {
+    "bull": 0.47057,
+    "high_vol": 2.12772,
+    "selloff": 0.23908,
+    "sideways": 0.65375
+   },
+   "wf_sharpe": 2.3742,
+   "wf_mean_r": 0.78865
+  },
+  "K_sector_rotation|stock_daily|1Day": {
+   "strategy": "K_sector_rotation",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "top": 2
+   },
+   "allowed_regimes": [
+    "bull"
+   ],
+   "priority": {
+    "bull": 0.22912,
+    "high_vol": -0.08453,
+    "selloff": -0.37586,
+    "sideways": 0.75272
+   },
+   "wf_sharpe": 1.54866,
+   "wf_mean_r": 0.34395
+  },
+  "M_swing_rsi2|stock_daily|1Day": {
+   "strategy": "M_swing_rsi2",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "days": 10,
+    "rsi2": 5
+   },
+   "allowed_regimes": [
+    "high_vol",
+    "selloff",
+    "sideways"
+   ],
+   "priority": {
+    "bull": -0.00908,
+    "high_vol": 0.1684,
+    "selloff": 0.24593,
+    "sideways": 0.02295
+   },
+   "wf_sharpe": 2.62985,
+   "wf_mean_r": 0.12758
+  },
+  "R_ibs_reversion|stock_daily|1Day": {
+   "strategy": "R_ibs_reversion",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "ibs": 0.1
+   },
+   "allowed_regimes": [
+    "high_vol",
+    "selloff",
+    "sideways"
+   ],
+   "priority": {
+    "bull": -0.01602,
+    "high_vol": 0.16265,
+    "selloff": 0.11088,
+    "sideways": 0.0416
+   },
+   "wf_sharpe": 1.53732,
+   "wf_mean_r": 0.07489
+  },
+  "S_52w_high|stock_daily|1Day": {
+   "strategy": "S_52w_high",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "trail": 4.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol"
+   ],
+   "priority": {
+    "bull": 0.35932,
+    "high_vol": 0.90258,
+    "selloff": -0.16684,
+    "sideways": 0.97833
+   },
+   "wf_sharpe": 1.64875,
+   "wf_mean_r": 0.55058
+  },
+  "T01_ema_cross|stock_daily|1Day": {
+   "strategy": "T01_ema_cross",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "selloff"
+   ],
+   "priority": {
+    "bull": 0.16712,
+    "high_vol": 0.34441,
+    "selloff": 0.66537,
+    "sideways": -0.30517
+   },
+   "wf_sharpe": 1.86278,
+   "wf_mean_r": 0.29547
+  },
+  "T02_ema_pullback|stock_daily|1Day": {
+   "strategy": "T02_ema_pullback",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 1.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.24351,
+    "high_vol": -0.21233,
+    "selloff": -0.30124,
+    "sideways": 0.30613
+   },
+   "wf_sharpe": 2.54744,
+   "wf_mean_r": 0.25624
+  },
+  "T03_macd|stock_daily|1Day": {
+   "strategy": "T03_macd",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 1.5,
+    "target_r": 1.5
+   },
+   "allowed_regimes": [
+    "bull",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.02674,
+    "high_vol": -0.37009,
+    "selloff": 0.47158,
+    "sideways": 0.3522
+   },
+   "wf_sharpe": 1.10214,
+   "wf_mean_r": 0.0594
+  },
+  "T04_bos_retest|stock_daily|1Day": {
+   "strategy": "T04_bos_retest",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.23875,
+    "high_vol": 0.76006,
+    "selloff": 0.24887,
+    "sideways": 0.03345
+   },
+   "wf_sharpe": 2.41232,
+   "wf_mean_r": 0.37237
+  },
+  "T07_bollinger_mr|stock_daily|1Day": {
+   "strategy": "T07_bollinger_mr",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 1.5,
+    "target_r": 0.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "selloff"
+   ],
+   "priority": {
+    "bull": 0.15314,
+    "high_vol": 0.20833,
+    "selloff": 0.69131,
+    "sideways": -0.19197
+   },
+   "wf_sharpe": 1.44466,
+   "wf_mean_r": 0.19845
+  },
+  "T09_zscore_mr|stock_daily|1Day": {
+   "strategy": "T09_zscore_mr",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 1.5,
+    "target_r": 0.0,
+    "z": 2.5
+   },
+   "allowed_regimes": [
+    "bull",
+    "selloff"
+   ],
+   "priority": {
+    "bull": 0.02658,
+    "high_vol": 0.70847,
+    "selloff": 0.85932,
+    "sideways": -0.18641
+   },
+   "wf_sharpe": 1.66953,
+   "wf_mean_r": 0.26419
+  },
+  "T10_sr_bounce|stock_daily|1Day": {
+   "strategy": "T10_sr_bounce",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "selloff",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.373,
+    "high_vol": 0.15148,
+    "selloff": 0.77615,
+    "sideways": 0.15099
+   },
+   "wf_sharpe": 2.27505,
+   "wf_mean_r": 0.5968
+  },
+  "T13_volume_breakout|stock_daily|1Day": {
+   "strategy": "T13_volume_breakout",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull"
+   ],
+   "priority": {
+    "bull": 0.72812,
+    "high_vol": 0.29314,
+    "selloff": -1.28561,
+    "sideways": 0.67145
+   },
+   "wf_sharpe": 3.37622,
+   "wf_mean_r": 0.76043
+  },
+  "T14_liquidity_sweep|stock_daily|1Day": {
+   "strategy": "T14_liquidity_sweep",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "selloff",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.0097,
+    "high_vol": 0.0109,
+    "selloff": 0.42053,
+    "sideways": 0.09459
+   },
+   "wf_sharpe": 0.55507,
+   "wf_mean_r": 0.09593
+  },
+  "T15_demand_zone|stock_daily|1Day": {
+   "strategy": "T15_demand_zone",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 1.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "selloff"
+   ],
+   "priority": {
+    "bull": 0.68186,
+    "high_vol": 0.07456,
+    "selloff": 1.20267,
+    "sideways": -0.20769
+   },
+   "wf_sharpe": 1.67351,
+   "wf_mean_r": 0.50501
+  },
+  "T16_fvg|stock_daily|1Day": {
+   "strategy": "T16_fvg",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.53527,
+    "high_vol": 0.83731,
+    "selloff": 0.62266,
+    "sideways": 0.05855
+   },
+   "wf_sharpe": 3.84092,
+   "wf_mean_r": 0.63853
+  },
+  "T17_double_bottom|stock_daily|1Day": {
+   "strategy": "T17_double_bottom",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.5,
+    "target_r": 1.5
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "selloff"
+   ],
+   "priority": {
+    "bull": 0.00256,
+    "high_vol": 0.48791,
+    "selloff": 0.41328,
+    "sideways": -0.25834
+   },
+   "wf_sharpe": 0.97395,
+   "wf_mean_r": 0.24598
+  },
+  "T19_supertrend|stock_daily|1Day": {
+   "strategy": "T19_supertrend",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.0,
+    "target_r": 0.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol"
+   ],
+   "priority": {
+    "bull": 0.06801,
+    "high_vol": 1.07857,
+    "selloff": 1.33456,
+    "sideways": -0.21064
+   },
+   "wf_sharpe": 1.68305,
+   "wf_mean_r": 0.47602
+  },
+  "T20_adx_trend|stock_daily|1Day": {
+   "strategy": "T20_adx_trend",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 3.0,
+    "target_r": 0.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.64235,
+    "high_vol": 0.94973,
+    "selloff": 0.2729,
+    "sideways": 1.74003
+   },
+   "wf_sharpe": 2.21796,
+   "wf_mean_r": 1.0196
+  },
+  "T21_ichimoku|stock_daily|1Day": {
+   "strategy": "T21_ichimoku",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.0,
+    "target_r": 0.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol"
+   ],
+   "priority": {
+    "bull": 0.23485,
+    "high_vol": 0.72476,
+    "selloff": -0.025,
+    "sideways": -0.33974
+   },
+   "wf_sharpe": 1.85877,
+   "wf_mean_r": 0.20355
+  },
+  "T22_donchian|stock_daily|1Day": {
+   "strategy": "T22_donchian",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.0,
+    "target_r": 0.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.15952,
+    "high_vol": 0.93049,
+    "selloff": 1.01326,
+    "sideways": 0.01699
+   },
+   "wf_sharpe": 1.90459,
+   "wf_mean_r": 0.32395
+  },
+  "T23_keltner|stock_daily|1Day": {
+   "strategy": "T23_keltner",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 1.5,
+    "target_r": 0.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.23666,
+    "high_vol": 1.12461,
+    "selloff": -0.11485,
+    "sideways": 0.23949
+   },
+   "wf_sharpe": 1.42448,
+   "wf_mean_r": 0.56677
+  },
+  "T24_mtf_trend|stock_daily|1Day": {
+   "strategy": "T24_mtf_trend",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol"
+   ],
+   "priority": {
+    "bull": 0.12838,
+    "high_vol": 0.27076,
+    "selloff": 0.42833,
+    "sideways": -0.30393
+   },
+   "wf_sharpe": 1.87082,
+   "wf_mean_r": 0.25225
+  },
+  "T25_smc|stock_daily|1Day": {
+   "strategy": "T25_smc",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 1.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol"
+   ],
+   "priority": {
+    "bull": 0.32097,
+    "high_vol": 0.07351,
+    "selloff": 0.30103,
+    "sideways": -0.25898
+   },
+   "wf_sharpe": 2.19843,
+   "wf_mean_r": 0.36907
+  },
+  "T26_choch|stock_daily|1Day": {
+   "strategy": "T26_choch",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.0,
+    "target_r": 2.0
+   },
+   "allowed_regimes": [
+    "high_vol",
+    "selloff"
+   ],
+   "priority": {
+    "bull": -0.06297,
+    "high_vol": 0.26243,
+    "selloff": 0.85908,
+    "sideways": 0.26422
+   },
+   "wf_sharpe": 1.91913,
+   "wf_mean_r": 0.31597
+  },
+  "T28_failed_breakout|stock_daily|1Day": {
+   "strategy": "T28_failed_breakout",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 1.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "selloff",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.40219,
+    "high_vol": 0.69241,
+    "selloff": 0.57796,
+    "sideways": 0.31489
+   },
+   "wf_sharpe": 2.67857,
+   "wf_mean_r": 0.48874
+  },
+  "T30_fib_pullback|stock_daily|1Day": {
+   "strategy": "T30_fib_pullback",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 1.5,
+    "target_r": 1.5
+   },
+   "allowed_regimes": [
+    "bull"
+   ],
+   "priority": {
+    "bull": 0.30421,
+    "high_vol": -0.03333,
+    "selloff": 0.41222,
+    "sideways": -0.29051
+   },
+   "wf_sharpe": 1.6666,
+   "wf_mean_r": 0.32986
+  },
+  "T32_pairs_long_leg|stock_daily|1Day": {
+   "strategy": "T32_pairs_long_leg",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.0,
+    "target_r": 0.0
+   },
+   "allowed_regimes": [
+    "bull"
+   ],
+   "priority": {
+    "bull": 0.4363,
+    "high_vol": 1.49369,
+    "selloff": 0.39564,
+    "sideways": 0.58335
+   },
+   "wf_sharpe": 2.47412,
+   "wf_mean_r": 0.79419
+  },
+  "T34_kalman_mr|stock_daily|1Day": {
+   "strategy": "T34_kalman_mr",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.0,
+    "target_r": 0.0
+   },
+   "allowed_regimes": [
+    "selloff"
+   ],
+   "priority": {
+    "bull": 0.77526,
+    "high_vol": -0.05313,
+    "selloff": 0.48436,
+    "sideways": -0.17904
+   },
+   "wf_sharpe": 0.24657,
+   "wf_mean_r": 0.05275
+  },
+  "T36_vol_regime|stock_daily|1Day": {
+   "strategy": "T36_vol_regime",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.0,
+    "target_r": 0.0
+   },
+   "allowed_regimes": [
+    "bull",
+    "high_vol",
+    "sideways"
+   ],
+   "priority": {
+    "bull": 0.11988,
+    "high_vol": 0.26444,
+    "selloff": -0.49764,
+    "sideways": 0.80281
+   },
+   "wf_sharpe": 2.64993,
+   "wf_mean_r": 0.36781
+  },
+  "T37_volume_profile|stock_daily|1Day": {
+   "strategy": "T37_volume_profile",
+   "group": "stock_daily",
+   "tf": "1Day",
+   "params": {
+    "intraday": false,
+    "stop_atr": 2.5,
+    "target_r": 3.0
+   },
+   "allowed_regimes": [
+    "high_vol",
+    "selloff"
+   ],
+   "priority": {
+    "bull": -0.19079,
+    "high_vol": 0.21544,
+    "selloff": 0.43707,
+    "sideways": -0.11765
+   },
+   "wf_sharpe": 0.2036,
+   "wf_mean_r": 0.01752
+  }
+ },
+ "note": "Re-run at 06:29 UTC only to add 15-minute crypto, whose data had arrived late; it produced no finalist, and the 33 frozen finalists and top 5 are identical to the 06:22 freeze."
+}
