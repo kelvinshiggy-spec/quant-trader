@@ -23,6 +23,10 @@ Stage 4  frozen finalists on the FINAL dataset. PASS needs: >= 40 trades, mean R
          p <= 0.05 across all finalists, profit factor >= 1.2, profit factor without the top 5% winners >= 1.0.
 Stage 5  stress on the FINAL dataset: 2x and 3x costs, entry delayed one bar, 20% missed fills; PASS also needs
          mean R > 0 at 2x costs and with the delayed entry. Crash windows and Monte Carlo are reported.
+         ADDED 2026-12-01 ~06:00 UTC, after stage-1 DEV results and BEFORE the FINAL data was opened: every
+         surviving strategy is a long-only daily stock strategy in a rising market, so a random-entry control is
+         run (same symbols, same entry frequency, same stops/exits, random entry days). PASS also needs the
+         strategy's FINAL mean R to beat the random-entry control's mean R (entry timing must add value).
 Stage 6  the five strongest by DEV walk-forward (chosen before FINAL is opened) are combined by the master decision
          engine (regime-gated by DEV evidence, one position per symbol, highest-priority setup first, stays in cash
          otherwise) and compared with each alone and with buy-and-hold on FINAL.
@@ -35,6 +39,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import zlib
 import json
 import logging
 import os
@@ -94,7 +99,7 @@ PAIRS_B = [("KO", "PEP"), ("V", "MA"), ("HD", "LOW"), ("GS", "MS"), ("BAC", "WFC
 STOCK_TFS = ["5Min", "15Min", "30Min", "1Hour"]
 CRYPTO_TFS = ["15Min", "1Hour", "1Day"]
 VARIANTS = {"base": {}, "cost2x": {"stress": 2.0}, "cost3x": {"stress": 3.0}, "delay1": {"delay": 1},
-            "miss20": {"reject": 0.2}}
+            "miss20": {"reject": 0.2}, "random": {"random": True}}
 
 
 def cls_of(name):
@@ -208,6 +213,18 @@ def _bt(name, params, frames, tf, variant, start, end):
         if f is None or f.empty:
             continue
         sg = st.signals(f)
+        if v.get("random"):
+            # random-entry control: same symbols, same entry frequency, same stop/exit rules, entry timing random
+            rng = np.random.default_rng(zlib.crc32(s.encode()))
+            p = float(sg["entry"].mean())
+            sg = sg.copy()
+            fallback = f["close"] - 2.0 * f["atr"]
+            sg["stop"] = sg["stop"].where(sg["stop"] < f["close"], fallback)
+            sg["entry"] = (rng.random(len(sg)) < p) & (sg["stop"] < f["close"]).to_numpy()
+            if "bars_left" in f:
+                sg["entry"] &= (f["bars_left"] >= 6).to_numpy()
+            if "target" in sg:
+                sg["target"] = sg["target"].where(sg["target"] > f["close"])
         if v.get("delay"):
             sh = sg.shift(v["delay"])
             sh["entry"] = sh["entry"].fillna(False).astype(bool)
@@ -720,7 +737,8 @@ def evaluate_final(frozen, tf_all: pd.DataFrame, dev3: pd.DataFrame):
             checks = {"mean_r>0": b["mean_r"] > 0, "holm_p<=0.05": r["holm_p"] <= 0.05, "pf>=1.2": b["pf"] >= 1.2,
                       "pf_ex_top5>=1.0": b["pf_ex_top5"] >= 1.0,
                       "cost2x_mean_r>0": r["cost2x"].get("mean_r", -1) > 0,
-                      "delay1_mean_r>0": r["delay1"].get("mean_r", -1) > 0}
+                      "delay1_mean_r>0": r["delay1"].get("mean_r", -1) > 0,
+                      "beats_random_entry": b["mean_r"] > (r["random"].get("mean_r") if r["random"].get("trades") else -9)}
             r["checks"] = checks
             cls = "PASS" if all(checks.values()) else "FAIL"
             if cls == "FAIL" and b["mean_r"] > 0 and b["pf"] >= 1.1 and b["p"] <= 0.10 and checks["cost2x_mean_r>0"]:
