@@ -114,7 +114,8 @@ class Settings:
     # tested out-of-universe on 297 liquid stocks 2017-2026 (2026-11-27). 0 = research universe only.
     swing_wide_n: int = 0
     watchlist_size: int = 30
-    swing_wide_strategies: tuple = ("E_trend_following", "S_52w_high", "M_swing_rsi2")
+    swing_wide_strategies: tuple = ("E_trend_following", "S_52w_high", "M_swing_rsi2", "R_ibs_reversion",
+                                    "T15_demand_zone")  # R/T15 traded the wide universe in the 2026-12-01 sprint
     force_trade_after_min: int = 45
     notify_level: str = "important"  # all | important | daily | off
     telegram_token: str = ""

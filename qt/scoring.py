@@ -99,7 +99,7 @@ def classify(o: Opportunity, guardian_reasons: list[str] | None = None, stale_li
     if o.signal and not r and (o.score >= EXECUTE_MIN_SCORE or override):
         o.status = "EXECUTE"
         o.reasons = [f"all confirmations passed; score {o.score}"] if not override else [
-            "OWNER OVERRIDE: research rejected this strategy; traded on the owner's instruction (paper)"]
+            "OWNER OVERRIDE: not validated by research; traded on the owner's instruction (paper)"]
     elif o.signal and not any(x.startswith(("data stale", "spread", "no valid stop", "guardian")) for x in r):
         o.status = "WATCH"
         o.reasons = r or [f"score {o.score} below {EXECUTE_MIN_SCORE}"]

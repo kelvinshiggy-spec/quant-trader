@@ -51,6 +51,10 @@ BAR_MIN = 5
 # owner "minimize risk": an override (research-rejected) strategy stops placing paper orders once its forward
 # book has 15 closed trades with an average R at or below 0 (fixed 2026-11-27, before any forward result)
 OVERRIDE_CUT = {"min_trades": 15, "max_mean_r": 0.0}
+# 2026-12-01 (Kelvin: "Pause losers, test the shortlist"): the sprint's parameters for the two shortlisted daily
+# strategies. Used instead of the research row's params while forward-testing; neither strategy is validated.
+OWNER_PARAMS = {"R_ibs_reversion": {"ibs": 0.1},
+                "T15_demand_zone": {"stop_atr": 1.5, "target_r": 3.0, "intraday": False}}
 WIDE_QUOTE_BPS = 100.0  # quotes wider than this are not used as prices
 VERSION = "1.0.0"
 
@@ -86,6 +90,11 @@ class Engine:
         self._upcoming_try = 0.0
         self.books = Books(self.db, self.limits, settings.account_type, self.costs)
         self._book_only: dict[str, list[dict]] = {}
+        for name, params in OWNER_PARAMS.items():  # a strategy research never ran still needs a status row
+            if name in BY_NAME and not self.db.one("SELECT 1 FROM strategy_status WHERE strategy=?", (name,)):
+                self.db.upsert("strategy_status", {"strategy": name, "version": BY_NAME[name]().version,
+                                                   "params": json.dumps(params), "status": "shadow", "approved": 0,
+                                                   "oos_metrics": "{}", "allowed_regimes": None}, "strategy")
         self.bars: dict[str, pd.DataFrame] = {}
         self.daily: dict[str, pd.DataFrame] = {}
         self._daily_asof: dict[str, dt.date] = {}   # day each symbol's daily bars were last refreshed
@@ -307,7 +316,7 @@ class Engine:
             cls = BY_NAME.get(base)
             if cls is None:
                 continue
-            inst = cls(params=json.loads(r["params"] or "{}"))
+            inst = cls(params=OWNER_PARAMS.get(base) or json.loads(r["params"] or "{}"))
             if inst.timeframe != timeframe:
                 continue
             r["_inst"] = inst
@@ -440,7 +449,8 @@ class Engine:
                 o.spread_bps = self.spreads.get(o.symbol, o.spread_bps)
             self.act(opps, now)
             self.feed_books(opps, now, "swing")
-            sigs = sorted([o for o in opps if o.signal and o.strategy_status in ("validated", "experimental", "promoted")
+            sigs = sorted([o for o in opps if o.signal and o.strategy_status in ("validated", "experimental", "promoted",
+                                                                               "override")
                            and "+" not in o.strategy], key=lambda o: -o.score)
             stop_why = self.entries_blocked_by()
             if sigs and self.options.live and stop_why:
@@ -812,11 +822,12 @@ class Engine:
             tid = now.strftime("%Y%m%d%H%M%S") + uuid.uuid4().hex[:6]
             plan = TradePlan(
                 trade_id=tid, symbol=o.symbol, asset_class=ac, strategy=o.strategy, strategy_version=inst.version,
-                notional=d.notional, entry_ref=ask, stop=o.stop, target=o.target, trail_atr=ep.trail_atr,
+                notional=d.notional, entry_ref=ask, stop=o.stop,
+                target=o.target or (ask + ep.target_r * (ask - o.stop) if ep.target_r else None), trail_atr=ep.trail_atr,
                 trail_activate_r=ep.trail_activate_r, breakeven_r=ep.breakeven_r, max_bars=ep.max_bars,
                 flatten_eod=ep.flatten_eod, atr=o.atr, score=o.score, regime=o.regime,
                 thesis=(("EXPERIMENTAL (unvalidated, owner-approved) | " if o.strategy_status == "experimental" else
-                         "OWNER OVERRIDE (research rejected it; owner chose to trade it on paper) | "
+                         "OWNER OVERRIDE (not validated by research; owner chose to trade it on paper) | "
                          if o.strategy_status == "override" else "")
                         + f"{inst.description} | score {o.score}"), exit_plan=ep.describe(),
                 explanation={"opportunity": o.to_row(), "competing_opportunities": competitors,

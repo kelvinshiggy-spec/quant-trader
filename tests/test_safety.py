@@ -98,3 +98,20 @@ def test_broker_outage_blocks_then_recovers_automatically(tmp_path, monkeypatch)
     assert "broker" not in e.integrity
     assert db.one("SELECT COUNT(*) c FROM trades")["c"] == 1
     assert db.query("SELECT * FROM events WHERE kind='integrity' AND message='integrity restored'")
+
+
+def test_shortlist_strategies_registered_for_daily_paper_test(tmp_path, monkeypatch):
+    """2026-12-01 owner choice: T15 (sprint params, daily) and R with ibs 0.1 are forward-tested on paper."""
+    from qt.engine import OWNER_PARAMS
+    from qt.strategies.library import BY_NAME
+    e, db = make(tmp_path, monkeypatch, ALLOW_OVERNIGHT_HOLDS="true", OVERRIDE_STRATEGIES="R_ibs_reversion,T15_demand_zone")
+    assert BY_NAME["T15_demand_zone"]().timeframe == "1Day"
+    assert db.one("SELECT status FROM strategy_status WHERE strategy='T15_demand_zone'")["status"] == "shadow"
+    db.upsert("strategy_status", {"strategy": "R_ibs_reversion", "version": "1", "params": '{"ibs": 0.2}',
+                                  "status": "rejected", "approved": 0, "oos_metrics": "{}"}, "strategy")
+    active, _ = e.active_strategies("1Day")
+    got = {r["strategy"]: r for r in active}
+    assert got["T15_demand_zone"]["status"] == "override" and got["R_ibs_reversion"]["status"] == "override"
+    assert got["R_ibs_reversion"]["_inst"].p("ibs") == OWNER_PARAMS["R_ibs_reversion"]["ibs"]
+    assert got["T15_demand_zone"]["_inst"].exit_plan().target_r == 3.0
+    assert not [r for r in e.active_strategies("5Min")[0] if r["status"] == "override"]  # intraday paused

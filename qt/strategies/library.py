@@ -558,5 +558,20 @@ BY_NAME[BTC15mTrend().name] = BTC15mTrend
 BY_NAME[CryptoWashout().name] = CryptoWashout
 
 
+# 2026-12-01: Kelvin chose "Pause losers, test the shortlist" after the research sprint (branch
+# claude/project-thread-en59q5). T15 is that sprint's demand-zone strategy on DAILY bars with the sprint's
+# parameters. NOT validated: forward-tested on paper only.
+from .eighteen import DemandZone as _DemandZone  # noqa: E402
+
+
+@dataclass
+class DemandZoneDaily(_DemandZone):
+    timeframe: str = "1Day"
+    defaults: dict = field(default_factory=lambda: {"stop_atr": 1.5, "target_r": 3.0, "intraday": False})
+
+
+BY_NAME[DemandZoneDaily().name] = DemandZoneDaily
+
+
 def make(name: str, params: dict | None = None) -> Strategy:
     return BY_NAME[name](params=params or {})

@@ -182,7 +182,10 @@ class Books:
         self.db.insert("book_trades", {
             "trade_id": tid, "strategy": o.strategy, "engine": engine, "symbol": o.symbol, "status": "open",
             "entry_time": now.isoformat(), "entry_price": fill, "qty": qty, "notional": notional, "stop": o.stop,
-            "initial_stop": o.stop, "target": o.target, "atr": o.atr, "trail_atr": exit_plan.trail_atr or 0.0,
+            "initial_stop": o.stop,
+            "target": o.target or (fill + getattr(exit_plan, "target_r", 0.0) * (fill - o.stop)
+                                   if getattr(exit_plan, "target_r", 0.0) else None),
+            "atr": o.atr, "trail_atr": exit_plan.trail_atr or 0.0,
             "trail_activate_r": exit_plan.trail_activate_r or 1.0, "breakeven_r": exit_plan.breakeven_r or 0.0,
             "max_bars": exit_plan.max_bars or 0, "bar_minutes": bar_minutes, "flatten_eod": int(bool(exit_plan.flatten_eod)),
             "fees": fee, "regime": o.regime, "score": o.score, "cost_bps": o.est_cost_bps})
