@@ -62,6 +62,6 @@ if __name__ == '__main__':
                  for k in range(0, len(syms), 400)]
         pd.concat(parts).to_parquet(p)
         return day
-    with ThreadPoolExecutor(4) as ex:
+    with ThreadPoolExecutor(8) as ex:
         for x in ex.map(job, days):
             print(x, flush=True)

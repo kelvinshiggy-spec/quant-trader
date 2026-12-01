@@ -40,6 +40,6 @@ if __name__ == '__main__':
         e = pd.Timestamp(f'{day} 16:00', tz='America/New_York').tz_convert('UTC')
         get_bars(syms, '1Min', s.isoformat().replace('+00:00', 'Z'), e.isoformat().replace('+00:00', 'Z')).to_parquet(p)
         return day
-    with ThreadPoolExecutor(4) as ex:
+    with ThreadPoolExecutor(8) as ex:
         for x in ex.map(job, days):
             print(x, flush=True)

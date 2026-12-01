@@ -26,7 +26,9 @@ def load_min1(day):
     return df
 
 
-def orb_trades(P, n_min=5, stop_atr=0.10, stress=1.0, long_only=False):
+def orb_trades(P, n_min=5, stop_atr=0.10, stress=1.0, long_only=False, path=False, resolver=None):
+    """path=True: within the entry bar assume O-L-H-C for up bars and O-H-L-C for down bars (standard OHLC path
+    heuristic) instead of 'stop always hit if the entry bar touches it'."""
     rows = []
     for day, picks in P.groupby('date'):
         try:
@@ -54,17 +56,25 @@ def orb_trades(P, n_min=5, stop_atr=0.10, stress=1.0, long_only=False):
             adv_d = pk['prev_avgv14'] * pk['prev_c']
             cb = side_cost_bps(adv_d, stress) / 1e4
             idx = np.where((mins >= n_min) & (mins < 389))[0]
-            entry = None
+            entry = None; eb = False
             for i in idx:
                 if entry is None:
                     if d == 1 and h[i] >= orh:
                         px = max(orh, o[i]); entry = px * (1 + cb); stop = px - stop_atr * atr; ei = i
-                        if l[i] <= stop:
-                            ex = stop * (1 - cb); break
+                        hit = l[i] <= stop and (not path or c[i] < o[i] or c[i] <= stop)
+                        if l[i] <= stop and resolver is not None:
+                            rr = resolver(pk['symbol'], b['t'].iloc[i], d, orh, stop)
+                            hit = hit if rr is None else rr
+                        if hit:
+                            ex = stop * (1 - cb); eb = True; break
                     elif d == -1 and l[i] <= orl:
                         px = min(orl, o[i]); entry = px * (1 - cb); stop = px + stop_atr * atr; ei = i
-                        if h[i] >= stop:
-                            ex = stop * (1 + cb); break
+                        hit = h[i] >= stop and (not path or c[i] > o[i] or c[i] >= stop)
+                        if h[i] >= stop and resolver is not None:
+                            rr = resolver(pk['symbol'], b['t'].iloc[i], d, orl, stop)
+                            hit = hit if rr is None else rr
+                        if hit:
+                            ex = stop * (1 + cb); eb = True; break
                     continue
                 if d == 1 and l[i] <= stop:
                     ex = min(stop, o[i]) * (1 - cb); break
@@ -73,12 +83,12 @@ def orb_trades(P, n_min=5, stop_atr=0.10, stress=1.0, long_only=False):
             else:
                 if entry is None:
                     continue
-                last = idx[-1] if len(idx) else len(c) - 1
-                ex = c[last] * (1 - d * cb)
+                i = idx[-1] if len(idx) else len(c) - 1
+                ex = c[i] * (1 - d * cb)
             ret = d * (ex - entry) / entry - (0.3e-4 if d == 1 else 0.3e-4)
             risk = stop_atr * atr / entry
             rows.append(dict(date=day, symbol=pk['symbol'], side=d, entry=entry, exit=ex, ret=ret, risk=risk,
-                             r=ret / risk, hour=int(9 + (ei + 30) // 60), src=pk['src'], adv_d=adv_d, price=entry))
+                             r=ret / risk, entry_t=b['t'].iloc[ei], exit_t=b['t'].iloc[min(i, len(b) - 1)], hour=int(9 + (mins[ei] + 30) // 60), entry_bar_stop=eb, src=pk['src'], adv_d=adv_d, price=entry))
     return pd.DataFrame(rows)
 
 
