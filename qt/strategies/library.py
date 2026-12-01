@@ -481,9 +481,11 @@ class TurnOfMonth(Strategy):
     timeframe: str = "1Day"
     overnight: bool = True
     research_round: int = 2
-    universe: tuple = tuple(INDEX_ETFS)
-    description: str = ("Buy index ETFs at the open of the last trading day of the month; sell after the first "
-                        "few trading days of the new month.")
+    # 2026-12-01 owner "deploy qualifying strategies": widened to the sector SPDRs + TLT + GLD, where the published
+    # rule tested best (2016-22 +26 bps/trade t=3.3, 2023-Nov 2026 +16 bps; qt/daytrade/daily_classics.py)
+    universe: tuple = tuple(INDEX_ETFS + ["XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLU", "XLI", "XLB", "TLT", "GLD"])
+    description: str = ("Buy index, sector, bond and gold ETFs at the open of the last trading day of the month; sell "
+                        "after the first few trading days of the new month.")
     defaults: dict = field(default_factory=lambda: {"hold": 3, "trend": 0})
     grid: dict = field(default_factory=lambda: {"hold": [3, 5], "trend": [0, 1]})
 

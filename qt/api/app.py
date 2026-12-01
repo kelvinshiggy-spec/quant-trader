@@ -224,7 +224,8 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
         research = _json.loads(rs.read_text()) if rs.exists() else {}
         forward = _json.loads(fw.read_text()) if fw.exists() else {}
         return {"research": research, "forward": forward, "goal": {"daily": 100, "weekly": 500},
-                "forward_status": db.kv_get("daytrade_forward_last") or {}}
+                "forward_status": db.kv_get("daytrade_forward_last") or {},
+                "paper": {k: v for k, v in (db.kv_get("daytrade_state") or {}).items() if k in ("pos", "trades", "halted", "day")}}
 
     @app.get("/api/positions")
     def positions(user=Depends(auth)):

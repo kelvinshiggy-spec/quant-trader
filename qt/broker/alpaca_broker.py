@@ -182,7 +182,7 @@ class AlpacaBroker(Broker):
             raise _classify(e) from e
         d = {"symbol": a.symbol, "name": getattr(a, "name", "") or "", "tradable": bool(a.tradable), "fractionable": bool(a.fractionable),
              "status": getattr(a.status, "value", str(a.status)), "exchange": getattr(a.exchange, "value", str(a.exchange)),
-             "asset_class": getattr(a.asset_class, "value", str(a.asset_class)), "shortable": bool(a.shortable),
+             "asset_class": getattr(a.asset_class, "value", str(a.asset_class)), "shortable": bool(a.shortable), "easy_to_borrow": bool(getattr(a, "easy_to_borrow", False)),
              "min_order_size": float(a.min_order_size) if getattr(a, "min_order_size", None) else None,
              "min_trade_increment": float(a.min_trade_increment) if getattr(a, "min_trade_increment", None) else None,
              "price_increment": float(a.price_increment) if getattr(a, "price_increment", None) else None}

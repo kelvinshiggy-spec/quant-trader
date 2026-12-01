@@ -184,7 +184,8 @@ class Engine:
             week_start_equity=m.get("week_start", self.equity()), peak_equity=m.get("peak", self.equity()),
             session_peak_equity=m.get("session_peak", self.equity()), buying_power=led.buying_power(),
             exposure=led.exposure(self.prices), open_positions=len(active), open_risk=open_risk,
-            open_symbols=tuple(t["symbol"] for t in active), consecutive_losses=self.tm.consecutive_losses,
+            open_symbols=tuple(t["symbol"] for t in active) + tuple(self.db.kv_get("daytrade_symbols") or ()),
+            consecutive_losses=self.tm.consecutive_losses,
             last_loss_at=dt.datetime.fromisoformat(last_loss) if last_loss else None,
             manual_pause=bool(f.get("paused")) or bool(self.vol_pause_until and now < self.vol_pause_until),
             emergency=bool(f.get("emergency")), drawdown_halt=bool(f.get("drawdown_halt")),
@@ -211,6 +212,7 @@ class Engine:
                 if bq + 1e-6 < p.qty:
                     issues[f"pos:{sym}"] = f"ledger holds {p.qty:.6f} but broker holds {bq:.6f}"
             ours = {s.replace("/", "") for s in self.tm.ledger.positions} | self.options.contracts_held()
+            ours |= set(self.db.kv_get("daytrade_symbols") or ())  # day-trading sleeve (qt/daytrade/live.py)
             for sym, b in bpos.items():
                 dust = b.get("asset_class") == "crypto" and abs(b.get("market_value") or 0) < 0.10  # fee remainder
                 if sym not in ours and sym not in ignored and abs(b["qty"]) > 1e-9 and not dust:

@@ -315,6 +315,10 @@ async function renderDaytrade() {
       </div>
     <div class="card"><h2>Hours and liquidity (backtest, per trade)</h2>
       ${table([["Bucket", (r) => esc(r.bucket)], ["Trades", (r) => r.n], ["Avg/trade", (r) => `<span class="${sgn(r.bps)}">${num(r.bps, 1)} bps</span>`]], (R.hours || []).concat(R.liquidity || []))}</div>
+    <div class="card"><h2>Paper orders: big-gap breakout + index IBS</h2>
+      <p class="muted small">Open: ${esc(Object.entries((d.paper || {}).pos || {}).map(([s, p]) => `${p.sleeve} ${p.side > 0 ? "long" : "short"} ${p.qty} ${s} (${p.status})`).join(", ") || "none")}${(d.paper || {}).halted ? " · halted for today" : ""}</p>
+      ${table([["Day", (r) => esc(r.exit_day)], ["Strategy", (r) => esc(r.sleeve)], ["Symbol", (r) => esc(r.symbol)], ["Side", (r) => (r.side > 0 ? "long" : "short")],
+        ["P&L", (r) => `<span class="${sgn(r.pnl)}">${money(r.pnl)}</span>`], ["Exit", (r) => esc(r.why)]], (((d.paper || {}).trades) || []).slice(-15).reverse())}</div>
     <div class="card"><h2>Latest scanner picks (stocks in play)</h2><p class="muted small">${esc((F.picks || []).map((p) => p.symbol).join(", ") || "Appears after the first forward run.")}</p></div>
     <div class="card"><h2>Still required before live trading</h2><p class="small">${esc(R.requirements || "")}</p></div>`;
 }

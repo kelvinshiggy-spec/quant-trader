@@ -39,7 +39,7 @@ def main(component: str) -> int:
     if t.tzinfo is None:
         t = t.replace(tzinfo=dt.timezone.utc)
     age = (dt.datetime.now(dt.timezone.utc) - t).total_seconds()
-    limit = 120 if component == "engine" else 3 * 3600
+    limit = 120 if component == "engine" else (900 if component == "daytrade" else 3 * 3600)
     if component == "research" and status == "running":
         limit = 6 * 3600
     return 0 if age < limit else 1

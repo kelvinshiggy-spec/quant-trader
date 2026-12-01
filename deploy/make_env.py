@@ -93,6 +93,13 @@ def build(env: dict, overnight: bool, auto_approve: bool, experimental: str = ""
         # owner 2026-11-27: every strategy places real PAPER orders (ALL); options real paper orders, own $100
         "OVERRIDE_STRATEGIES": env.get("OVERRIDE_STRATEGIES", ""),
         "OPTIONS_PAPER_ORDERS": env.get("OPTIONS_PAPER_ORDERS", "false"),   # owner-approved, unvalidated, paper only
+        # day-trading paper executor (qt/daytrade/live.py): owner approved BG5 paper orders at $250 risk (2026-12-01)
+        "DAYTRADE_ORDERS": env.get("DAYTRADE_ORDERS", "false"),
+        "DAYTRADE_BG5": env.get("DAYTRADE_BG5", "true"),
+        "DAYTRADE_IBS": env.get("DAYTRADE_IBS", "true"),
+        "DAYTRADE_BG5_RISK": env.get("DAYTRADE_BG5_RISK", "250"),
+        "DAYTRADE_IBS_NOTIONAL": env.get("DAYTRADE_IBS_NOTIONAL", "12500"),
+        "DAYTRADE_DAY_LOSS_CAP": env.get("DAYTRADE_DAY_LOSS_CAP", "1000"),
         "TEST_TRADE": env.get("TEST_TRADE", ""),  # one-off owner test trade; placed once per value
         "MIN_DAILY_TRADES": str(min_daily_trades),  # paper only; ignored in live mode
         "SWING_WIDE_UNIVERSE": env.get("SWING_WIDE_UNIVERSE", "0"),

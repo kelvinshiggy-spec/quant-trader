@@ -55,6 +55,21 @@ services:
       retries: 3
       start_period: 900s
 
+  daytrade:
+    <<: *common
+    # day-trading paper executor (big-gap breakout + index IBS market-on-close); paper only, off unless DAYTRADE_ORDERS=true
+    command: ["python", "-m", "qt.daytrade.live"]
+    environment:
+      QT_RPM: "60"
+    mem_limit: "${DAYTRADE_MEM_LIMIT:-400m}"
+    memswap_limit: "${DAYTRADE_MEM_LIMIT:-400m}"
+    healthcheck:
+      test: ["CMD", "python", "-m", "qt.healthcheck", "daytrade"]
+      interval: 120s
+      timeout: 30s
+      retries: 3
+      start_period: 300s
+
   caddy:
     image: caddy:2.8.4
     restart: unless-stopped
