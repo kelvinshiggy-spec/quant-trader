@@ -25,6 +25,7 @@ Features at the decision minute s (d = trade direction, +1 long / -1 short):
 """
 from __future__ import annotations
 import json
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
@@ -35,8 +36,11 @@ from qt.daytrade.crt_orb import ROOT, EOD, agg, manage, half_spread_bps
 COLS = ['o', 'h', 'l', 'c', 'v']
 
 
+MIN1 = os.environ.get('QT_MIN1_DIR', 'min1')
+
+
 def load_days_v(sym):
-    df = pd.read_parquet(ROOT / 'min1' / f'{sym}.parquet')
+    df = pd.read_parquet(ROOT / MIN1 / f'{sym}.parquet')
     et = df['t'].dt.tz_convert('America/New_York')
     df['date'] = et.dt.date
     df['m'] = (et.dt.hour * 60 + et.dt.minute - 570).astype(int)
@@ -190,7 +194,29 @@ def crt_day(day, H=60, L=5, ex='base', entry='edge'):
     return out
 
 
+def gapfade_day(day, gap=0.03):
+    """Existing textbook Gap Fade (qt/daytrade/setups.py, unchanged rules): |gap| >= 3%, first 30-min candle closes
+    against the gap, enter on a close beyond the 30-min range in the fade direction, stop = other side of the range,
+    target = prior close, else EOD. Market entry at the next minute's open."""
+    from qt.daytrade.setups import signals, _run
+    A, v = day['A'], day['v']
+    o, h, l, c = (A[:, k].copy() for k in range(4))
+    tp = (h + l + c) / 3
+    vwap = np.cumsum(tp * v) / np.maximum(np.cumsum(v), 1)
+    mins = np.arange(len(A))
+    pk = {'prev_atr14': day['atr'], 'gap': o[0] / day['pc'] - 1, 'prev_c': day['pc']}
+    out = []
+    for i_sig, d, stop, tgt, trail in signals('gap_fade', mins, o, h, l, c, vwap, pk, {'gap': gap}):
+        r = _run(o, h, l, c, vwap, i_sig, d, stop, 0.0, tgt, trail, day['atr'])
+        if r is None:
+            continue
+        entry, ex, ei, xi, epx = r
+        out.append((d, epx, ex, abs(epx - stop) / epx, ei, xi, i_sig))
+    return out
+
+
 CONFIGS = {   # name -> (strategy fn, kwargs)
+    'GAPFADE': (gapfade_day, {}),
     'ORB': (orb_day, {}),
     'ORB|exit=floor': (orb_day, {'ex': 'floor'}),
     'ORB|exit=vol': (orb_day, {'ex': 'vol'}),
