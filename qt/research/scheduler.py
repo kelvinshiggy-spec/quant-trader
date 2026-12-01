@@ -79,6 +79,8 @@ def main():
     symbols = [x for x in os.environ.get("RESEARCH_SYMBOLS", "").split(",") if x] or None
     from .runner import run
     auto = os.environ.get("RESEARCH_AUTO", "false").strip().lower() in ("1", "true", "yes")
+    # a new release gets fresh retries for forward-test days that failed before it (e.g. a data-request bug fixed)
+    db.kv_set("daytrade_forward_days", {k: v for k, v in (db.kv_get("daytrade_forward_days") or {}).items() if v == "ok"})
     while True:
         try:
             db.heartbeat("research", "idle")

@@ -54,6 +54,10 @@ def _session():
 def get_bars(symbols, timeframe, start, end, adjustment="split", feed="sip") -> pd.DataFrame:
     """Return long frame: symbol, t (UTC), o h l c v n vw."""
     rows = []
+    if feed == "sip":   # free plan: SIP bars must end at least 15 minutes ago, never in the future
+        lim = pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=16)
+        if pd.Timestamp(end) > lim:
+            end = lim.strftime("%Y-%m-%dT%H:%M:%SZ")
     params = {"symbols": ",".join(symbols), "timeframe": timeframe, "start": start, "end": end,
               "adjustment": adjustment, "feed": feed, "limit": 10000, "sort": "asc"}
     tok = None
