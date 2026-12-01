@@ -280,7 +280,46 @@ async function sendCmd(command, args, phrase) {
   } catch (e) { const m = $("#cmdMsg"); if (m) { m.className = "neg"; m.textContent = e.message; } else alert(e.message); }
 }
 
-const renderers = {overview: renderOverview, books: renderBooks, scanner: renderScanner, positions: renderPositions, guardian: renderGuardian,
+async function renderDaytrade() {
+  const d = await api("/api/daytrade");
+  const R = d.research || {}, F = d.forward || {}, G = d.goal || {daily: 100, weekly: 500};
+  const size = String(R.reference_account || 25000);
+  const fv = Object.entries(F.variants || {}).map(([k, v]) => ({name: k, ...v, acc: (v.accounts || {})[size] || {}}));
+  fv.sort((a, b) => (b.acc.avg_day || 0) - (a.acc.avg_day || 0));
+  const best = fv[0];
+  const prog = (v, goal) => v === undefined || v === null ? "-" : `${money(v)} of ${money(goal)} (${Math.round(100 * v / goal)}%)`;
+  const verdictCls = /NOT PROFITABLE/.test(R.verdict || "") ? "neg" : /READY/.test(R.verdict || "") ? "pos" : "";
+  const bt = R.variants || [];
+  $("#daytrade").innerHTML = `
+    <div class="card"><h2>Verdict</h2><p class="${verdictCls}"><b>${esc(R.verdict || "No verdict yet")}</b></p>
+      <p class="muted small">${esc(R.verdict_date || "")} · ${esc(R.summary || "")}</p></div>
+    <div class="grid">
+      ${kpi("Goal", `${money(G.daily)}/day · ${money(G.weekly)}/week`)}
+      ${kpi("Forward days scored", best ? best.days : 0)}
+      ${kpi("Best forward avg/day", best ? money(best.acc.avg_day) : "-", best ? sgn(best.acc.avg_day) : "")}
+      ${kpi("Best forward avg/week", best ? money(best.acc.avg_week) : "-", best ? sgn(best.acc.avg_week) : "")}
+      ${kpi("Capital for $100/day", esc(R.capital_needed || "-"))}
+      ${kpi("Trading mode", "PAPER / simulated")}
+    </div>
+    <div class="card"><h2>Forward test: unseen days, simulated $${Number(size).toLocaleString()} account, no orders</h2>
+      <p class="muted small">Frozen rules scored after each close since ${esc(R.forward_start || "2026-12-01")} on that day's data. Last day: ${esc(F.last_day || "none yet")}.
+      Progress toward goal (best variant): day ${best ? prog(best.acc.avg_day, G.daily) : "-"}, week ${best ? prog(best.acc.avg_week, G.weekly) : "-"}.</p>
+      ${table([["Strategy", (r) => esc(r.name)], ["Trades", (r) => r.trades], ["Win", (r) => pct(100 * r.win_rate)],
+        ["PF", (r) => num(r.pf)], ["Avg/trade", (r) => num(r.mean_bps, 1) + " bps"], ["Avg/day", (r) => `<span class="${sgn(r.acc.avg_day)}">${money(r.acc.avg_day)}</span>`],
+        ["Profitable days", (r) => r.acc.pct_profit_days === undefined ? "-" : pct(100 * r.acc.pct_profit_days)], ["Max DD", (r) => money(r.acc.max_dd)]], fv.slice(0, 6))}
+      ${fv.length > 6 ? `<p class="muted small">Top 6 of ${fv.length} by average day shown.</p>` : ""}</div>
+    <div class="card"><h2>Backtest: ${esc(R.window || "")} (after costs, ${esc(R.account_label || "$25k account")})</h2>
+      ${table([["Strategy", (r) => esc(r.name)], ["Trades", (r) => r.trades], ["Win", (r) => pct(100 * r.win_rate)], ["PF", (r) => num(r.pf)],
+        ["Avg/day", (r) => `<span class="${sgn(r.avg_day)}">${money(r.avg_day)}</span>`], ["Avg/week", (r) => money(r.avg_week)],
+        ["Profitable days", (r) => pct(100 * r.pct_profit_days)], ["Max DD", (r) => money(r.max_dd)], ["Status", (r) => esc(r.status || "")]], bt.slice(0, 5))}
+      ${bt.length > 5 ? `<p class="muted small">Top 5 of ${bt.length} by profit factor shown; all ${bt.length} failed or are unvalidated.</p>` : ""}</div>
+    <div class="card"><h2>Hours and liquidity (backtest, per trade)</h2>
+      ${table([["Bucket", (r) => esc(r.bucket)], ["Trades", (r) => r.n], ["Avg/trade", (r) => `<span class="${sgn(r.bps)}">${num(r.bps, 1)} bps</span>`]], (R.hours || []).concat(R.liquidity || []))}</div>
+    <div class="card"><h2>Latest scanner picks (stocks in play)</h2><p class="muted small">${esc((F.picks || []).map((p) => p.symbol).join(", ") || "Appears after the first forward run.")}</p></div>
+    <div class="card"><h2>Still required before live trading</h2><p class="small">${esc(R.requirements || "")}</p></div>`;
+}
+
+const renderers = {overview: renderOverview, daytrade: renderDaytrade, books: renderBooks, scanner: renderScanner, positions: renderPositions, guardian: renderGuardian,
   tournament: renderTournament, research: renderResearch, trades: renderTrades, reports: renderReports, system: renderSystem, control: renderControl};
 // A tab that fails to load shows the reason instead of a blank page, and keeps retrying every 15 seconds.
 const reported = new Set();

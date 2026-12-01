@@ -51,6 +51,26 @@ def update_forward_metrics(db: DB) -> None:
             db.event("warning", "strategy_suspended", f"{r['strategy']} suspended after forward deterioration")
 
 
+def daytrade_forward(db: DB, data_dir: Path, today: dt.date) -> None:
+    """Score the frozen day-trading rules on today's session (after the close, SIP data final). Light: ~150 API
+    requests at <= 60/min (the engine shares the account's 200/min limit) and < 200 MB RAM. Never sends orders."""
+    if os.environ.get("DAYTRADE_FORWARD", "true").strip().lower() in ("0", "false", "no"):
+        return
+    os.environ.setdefault("QT_DT_ROOT", str(data_dir / "dt"))
+    os.environ.setdefault("QT_RPM", "60")
+    root = Path(os.environ["QT_DT_ROOT"])
+    root.mkdir(parents=True, exist_ok=True)
+    ap = root / "assets.json"
+    if ap.exists() and time.time() - ap.stat().st_mtime > 7 * 86400:
+        ap.unlink()  # refresh the tradable list weekly
+    from ..daytrade.forward import run_day
+    t0 = time.time()
+    res = run_day(today)
+    res["seconds"] = round(time.time() - t0)
+    db.kv_set("daytrade_forward_last", res)
+    db.event("info", "daytrade_forward", f"day-trading forward test {res}")
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     s = load_settings()
@@ -77,6 +97,14 @@ def main():
                 p = backup(db, s.data_dir)
                 db.kv_set("backup_last_day", today.isoformat())
                 db.event("info", "backup", f"database backup {p.name}")
+            done_fwd = (db.kv_get("daytrade_forward_last") or {}).get("day")
+            if sess is not None and now > sess[1] + dt.timedelta(minutes=25) and done_fwd != today.isoformat():
+                try:
+                    daytrade_forward(db, s.data_dir, today)
+                except Exception as e:  # noqa: BLE001
+                    log.exception("day-trading forward test failed")
+                    db.event("error", "daytrade_forward", f"{type(e).__name__}: {e}")
+                    db.kv_set("daytrade_forward_last", {"day": today.isoformat(), "status": f"error: {e}"[:300]})
             if due_nightly or req:
                 db.heartbeat("research", "running")
                 db.kv_set("research_requested", None)
