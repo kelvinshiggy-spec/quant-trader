@@ -1,0 +1,92 @@
+{
+ "verdict": "PRELIMINARY - NO-GO for live (pass probability point estimate 60% but 90% interval 34-84% includes < 50%; QQQ proxy, not MNQ data)",
+ "generated": "2026-12-02",
+ "live_trading": false,
+ "paper_forward_test": "Alpaca paper, QQQ shares sized as 1 MNQ (qt/daytrade/live.py NOISE sleeve)",
+ "strategy": {
+  "name": "Improved Noise Area (frozen champion)",
+  "source": "qt/core/noise_area.py, qt/master/champion.py",
+  "instrument": "MNQ (Micro Nasdaq-100); validated on QQQ 1-minute SIP as proxy",
+  "session": "US RTH 09:30-16:00 ET; flat by the close; skip shortened sessions",
+  "noise_band": "sigma(t) = mean |close(t)/open - 1| over prior 14 sessions; UB = max(open, prior close)(1+sigma), LB = min(open, prior close)(1-sigma)",
+  "checks": "HH:00 and HH:30 from 10:00 to 15:30 ET; market orders at the next minute",
+  "entry": "long if price > UB and price > session VWAP; short if price < LB and price < VWAP; one position at a time",
+  "exits": {
+   "signal": "long exits below max(UB, VWAP); short exits above min(LB, VWAP)",
+   "stop": "2.0 band widths (sigma x entry) from the fill, broker-side",
+   "target": "3.0 band widths",
+   "time": "market-on-close"
+  },
+  "filters": "none (walk-forward found no filter or exit change that helps materially: 2019-26 Sharpe 1.44 vs 1.36)"
+ },
+ "modes": {
+  "challenge": {
+   "firm": "Topstep",
+   "account": "150K Trading Combine (Standard path, $199/month, $149 activation)",
+   "contracts": 1,
+   "sizing": "contracts = max(1, round(0.15 x 4500 / trailing-20-day daily P&L sigma per MNQ)) -> 1 MNQ at today's sigma ($646)",
+   "daily_loss_limit": "not used",
+   "no_time_limit": "keep trading up to 250 trading days, then stop the attempt",
+   "rules_modelled": {
+    "target": 9000,
+    "max_loss": 4500,
+    "max_loss_type": "EOD trailing, locks at start, real-time breach",
+    "consistency": "best day <= 55% of target else target = best/0.55",
+    "min_days": 2,
+    "max_micros": 150
+   }
+  },
+  "funded": {
+   "firm": "Topstep",
+   "account": "150K Express Funded",
+   "contracts": 1,
+   "payout_policy": "request only when 5 x $150+ days; withdraw min(50% of balance, $5,000, balance - $4,500) so a $4,500 cushion always stays above the post-payout floor",
+   "rules_modelled": {
+    "max_loss": 4500,
+    "post_payout_floor": "resets to starting balance",
+    "split": 0.9,
+    "min_payout": 125
+   }
+  },
+  "personal": {
+   "contracts": "1 MNQ per ~$25,000-35,000 of capital (one daily sigma ~ $646 = ~2.5% of $25k)",
+   "daily_loss_stop": 1000,
+   "expected_sharpe": 1.37
+  }
+ },
+ "expected": {
+  "challenge_pass_probability": 0.6,
+  "pass_90ci": [
+   0.339,
+   0.84
+  ],
+  "pass_2023_26": 0.537,
+  "matched_random_pass": 0.257,
+  "random_direction_pass": 0.194,
+  "median_trading_days_to_pass": 107,
+  "fees_per_attempt": 1117,
+  "funded_survival": {
+   "30": 0.93,
+   "60": 0.86,
+   "90": 0.8,
+   "120": 0.76,
+   "180": 0.64
+  },
+  "payouts_per_pass_180d": 4336,
+  "net_ev_per_attempt_after_fees": 1484,
+  "avg_daily_pnl_1MNQ": 54,
+  "avg_weekly_pnl_1MNQ": 270,
+  "cost_stress_pass": {
+   "1x": 0.6,
+   "2x": 0.517,
+   "3x": 0.43
+  }
+ },
+ "go_live_requirements": [
+  "Real MNQ data validation (no free source; QQQ proxy only)",
+  "Lower 90% bound of pass probability > 50% (currently ~34%)",
+  "Written confirmation from Topstep that this fully automated API strategy is allowed (their prohibited list names 'software, AI')",
+  "ProjectX/Tradovate adapter built and tested on a demo account",
+  "Kelvin's explicit approval"
+ ]
+}

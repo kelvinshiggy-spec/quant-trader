@@ -6,8 +6,9 @@
        5-minute candle; stop entry at that candle's high/low until 11:30 ET; protective stop 0.5 x ATR14 from the fill;
        exit at the close (market-on-close). Live 5-minute data is IEX (free plan), so relvol is IEX vs IEX history.
   NOISE QQQ noise-area intraday momentum (Zarattini, Aziz & Barbon 2024; qt/fastlane 2026-12-02: 2017-23 +6.8 bps/day
-       Holm p 0.009, 2024-26 +7.1 bps/day; EXPERIMENTAL). Checks at HH:00/HH:30 10:00-15:30 on IEX 1-min bars, market
-       orders, flat by market-on-close. Sized like a Topstep 50K mirror (qt/core/config/accounts.json alpaca_paper_mirror).
+       Holm p 0.009, 2024-26 +7.1 bps/day; EXPERIMENTAL). Champion rules (qt/master): checks at HH:00/HH:30 10:00-15:30 on IEX 1-min bars, VWAP-side
+       entries, broker stop at 2 band widths, 3-band-width target, flat by market-on-close. Sized like Topstep 150K at
+       1 MNQ (qt/core/config/accounts.json alpaca_paper_mirror).
        Skips the day's check while another sleeve holds the symbol.
   IBS  Index-ETF IBS reversion (owner 21:10 UTC "deploy qualifying strategies to paper"): at 15:46 ET compute
        IBS = (last - day low) / (day high - day low); IBS < 0.2 -> market-on-close buy; exit at the next close by
@@ -415,7 +416,7 @@ class DayTrader:
         vwap = float((tp * b["v"]).sum() / max(b["v"].sum(), 1))
         ub, lb = na.bands(open_px, N["prev_close"], np.asarray(N["sigma"]))
         cur = p["side"] if p else 0
-        ex, new = na.decide(cur, price, float(ub[t]), float(lb[t]), vwap)
+        ex, new = na.decide(cur, price, float(ub[t]), float(lb[t]), vwap, vwap_confirm=na.CHAMPION['vwap_confirm'])
         N["checks"].append({"t": t, "price": round(price, 3), "ub": round(float(ub[t]), 3), "lb": round(float(lb[t]), 3),
                             "vwap": round(vwap, 3), "pos": cur, "new": new})
         if ex:
@@ -438,11 +439,36 @@ class DayTrader:
         except BrokerError:
             return
         st["pos"][sym] = {"sleeve": "noise", "side": int(new), "qty": N["qty"], "entry": price, "status": "pending",
-                          "entry_cid": cid, "day": str(today)}
+                          "entry_cid": cid, "day": str(today), "sigma_t": float(N["sigma"][t]), "t": t}
         if not self.cfg.orders:
             st["pos"][sym].update(status="open", entry_px=price)
         else:
             self._await(st, sym, lambda: st["pos"].get(sym, {}).get("status") != "pending")
+        p = st["pos"].get(sym)
+        if p and p["status"] == "open" and p.get("entry_px"):
+            self._noise_brackets(st, sym, p)
+
+    def _noise_brackets(self, st, sym, p):
+        """Champion exits: broker-side protective stop at 2 band widths; 3-band-width target watched every cycle."""
+        from ..core import noise_area as na
+        stop, tgt = na.brackets(p["side"], p["entry_px"], p["sigma_t"], na.CHAMPION["stop_k"], na.CHAMPION["tgt_k"])
+        cid = f"noises-{p['day']}-{sym}-{p['t']}"
+        try:
+            self._submit(st, OrderSpec(cid, sym, "sell" if p["side"] > 0 else "buy", "stop", qty=p["qty"],
+                                       stop_price=round(stop, 2), time_in_force="day"), "NOISE protective stop")
+            p["stop_cid"] = cid
+        except BrokerError:
+            self.db.event("warning", "daytrade", f"NOISE {sym}: protective stop refused; target/close exits still apply")
+        p["stop_px"] = round(stop, 2); p["tgt_px"] = round(tgt, 2)
+
+    def noise_target(self, st):
+        for sym, p in list(st["pos"].items()):
+            if p["sleeve"] != "noise" or p["status"] != "open" or not p.get("tgt_px") or p.get("exit_cid"):
+                continue
+            q = (self.broker.latest_quotes([sym]) or {}).get(sym, {})
+            bid, ask = q.get("bid"), q.get("ask")
+            if (p["side"] > 0 and bid and bid >= p["tgt_px"]) or (p["side"] < 0 and ask and ask <= p["tgt_px"]):
+                self._exit(st, sym, "noise target", moc=False, tag="-tgt")
 
     def noise_eod(self, st, today):
         """Forward-tracks the mirror account against its prop-style rules; a pass or fail starts a new one."""
@@ -540,6 +566,8 @@ class DayTrader:
                 if f"noise_{t}" not in done and at <= now < at + dt.timedelta(minutes=4):
                     done.append(f"noise_{t}")
                     self.noise_check(st, today, open_, t, new_ok)
+            if open_ <= now < close_ - dt.timedelta(minutes=11):
+                self.noise_target(st)
             if "noise_close" not in done and now >= close_ - dt.timedelta(minutes=11):
                 done.append("noise_close")
                 late = now >= close_ - dt.timedelta(minutes=10)

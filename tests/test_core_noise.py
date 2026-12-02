@@ -118,3 +118,24 @@ def test_noise_sleeve_day(tmp_path, monkeypatch):
     assert st["pos"] == {} and st["trades"][-1]["pnl"] == pytest.approx(N["qty"] * 1.0)
     G = t.db.kv_get("noise_guard")
     assert G["days"] == 1 and G["bal"] == pytest.approx(N["qty"] * 1.0)
+
+
+def test_champion_brackets_and_vwap_confirm():
+    s, t = na.brackets(1, 100.0, 0.01)
+    assert s == pytest.approx(98.0) and t == pytest.approx(103.0)
+    s, t = na.brackets(-1, 100.0, 0.01)
+    assert s == pytest.approx(102.0) and t == pytest.approx(97.0)
+    assert na.decide(0, 101, 100.5, 99.5, 101.5, vwap_confirm=True) == (False, 0)   # above UB but below VWAP
+    assert na.decide(0, 101, 100.5, 99.5, 100.0, vwap_confirm=True) == (False, 1)
+
+
+def test_noise_target_exit(tmp_path, monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    t, b, clock = make(tmp_path, path_up())
+    t.step(); clock["now"] = at(10, 0, 6); t.step()
+    p = t.load()["pos"]["QQQ"]
+    assert p["stop_cid"] and p["tgt_px"] > p["entry_px"] > p["stop_px"]
+    b.latest_quotes = lambda syms: {s: {"bid": p["tgt_px"] + 0.01, "ask": p["tgt_px"] + 0.02} for s in syms}
+    clock["now"] = at(10, 5); t.step()
+    assert b.orders[f"noises-{DAY}-QQQ-29"]["status"] == "canceled"
+    assert f"noisex-{DAY}-QQQ-tgt" in b.orders

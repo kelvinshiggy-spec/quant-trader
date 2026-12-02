@@ -24,6 +24,10 @@ class AccountRules:
     consistency: float | None = None
     firm: str | None = None
     verified: bool = False
+    mode: str = "challenge"           # challenge | funded | personal
+    payout_cushion: float = 0.0       # funded: never withdraw below this balance above start
+    monthly_fee: float = 0.0
+    activation_fee: float = 0.0
 
 
 def load_accounts(path: Path | None = None) -> dict[str, AccountRules]:
@@ -74,6 +78,7 @@ class Guard:
         self.bal += day_pnl
         self.best_day = max(self.best_day, day_pnl)
         self.peak = max(self.peak, self.bal)
-        if (self.status == "active" and r.profit_target and self.bal >= r.profit_target
-                and (r.consistency is None or self.best_day <= r.consistency * self.bal)):
+        # Topstep consistency (official): best day <= 55% of the profit target, otherwise the target rises to best/0.55
+        need = r.profit_target and (max(r.profit_target, self.best_day / r.consistency) if r.consistency else r.profit_target)
+        if self.status == "active" and need and self.bal >= need:
             self.status = "passed"

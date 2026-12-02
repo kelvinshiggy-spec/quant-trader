@@ -23,14 +23,26 @@ def bands(open_: float, prev_close: float, sigma: np.ndarray):
     return max(open_, prev_close) * (1 + sigma), min(open_, prev_close) * (1 - sigma)
 
 
-def decide(pos: int, price: float, ub: float, lb: float, vwap: float) -> tuple[bool, int]:
-    """Returns (exit_now, new_position_after_this_check)."""
+# Frozen champion (2026-12-02, qt/master): published rules + 2-band-width stop + 3-band-width target + VWAP-side entries
+CHAMPION = dict(stop_k=2.0, tgt_k=3.0, vwap_confirm=True)
+
+
+def decide(pos: int, price: float, ub: float, lb: float, vwap: float, vwap_confirm: bool = False) -> tuple[bool, int]:
+    """Returns (exit_now, new_position_after_this_check). vwap_confirm: long entries only above VWAP, shorts below."""
     ex = (pos == 1 and price < max(ub, vwap)) or (pos == -1 and price > min(lb, vwap))
     if ex:
         pos = 0
     if pos == 0:
         pos = 1 if price > ub else (-1 if price < lb else 0)
+        if vwap_confirm and ((pos == 1 and price < vwap) or (pos == -1 and price > vwap)):
+            pos = 0
     return ex, pos
+
+
+def brackets(side: int, entry: float, sigma_t: float, stop_k: float = 2.0, tgt_k: float = 3.0):
+    """Protective stop and profit target in price, in band widths (sigma_t x entry) from the fill."""
+    w = sigma_t * entry
+    return entry - side * stop_k * w, entry + side * tgt_k * w
 
 
 def session_legs(c, o, v, tp, sigma, prev_close):
