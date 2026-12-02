@@ -34,8 +34,12 @@ def fetch_yahoo(sym: str = "MNQ=F", days: int = 29, session=None) -> pd.DataFram
     a = start
     while a < end:
         b = min(a + 7 * 86400, end)
-        r = s.get(URL.format(sym=sym), params={"interval": "1m", "period1": a, "period2": b, "includePrePost": "true"},
-                  timeout=30)
+        for k in range(4):     # Yahoo rate-limits (429) cloud addresses; back off and retry
+            r = s.get(URL.format(sym=sym), params={"interval": "1m", "period1": a, "period2": b, "includePrePost": "true"},
+                      timeout=30)
+            if r.status_code != 429:
+                break
+            time.sleep(20 * (k + 1))
         r.raise_for_status()
         res = (r.json().get("chart", {}).get("result") or [None])[0]
         if res and res.get("timestamp"):
@@ -43,7 +47,7 @@ def fetch_yahoo(sym: str = "MNQ=F", days: int = 29, session=None) -> pd.DataFram
             out.append(pd.DataFrame({"t": pd.to_datetime(res["timestamp"], unit="s", utc=True), "o": q["open"],
                                      "h": q["high"], "l": q["low"], "c": q["close"], "v": q["volume"]}))
         a = b
-        time.sleep(1)
+        time.sleep(5)
     if not out:
         return pd.DataFrame(columns=["t", "o", "h", "l", "c", "v"])
     df = pd.concat(out).dropna(subset=["c"]).drop_duplicates("t").sort_values("t")

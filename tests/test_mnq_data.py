@@ -20,3 +20,18 @@ def test_compare_identical_paths_agree_fully(tmp_path):
     assert abs(r["qqq_proxy_usd"] - r["actual_mnq_usd"]) < 1.0
     p, n = md.append_archive(m.head(10), tmp_path); p, n = md.append_archive(m.head(20), tmp_path)
     assert n == 20
+
+
+def test_collect_retries_after_a_failure(tmp_path, monkeypatch):
+    import datetime as dt
+    from tests.test_core_noise import make, path_up
+    from tests.test_daytrade_live import at, DAY
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    t, b, clock = make(tmp_path, path_up()); t.cfg.mnq_collect = True
+    calls = []
+    def boom(today):
+        calls.append(today); t.db.kv_set("mnq_check", {"last_error": "429", "last_error_day": str(today)})
+    t.mnq_collect = boom
+    for h, m in ((16, 26), (17, 26), (18, 26), (19, 0)):
+        clock["now"] = at(h, m); t.step()
+    assert len(calls) == 3

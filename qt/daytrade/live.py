@@ -758,7 +758,7 @@ class DayTrader:
             end = dt.datetime.combine(today, dt.time(23, 59), dt.timezone.utc)
             Q = self.bars([self.cfg.noise_symbol], "1Min", _utc(start), _utc(end))
             r = md.compare(Q[["t", "o", "h", "l", "c", "v"]], M)
-            r.update(archive_rows=n, archive_first=str(M["t"].min()), archive_last=str(M["t"].max()),
+            r.update(last_error=None, last_error_day=None, archive_rows=n, archive_first=str(M["t"].min()), archive_last=str(M["t"].max()),
                      updated=self.clock().isoformat(timespec="seconds"), source="Yahoo Finance MNQ=F (free, unofficial)")
             self.db.kv_set("mnq_check", r)
             self.db.event("info", "daytrade", f"MNQ archive {n} rows; QQQ-vs-MNQ check agreement "
@@ -766,7 +766,7 @@ class DayTrader:
         except Exception as e:  # noqa: BLE001 - free source, may be unavailable; never affects trading
             self.db.event("warning", "daytrade", f"MNQ data collection failed: {str(e)[:200]}")
             self.db.kv_set("mnq_check", {**(self.db.kv_get("mnq_check") or {}), "last_error": str(e)[:200],
-                                         "updated": self.clock().isoformat(timespec="seconds")})
+                                         "last_error_day": str(today), "updated": self.clock().isoformat(timespec="seconds")})
 
     def _report(self, kind, period, text, S):
         import json as _json
@@ -891,9 +891,12 @@ class DayTrader:
             if "noise_eod" not in done and now >= close_ + dt.timedelta(minutes=5) and (st.get("noise") or {}).get("date") == str(today):
                 done.append("noise_eod")
                 self.noise_eod(st, today)
-            if "mnq_collect" not in done and now >= close_ + dt.timedelta(minutes=25) and self.cfg.mnq_collect:
-                done.append("mnq_collect")
-                self.mnq_collect(today)
+            for k, mins in enumerate((25, 85, 145)):     # up to 3 tries an hour apart (free source, rate-limited)
+                key = "mnq_collect" if k == 0 else f"mnq_collect{k}"
+                if key not in done and now >= close_ + dt.timedelta(minutes=mins) and self.cfg.mnq_collect:
+                    done.append(key)
+                    if k == 0 or (self.db.kv_get("mnq_check") or {}).get("last_error_day") == str(today):
+                        self.mnq_collect(today)
         if self.cfg.ibs and "ibs" not in done and close_ - dt.timedelta(minutes=14) <= now < close_ - dt.timedelta(minutes=11):
             done.append("ibs")
             if new_ok:
