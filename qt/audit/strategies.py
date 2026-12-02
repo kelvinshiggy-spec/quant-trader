@@ -67,7 +67,7 @@ def orb(o, h, l, c, atr, N, stop_rule, tgt_rule):
             near = bl <= hi + tol if d == 1 else bh >= lo - tol
             if near:
                 em = end + 1
-                if em > LAST_ENTRY:
+                if em > LAST_ENTRY or em >= T:
                     return None
                 ext = bl if d == 1 else bh
                 raw_stop = (ext - d * 0.02 * atr) if stop_rule == 'retest' else mid
@@ -140,7 +140,7 @@ def crt(o, h, l, c, atr, H, L, tgt_rule):
         if d * (tgt - lim) < risk:
             continue
         yield Setup('crt', f"crt_fvg|{H}m/{L}m|tgt={tgt_rule}", d, 'limit', z_end + 1,
-                    expire_m=min(b_end + 2 * H, LAST_ENTRY), limit=lim, stop=stop, target=tgt,
+                    expire_m=min(b_end + 2 * H, LAST_ENTRY, T - 1), limit=lim, stop=stop, target=tgt,
                     info=dict(A=(a0, Ah, Al), B=(b0, b_end, Bh, Bl, Bc), fvg_x=x, fvg_z=z, b_end=b_end))
 
 

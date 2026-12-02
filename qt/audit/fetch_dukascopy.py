@@ -86,6 +86,6 @@ def year(inst, y, mo):
 if __name__ == '__main__':
     years = [int(x) for x in sys.argv[1:]] or list(range(2017, 2027))
     jobs = [(i, y, mo) for y in years for mo in range(1, 13) for i in INSTR]
-    with ThreadPoolExecutor(2) as ex:
+    with ThreadPoolExecutor(1) as ex:
         for r in ex.map(lambda a: year(*a), jobs):
             print(*r, flush=True)
