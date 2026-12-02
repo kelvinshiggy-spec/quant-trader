@@ -5,6 +5,10 @@
        relative volume (top 20, >= 1) plus top 10 by |gap|/ATR; trade only |gap| >= 7%; direction of the first
        5-minute candle; stop entry at that candle's high/low until 11:30 ET; protective stop 0.5 x ATR14 from the fill;
        exit at the close (market-on-close). Live 5-minute data is IEX (free plan), so relvol is IEX vs IEX history.
+  NOISE QQQ noise-area intraday momentum (Zarattini, Aziz & Barbon 2024; qt/fastlane 2026-12-02: 2017-23 +6.8 bps/day
+       Holm p 0.009, 2024-26 +7.1 bps/day; EXPERIMENTAL). Checks at HH:00/HH:30 10:00-15:30 on IEX 1-min bars, market
+       orders, flat by market-on-close. Sized like a Topstep 50K mirror (qt/core/config/accounts.json alpaca_paper_mirror).
+       Skips the day's check while another sleeve holds the symbol.
   IBS  Index-ETF IBS reversion (owner 21:10 UTC "deploy qualifying strategies to paper"): at 15:46 ET compute
        IBS = (last - day low) / (day high - day low); IBS < 0.2 -> market-on-close buy; exit at the next close by
        market-on-close unless IBS < 0.2 again (then keep holding). Validated in qt/daytrade/ibs_moc_check.py.
@@ -54,6 +58,10 @@ class Cfg:
     bg5_total_cap: float = 100_000.0
     ibs_notional: float = 12_500.0
     day_loss_cap: float = 1_000.0
+    noise: bool = True
+    noise_symbol: str = "QQQ"
+    noise_account: str = "alpaca_paper_mirror"
+    noise_max_notional: float = 100_000.0
 
     @classmethod
     def from_env(cls, env=None):
@@ -64,7 +72,10 @@ class Cfg:
                    bg5_pos_cap=float(env.get("DAYTRADE_BG5_POS_CAP", 50_000)),
                    bg5_total_cap=float(env.get("DAYTRADE_BG5_TOTAL_CAP", 100_000)),
                    ibs_notional=float(env.get("DAYTRADE_IBS_NOTIONAL", 12_500)),
-                   day_loss_cap=float(env.get("DAYTRADE_DAY_LOSS_CAP", 1_000)))
+                   day_loss_cap=float(env.get("DAYTRADE_DAY_LOSS_CAP", 1_000)),
+                   noise=_b(env, "DAYTRADE_NOISE", "true"), noise_symbol=env.get("DAYTRADE_NOISE_SYMBOL", "QQQ"),
+                   noise_account=env.get("DAYTRADE_NOISE_ACCOUNT", "alpaca_paper_mirror"),
+                   noise_max_notional=float(env.get("DAYTRADE_NOISE_MAX_NOTIONAL", 100_000)))
 
 
 def _utc(ts):
@@ -227,7 +238,7 @@ class DayTrader:
         p["stop_cid"] = cid; p["stop_px"] = stop
         return o
 
-    def _exit(self, st, sym, why, moc=True):
+    def _exit(self, st, sym, why, moc=True, tag=""):
         p = st["pos"][sym]
         if p.get("exit_cid"):
             return
@@ -244,7 +255,7 @@ class DayTrader:
                 time.sleep(0.5)
             if o and o.get("status") == "filled":
                 return
-        cid = f"{p['sleeve']}x-{self.clock().astimezone(ET).date()}-{sym}"
+        cid = f"{p['sleeve']}x-{self.clock().astimezone(ET).date()}-{sym}{tag}"
         self._submit(st, OrderSpec(cid, sym, "sell" if p["side"] > 0 else "buy", "market", qty=p["qty"],
                                    time_in_force="cls" if moc else "day"), f"exit {why}")
         p["exit_cid"] = cid; p["exit_why"] = why
@@ -341,6 +352,115 @@ class DayTrader:
             st["pos"][sym] = {"sleeve": "ibs", "side": 1, "qty": qty, "entry": px, "status": "pending",
                               "entry_cid": cid, "day": str(today)}
 
+    # ---- NOISE AREA (strategy: qt/core/noise_area.py; sizing + account rules: qt/core/risk.py, qt/core/config/*.json)
+    def noise_prep(self, st, today, open_, close_):
+        from ..core import noise_area as na
+        from ..core.risk import load_accounts, load_instruments, size
+        sym = self.cfg.noise_symbol
+        rules = load_accounts()[self.cfg.noise_account]
+        inst = load_instruments()[sym]
+        if close_ - open_ < dt.timedelta(hours=6, minutes=30):
+            st["noise"] = {"date": str(today), "skip": "shortened session"}
+            return
+        start = dt.datetime.combine(today - dt.timedelta(days=75), dt.time(13), dt.timezone.utc)
+        end = dt.datetime.combine(today - dt.timedelta(days=1), dt.time(23, 59), dt.timezone.utc)
+        H = self.bars([sym], "1Min", _utc(start), _utc(end))
+        H = H[H["t"].dt.tz_convert("America/New_York").dt.date < today]
+        h = na.history_unit_sigma(H, inst["half_spread_qqq"])
+        if dt.date.fromisoformat(h["last_day"]) < today - dt.timedelta(days=5):
+            st["noise"] = {"date": str(today), "skip": f"stale history (last {h['last_day']})"}
+            return
+        unit_usd = h["unit"] * inst["usd_per_point_qqq"]
+        qty = size(unit_usd, rules)
+        qty = min(qty, math.floor(self.cfg.noise_max_notional / h["prev_close"]))
+        st["noise"] = {"date": str(today), "sigma": h["sigma"], "prev_close": h["prev_close"], "qty": int(qty),
+                       "unit_usd": round(unit_usd, 2), "hist_days": h["n"], "last_day": h["last_day"],
+                       "account": rules.name, "checks": []}
+        self.db.event("info", "daytrade", f"NOISE {sym} ready: {qty} shares (1 sigma = ${unit_usd:.2f}/share, "
+                                          f"{rules.risk_frac:.0%} of ${rules.max_drawdown:,.0f} DD, account {rules.name})")
+
+    def _await(self, st, sym, done):
+        for _ in range(16):
+            self.sync(st, self.clock())
+            if done():
+                return True
+            time.sleep(0.5)
+        return False
+
+    def noise_check(self, st, today, open_, t, new_ok):
+        from ..core import noise_area as na
+        N = st.get("noise") or {}
+        if N.get("date") != str(today) or N.get("skip") or not N.get("qty"):
+            return
+        sym = self.cfg.noise_symbol
+        p = st["pos"].get(sym)
+        if p and p["sleeve"] != "noise":
+            N["checks"].append({"t": t, "skip": f"{sym} held by {p['sleeve']}"}); return
+        if p and p["status"] != "open":
+            N["checks"].append({"t": t, "skip": f"position {p['status']}"}); return
+        b = self.bars([sym], "1Min", _utc(open_), _utc(open_ + dt.timedelta(minutes=t + 1)), feed="iex")
+        if b is None or b.empty:
+            N["checks"].append({"t": t, "skip": "no bars"}); return
+        b = b.sort_values("t")
+        m = ((b["t"] - pd.Timestamp(open_).tz_convert("UTC")).dt.total_seconds() // 60).astype(int)
+        b = b[(m >= 0) & (m <= t)]
+        if b.empty:
+            N["checks"].append({"t": t, "skip": "no bars"}); return
+        open_px = float(b["o"].iloc[0])
+        price = float(b["c"].iloc[-1])
+        q = (self.broker.latest_quotes([sym]) or {}).get(sym, {})
+        if int(m[b.index[-1]]) < t - 2 and q.get("bid") and q.get("ask"):
+            price = (q["bid"] + q["ask"]) / 2
+        tp = (b["h"] + b["l"] + b["c"]) / 3
+        vwap = float((tp * b["v"]).sum() / max(b["v"].sum(), 1))
+        ub, lb = na.bands(open_px, N["prev_close"], np.asarray(N["sigma"]))
+        cur = p["side"] if p else 0
+        ex, new = na.decide(cur, price, float(ub[t]), float(lb[t]), vwap)
+        N["checks"].append({"t": t, "price": round(price, 3), "ub": round(float(ub[t]), 3), "lb": round(float(lb[t]), 3),
+                            "vwap": round(vwap, 3), "pos": cur, "new": new})
+        if ex:
+            self._exit(st, sym, f"noise exit {t}", moc=False, tag=f"-{t}")
+            if self.cfg.orders and not self._await(st, sym, lambda: sym not in st["pos"]):
+                self.db.event("warning", "daytrade", f"NOISE {sym} exit not filled yet; no re-entry this check")
+                return
+        if new == 0 or not (ex or cur == 0) or not new_ok:
+            return
+        if sym in self._engine_symbols():
+            return
+        if new < 0:
+            a = self.broker.get_asset(sym)
+            if not (a.get("shortable") and a.get("easy_to_borrow", True)):
+                return
+        cid = f"noise-{today}-{sym}-{t}"
+        try:
+            self._submit(st, OrderSpec(cid, sym, "buy" if new > 0 else "sell", "market", qty=N["qty"], time_in_force="day"),
+                         f"NOISE entry ({'long' if new > 0 else 'short'}, price {price:.2f} vs UB {ub[t]:.2f} / LB {lb[t]:.2f})")
+        except BrokerError:
+            return
+        st["pos"][sym] = {"sleeve": "noise", "side": int(new), "qty": N["qty"], "entry": price, "status": "pending",
+                          "entry_cid": cid, "day": str(today)}
+        if not self.cfg.orders:
+            st["pos"][sym].update(status="open", entry_px=price)
+        else:
+            self._await(st, sym, lambda: st["pos"].get(sym, {}).get("status") != "pending")
+
+    def noise_eod(self, st, today):
+        """Forward-tracks the mirror account against its prop-style rules; a pass or fail starts a new one."""
+        from ..core.risk import Guard, load_accounts
+        rules = load_accounts()[self.cfg.noise_account]
+        pnl = sum(t["pnl"] for t in st["trades"] if t["sleeve"] == "noise" and t["exit_day"] == str(today))
+        G = self.db.kv_get("noise_guard") or {"bal": 0.0, "peak": 0.0, "best_day": 0.0, "status": "active",
+                                               "start": str(today), "days": 0, "history": []}
+        g = Guard(rules, G["bal"], G["peak"], G["best_day"], G["status"])
+        g.end_day(pnl)
+        G.update(bal=round(g.bal, 2), peak=round(g.peak, 2), best_day=round(g.best_day, 2), status=g.status,
+                 days=G["days"] + 1, floor=round(g.floor, 2))
+        if g.status != "active":
+            G["history"].append({"start": G["start"], "end": str(today), "result": g.status, "bal": G["bal"], "days": G["days"]})
+            self.db.event("info", "daytrade", f"NOISE simulated {rules.name} challenge {g.status} after {G['days']} days")
+            G.update(bal=0.0, peak=0.0, best_day=0.0, status="active", start=str(today + dt.timedelta(days=1)), days=0)
+        self.db.kv_set("noise_guard", G)
+
     # ---- guards
     def _engine_symbols(self):
         led = self.db.kv_get("ledger") or {}
@@ -406,6 +526,29 @@ class DayTrader:
                 for sym, p in list(st["pos"].items()):
                     if p["sleeve"] == "bg5":
                         self._exit(st, sym, "close", moc=not late)
+        if self.cfg.noise:
+            from ..core.noise_area import CHECKS
+            if "noise_prep" not in done and open_ - dt.timedelta(minutes=40) <= now < open_ + dt.timedelta(minutes=29):
+                try:
+                    self.noise_prep(st, today, open_, close_)
+                except Exception as e:  # noqa: BLE001
+                    self.db.event("warning", "daytrade", f"NOISE prep failed: {e}")
+                finally:
+                    done.append("noise_prep")
+            for t in CHECKS:
+                at = open_ + dt.timedelta(minutes=t + 1, seconds=5)
+                if f"noise_{t}" not in done and at <= now < at + dt.timedelta(minutes=4):
+                    done.append(f"noise_{t}")
+                    self.noise_check(st, today, open_, t, new_ok)
+            if "noise_close" not in done and now >= close_ - dt.timedelta(minutes=11):
+                done.append("noise_close")
+                late = now >= close_ - dt.timedelta(minutes=10)
+                for sym, p in list(st["pos"].items()):
+                    if p["sleeve"] == "noise":
+                        self._exit(st, sym, "close", moc=not late, tag="-c")
+            if "noise_eod" not in done and now >= close_ + dt.timedelta(minutes=5) and (st.get("noise") or {}).get("date") == str(today):
+                done.append("noise_eod")
+                self.noise_eod(st, today)
         if self.cfg.ibs and "ibs" not in done and close_ - dt.timedelta(minutes=14) <= now < close_ - dt.timedelta(minutes=11):
             done.append("ibs")
             if new_ok:

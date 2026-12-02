@@ -100,6 +100,11 @@ def build(env: dict, overnight: bool, auto_approve: bool, experimental: str = ""
         "DAYTRADE_BG5_RISK": env.get("DAYTRADE_BG5_RISK", "250"),
         "DAYTRADE_IBS_NOTIONAL": env.get("DAYTRADE_IBS_NOTIONAL", "12500"),
         "DAYTRADE_DAY_LOSS_CAP": env.get("DAYTRADE_DAY_LOSS_CAP", "1000"),
+        # QQQ noise-area sleeve (experimental, qt/fastlane 2026-12-02), sized as config/accounts.json alpaca_paper_mirror
+        "DAYTRADE_NOISE": env.get("DAYTRADE_NOISE", "true"),
+        "DAYTRADE_NOISE_SYMBOL": env.get("DAYTRADE_NOISE_SYMBOL", "QQQ"),
+        "DAYTRADE_NOISE_ACCOUNT": env.get("DAYTRADE_NOISE_ACCOUNT", "alpaca_paper_mirror"),
+        "DAYTRADE_NOISE_MAX_NOTIONAL": env.get("DAYTRADE_NOISE_MAX_NOTIONAL", "100000"),
         "TEST_TRADE": env.get("TEST_TRADE", ""),  # one-off owner test trade; placed once per value
         "MIN_DAILY_TRADES": str(min_daily_trades),  # paper only; ignored in live mode
         "SWING_WIDE_UNIVERSE": env.get("SWING_WIDE_UNIVERSE", "0"),

@@ -1,0 +1,16 @@
+{
+ "_note": "Account / prop-firm rule sets. Prop rules are from secondary sources read 2026-12-01; VERIFY on the firm's site before buying a challenge (verified=false until then). risk_frac: one trailing-20-day sigma of the strategy's daily P&L = risk_frac x max_drawdown.",
+ "topstep_50k": {"kind": "prop", "firm": "Topstep", "start_balance": 50000, "profit_target": 3000, "max_drawdown": 2000,
+   "drawdown_mode": "eod_trailing", "daily_loss_limit": 1000, "consistency": 0.5, "max_contracts": 50,
+   "risk_frac": 0.2, "instrument": "MNQ", "platform": "projectx", "verified": false},
+ "tradeify_50k": {"kind": "prop", "firm": "Tradeify", "start_balance": 50000, "profit_target": 3000, "max_drawdown": 2000,
+   "drawdown_mode": "eod_trailing", "daily_loss_limit": null, "consistency": null, "max_contracts": 40,
+   "risk_frac": 0.2, "instrument": "MNQ", "platform": "tradovate", "verified": false},
+ "alpaca_paper_mirror": {"kind": "paper", "firm": null, "start_balance": 50000, "profit_target": 3000, "max_drawdown": 2000,
+   "drawdown_mode": "eod_trailing", "daily_loss_limit": 1000, "consistency": 0.5, "max_contracts": 4100,
+   "risk_frac": 0.2, "instrument": "QQQ", "platform": "alpaca", "verified": true,
+   "_why": "Alpaca paper forward test sized like a Topstep 50K (MNQ-equivalent) so paper P&L maps 1:1 to the prop sim; max_contracts in shares = 50 MNQ x 82"},
+ "personal_template": {"kind": "personal", "firm": null, "start_balance": 25000, "profit_target": null, "max_drawdown": 2500,
+   "drawdown_mode": "static", "daily_loss_limit": 500, "consistency": null, "max_contracts": 10,
+   "risk_frac": 0.2, "instrument": "MNQ", "platform": "tradovate", "verified": false}
+}

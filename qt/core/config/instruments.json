@@ -1,0 +1,9 @@
+{
+ "_note": "Per-instrument execution facts. usd_per_point_qqq = $ P&L per 1.00 move in QQQ for one unit. Costs: verified=true only where measured on that platform.",
+ "QQQ": {"platform": "alpaca", "unit": "share", "usd_per_point_qqq": 1.0, "half_spread_qqq": 0.018, "commission_rt": 0.0,
+         "verified": true, "source": "qt/audit/etf_costs.json (SIP quotes + trade prints, 2026-12-02)"},
+ "MNQ": {"platform": "futures", "unit": "contract", "usd_per_point_qqq": 82.0, "half_spread_qqq": 0.0030, "commission_rt": 1.24,
+         "verified": false, "source": "tick 0.25 pt x $2; NQ ~ 41 x QQQ; commission varies by firm/platform - verify"},
+ "NQ": {"platform": "futures", "unit": "contract", "usd_per_point_qqq": 820.0, "half_spread_qqq": 0.0030, "commission_rt": 4.0,
+        "verified": false, "source": "tick 0.25 pt x $20 - verify"}
+}
