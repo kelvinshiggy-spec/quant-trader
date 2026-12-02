@@ -105,6 +105,11 @@ def build(env: dict, overnight: bool, auto_approve: bool, experimental: str = ""
         "DAYTRADE_NOISE_SYMBOL": env.get("DAYTRADE_NOISE_SYMBOL", "QQQ"),
         "DAYTRADE_NOISE_ACCOUNT": env.get("DAYTRADE_NOISE_ACCOUNT", "alpaca_paper_mirror"),
         "DAYTRADE_NOISE_MAX_NOTIONAL": env.get("DAYTRADE_NOISE_MAX_NOTIONAL", "100000"),
+        "DAYTRADE_NOISE_MAX_ENTRIES": env.get("DAYTRADE_NOISE_MAX_ENTRIES", "12"),
+        "DAYTRADE_NOISE_SUSPEND_DD": env.get("DAYTRADE_NOISE_SUSPEND_DD", "6000"),
+        "DAYTRADE_MNQ_COLLECT": env.get("DAYTRADE_MNQ_COLLECT", "true"),
+        "DAYTRADE_IBS_SYMS": env.get("DAYTRADE_IBS_SYMS", "SPY,IWM,DIA"),
+        "QT_DEPLOYMENT": "cloud",   # futures adapters for firms that forbid servers (Topstep) refuse to run here
         "TEST_TRADE": env.get("TEST_TRADE", ""),  # one-off owner test trade; placed once per value
         "MIN_DAILY_TRADES": str(min_daily_trades),  # paper only; ignored in live mode
         "SWING_WIDE_UNIVERSE": env.get("SWING_WIDE_UNIVERSE", "0"),

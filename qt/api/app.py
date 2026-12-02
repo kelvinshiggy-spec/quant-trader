@@ -70,7 +70,9 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
     # ---------------- public ----------------
     @app.get("/api/health")
     def health():
-        hb = db.one("SELECT ts, status FROM heartbeats WHERE component='engine'")
+        import os
+        comp = "daytrade" if os.environ.get("QT_DEPLOYMENT") == "local" else "engine"   # local runs only the bot
+        hb = db.one("SELECT ts, status FROM heartbeats WHERE component=?", (comp,))
         age = None
         if hb:
             age = (now_utc() - dt.datetime.fromisoformat(hb["ts"])).total_seconds()
@@ -226,6 +228,62 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
         return {"research": research, "forward": forward, "goal": {"daily": 100, "weekly": 500},
                 "forward_status": db.kv_get("daytrade_forward_last") or {},
                 "paper": {k: v for k, v in (db.kv_get("daytrade_state") or {}).items() if k in ("pos", "trades", "halted", "day")}}
+
+    @app.get("/api/noise")
+    def noise(user=Depends(auth)):
+        """The frozen Improved Noise Area bot: live state, forward metrics, simulated challenge, milestones, gates."""
+        import json as _json
+        from ..core import forward as fw
+        st = db.kv_get("daytrade_state") or {}
+        trades = db.kv_get("noise_trades") or []
+        days = db.kv_get("noise_days") or []
+        S = fw.full(trades, days)
+        S.pop("_first", None)
+        hb = db.one("SELECT * FROM heartbeats WHERE component='daytrade'") or {}
+        try:
+            hb_detail = _json.loads(hb.get("detail") or "{}") if isinstance(hb.get("detail"), str) else (hb.get("detail") or {})
+        except ValueError:
+            hb_detail = {"raw": hb.get("detail")}
+        bot = _json.loads((Path(__file__).resolve().parent.parent / "core" / "config" / "bot.json").read_text())
+        N = st.get("noise") or {}
+        reports = db.query("SELECT id, kind, period, created_at FROM reports WHERE kind IN ('noise_daily','noise_weekly') "
+                           "ORDER BY id DESC LIMIT 20")
+        return {"bot": bot, "summary": S, "today": {k: N.get(k) for k in ("date", "qty", "mnq_contracts", "skip", "checks",
+                                                                          "entries", "unit_usd", "mnq_sigma_usd", "account")},
+                "open": {k: v for k, v in (st.get("pos") or {}).items() if v.get("sleeve") == "noise"},
+                "halt_today": st.get("noise_halt"), "control": db.kv_get("noise_ctl") or {"suspended": False},
+                "guard": db.kv_get("noise_guard") or {}, "trades": [fw.enrich(t) for t in trades[-200:][::-1]],
+                "heartbeat": {"ts": hb.get("ts"), "status": hb.get("status"), "detail": hb_detail},
+                "flags": db.kv_get("flags") or {}, "mnq_check": db.kv_get("mnq_check") or {}, "reports": reports,
+                "market": market_status()}
+
+    @app.post("/api/noise/control")
+    async def noise_control(request: Request, user=Depends(auth), _=Depends(csrf)):
+        """Suspend (immediate, no new entries; open trades keep their stops and still close by the close) or resume."""
+        body = await request.json()
+        act = body.get("action")
+        if act not in ("suspend", "resume", "flatten"):
+            raise HTTPException(400, "action must be suspend, resume or flatten")
+        need = {"suspend": "SUSPEND", "resume": "RESUME", "flatten": "FLATTEN"}[act]
+        if body.get("confirm") != need:
+            raise HTTPException(400, f"type '{need}' to confirm")
+        db.kv_set("noise_ctl", {"suspended": act != "resume", "flatten": act == "flatten",
+                                "reason": body.get("reason") or f"{act} by owner", "at": now_utc().isoformat(), "by": user})
+        db.event("warning", "daytrade", f"NOISE sleeve {act}d from the dashboard by {user}")
+        return {"ok": True, "suspended": act != "resume", "note": "the bot applies this within ~15 seconds"}
+
+    @app.get("/api/download/noise_trades.csv")
+    def dl_noise(user=Depends(auth)):
+        import csv, io
+        from ..core.forward import enrich
+        cols = ["exit_day", "entry_time", "exit_time", "symbol", "instrument", "side", "qty", "entry_ref", "entry_px",
+                "exit_ref", "exit_px", "stop_px", "tgt_px", "why", "pnl", "mnq_contracts", "mnq_pnl", "fees_est",
+                "mnq_fees", "slip_usd", "slip_model_usd"]
+        buf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore"); w.writeheader()
+        for t in db.kv_get("noise_trades") or []:
+            w.writerow(enrich(t))
+        return PlainTextResponse(buf.getvalue(), media_type="text/csv",
+                                 headers={"Content-Disposition": "attachment; filename=noise_trades.csv"})
 
     @app.get("/api/signals")
     def signals(user=Depends(auth)):
@@ -403,7 +461,9 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
 
 def main():
     import uvicorn
-    uvicorn.run(create_app(), host="0.0.0.0", port=8080, proxy_headers=True, forwarded_allow_ips="*")
+    import os
+    uvicorn.run(create_app(), host=os.environ.get("QT_API_HOST", "0.0.0.0"), port=int(os.environ.get("QT_API_PORT", "8080")),
+                proxy_headers=True, forwarded_allow_ips="*")
 
 
 if __name__ == "__main__":

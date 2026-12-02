@@ -7,16 +7,38 @@ from dataclasses import dataclass
 from ..broker.base import OrderSpec
 
 PLATFORMS = {
-    "alpaca": {"instruments": ["QQQ", "SPY"], "status": "paper verified (orders, fills, MOC, shorting QQQ)",
-               "checks": {"automation": "allowed (own API)", "instrument": "QQQ ok", "costs": "measured"}},
-    "projectx": {"instruments": ["MNQ", "NQ"], "status": "NOT IMPLEMENTED",
-                 "checks": {"automation": "unverified: confirm the firm allows fully automated API trading",
-                            "instrument": "unverified", "costs": "unverified"}},
-    "tradovate": {"instruments": ["MNQ", "NQ"], "status": "NOT IMPLEMENTED",
-                  "checks": {"automation": "unverified", "instrument": "unverified", "costs": "unverified"}},
-    "rithmic": {"instruments": ["MNQ", "NQ"], "status": "NOT IMPLEMENTED",
-                "checks": {"automation": "unverified", "instrument": "unverified", "costs": "unverified"}},
+    "alpaca": {"instruments": ["QQQ", "SPY"], "status": "paper verified (orders, fills, MOC, shorting QQQ)", "local_only": False,
+               "checks": {"automation": "allowed (own API)", "instrument": "QQQ ok (proxy for MNQ); no futures",
+                          "costs": "measured"}},
+    # Topstep facts from the official help centre, read 2026-12-02 (/mnt/project-files/quant-trader/prop-firms-2026-12-02.md):
+    "projectx": {"instruments": ["MNQ", "NQ"], "status": "NOT IMPLEMENTED", "local_only": True,
+                 "checks": {"automation": "Topstep API FAQ (2026-09-17): custom bots allowed via TopstepX/ProjectX API; "
+                                          "no HFT. Still get written confirmation for THIS bot before paying",
+                            "where": "orders must originate from the trader's own computer: VPS, VPN and remote "
+                                     "servers prohibited -> this adapter refuses to run on the cloud server",
+                            "accounts": "Combine + Express Funded only; Live Funded accounts cannot use the API",
+                            "cost": "API $29/month ($14.50 with code) on top of the Combine fee: NOT approved ($0 budget)",
+                            "instrument": "MNQ allowed (up to 150 micros on 150K)", "costs": "unmeasured"}},
+    "tradovate": {"instruments": ["MNQ", "NQ"], "status": "NOT IMPLEMENTED", "local_only": False,
+                  "checks": {"automation": "firm-dependent (FundedNext, MFFU allow bots via platform integrations)",
+                             "api": "Tradovate API add-on $25/month + $1,000 equity (third-party report); prop "
+                                    "accounts generally can't use it", "costs": "unmeasured"}},
+    "rithmic": {"instruments": ["MNQ", "NQ"], "status": "NOT IMPLEMENTED", "local_only": False,
+                "checks": {"automation": "firm-dependent (Bulenox needs prior written approval)",
+                           "api": "R|API+ about $100/month", "costs": "unmeasured"}},
 }
+
+
+class LocalOnlyError(RuntimeError):
+    pass
+
+
+def ensure_allowed_here(platform: str, env=None) -> None:
+    """Firms like Topstep forbid orders from servers/VPS. The cloud install sets QT_DEPLOYMENT=cloud."""
+    import os
+    env = os.environ if env is None else env
+    if PLATFORMS.get(platform, {}).get("local_only") and str(env.get("QT_DEPLOYMENT", "")).lower() == "cloud":
+        raise LocalOnlyError(f"{platform}: this firm requires orders from your own computer; it cannot run on the cloud server")
 
 
 class Adapter:
@@ -51,7 +73,8 @@ class NotImplementedAdapter(Adapter):
         raise NotImplementedError(f"{self.platform} adapter not built; checks pending: {PLATFORMS[self.platform]['checks']}")
 
 
-def adapter_for(platform: str, broker=None) -> Adapter:
+def adapter_for(platform: str, broker=None, env=None) -> Adapter:
+    ensure_allowed_here(platform, env)
     if platform == "alpaca":
         return AlpacaAdapter(broker)
     return NotImplementedAdapter(platform)

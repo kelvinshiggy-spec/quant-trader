@@ -82,7 +82,7 @@ def make(tmp_path, today_path):
         return pd.DataFrame(rows)
     clock = {"now": at(9, 0)}
     b = AutoFill()
-    cfg = Cfg(orders=True, bg5=False, ibs=False)
+    cfg = Cfg(orders=True, bg5=False, ibs=False, mnq_collect=False)
     t = DayTrader(cfg, b, DB(tmp_path / "t.db"), bars=bars, assets=lambda: [], clock=lambda: clock["now"])
     return t, b, clock
 
@@ -117,7 +117,9 @@ def test_noise_sleeve_day(tmp_path, monkeypatch):
     st = t.load()
     assert st["pos"] == {} and st["trades"][-1]["pnl"] == pytest.approx(N["qty"] * 1.0)
     G = t.db.kv_get("noise_guard")
-    assert G["days"] == 1 and G["bal"] == pytest.approx(N["qty"] * 1.0)
+    tr = st["trades"][-1]                                          # challenge sim runs on MNQ-equivalent P&L
+    assert tr["mnq_pnl"] == pytest.approx(1.0 * 82 * tr["mnq_contracts"] - 1.24 * tr["mnq_contracts"])
+    assert G["days"] == 1 and G["bal"] == pytest.approx(tr["mnq_pnl"])
 
 
 def test_champion_brackets_and_vwap_confirm():

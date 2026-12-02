@@ -1,0 +1,13 @@
+{
+ "_note": "The bot's identity. Frozen 2026-12-02 by the owner: no strategy changes or optimisation. Live trading is disabled in code (AlpacaBroker refuses live keys; futures adapters not implemented) and here.",
+ "strategy": "Improved Noise Area (frozen champion): qt/core/noise_area.py CHAMPION, qt/master/FINAL_BOT_CONFIG.json",
+ "primary_instrument": "MNQ",
+ "primary_account": "topstep_150k_challenge",
+ "primary_platform": "projectx",
+ "primary_platform_status": "NOT IMPLEMENTED (needs: written automation permission, API subscription approval, own-computer execution)",
+ "proxy": {"instrument": "QQQ", "platform": "alpaca", "mode": "paper", "account": "alpaca_paper_mirror",
+           "label": "QQQ proxy for MNQ: QQQ shares sized like 1 MNQ on a 150K account; results are NOT futures results"},
+ "live_enabled": false,
+ "forward_baseline": "qt/core/config/forward_baseline.json",
+ "milestones": ["5 sessions: operational", "25 trades: preliminary", "50 trades: intermediate", "100 trades: comprehensive"]
+}

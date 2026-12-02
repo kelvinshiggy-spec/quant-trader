@@ -3,7 +3,8 @@
 ## Verdict: PRELIMINARY. NO-GO for live trading.
 The best configuration passes a simulated Topstep 150K challenge **about 60% of the time**, against 19–26% for
 random trading with the same days, frequency, exits and size. That beats random credibly. It does **not** clear the
-gate "statistically credible above 50%": the 90% interval from 10,000 bootstrap paths is **34–84%**. The prices are
+gate "statistically credible above 50%": the reconciled 90% interval is **40–75%** (full-length block bootstrap,
+1,000 histories; see "Confidence interval reconciliation" below), and its lower end is still under 50%. The prices are
 also QQQ standing in for MNQ, because no free MNQ history exists. Live execution stays disabled. The configuration
 keeps running as an Alpaca paper forward test.
 
@@ -27,7 +28,7 @@ keeps running as an Alpaca paper forward test.
 | Average day / week (1 MNQ) | $48 / $241 | $54 / $270 | $54 / $270 |
 | Max drawdown, 10 years of continuous 1 MNQ | -$14.0k | -$16.5k | -$16.5k |
 | Challenge pass (history) | 34% | 38% | **60%** |
-| Pass, bootstrap mean (90% interval) | 35% (18–50%) | 36% (18–54%) | **57–59% (28–84%)** |
+| Pass, bootstrap mean (90% interval) | 35% (18–50%) | 36% (18–54%) | **57% (40–75%)**, reconciled |
 | Breach / timeout | 65% / 1% | 62% / 0% | 38% / 2% |
 | Median days to pass | 28 | 28 | 107 |
 | Funded alive at 30/60/90/120/180 days | 40/24/19/14/8% | 38/18/14/14/4% | **93/86/80/76/64%** |
@@ -35,10 +36,32 @@ keeps running as an Alpaca paper forward test.
 | Fees per attempt | $140 | $145 | $1,117 |
 | Net expected value per attempt, after all fees and failed attempts | +$657 | +$607 | **+$1,484** |
 
+## Confidence interval reconciliation (added 2026-12-02, same frozen champion, no re-optimisation)
+The first version of this report gave two different 90% intervals for the same configuration: 34–84% (validation
+run, seed 7) and 28–80% (before/after table, seed 11). Both runs drew only 200 resampled histories and only 50
+challenge starts per history, then took the 5th and 95th percentiles of the 200 pass rates. The 50-start draw adds
+about 7 points of binomial noise to every history, and 200 draws make the tails depend on the seed. The two numbers
+are the same estimate with different random noise, not a contradiction.
+
+`qt/master/reconcile_ci.py` (output `ci_reconcile.json`) recomputes it with every overlapping start in each history
+and 1,000 histories, using both seeds:
+
+| Method | Seed 7 | Seed 11 |
+|---|---|---|
+| Old: 200 histories x 50 random starts, 1,500 days | 59% (34–84%) | 57% (28–80%) |
+| 1,000 histories x all 1,250 starts, 1,500-day histories | 57.5% (31–81%) | 57.5% (33–81%) |
+| **1,000 histories x all starts, full 2,700-day histories (canonical)** | **57.4% (40–75%)** | **57.2% (40–73%)** |
+| Wilson interval on the 60% history rate, effective N = 2,700 days / 97.6-day mean challenge = 27.7 | 45–74% | |
+
+The full-length version is the standard bootstrap of the observed pass rate, so it is the canonical figure:
+**about 57%, 90% interval about 40–75%**. The 1,500-day version is wider because it asks how much a 6-year window can
+vary, not how well 10 years pin down the rate. Every method agrees on the decision: the point estimate is above
+50% and well above random (19–26%), but the lower bound is below 50%. The gate is unchanged and still not met.
+
 ## Evidence
 * Matched random entries (same entry times, exits and size, random direction, 10 seeds): 26% pass on average (32%
   at most). Random direction on the same days: 19%, with zero expected value (+$6). The strategy's 60% is about 34
-  points better. With about 24 independent challenge windows that is roughly 2.6 standard errors.
+  points better. With about 28 independent challenge windows (2,700 days / 97.6-day mean challenge) that is roughly 2.8 standard errors.
 * 2023–26 only: 54% pass, funded 120-day survival 69%, +$828 expected per attempt.
 * Costs: 1x 60%, **2x 52%, 3x 43%**.
 * Walk-forward (yearly, nested, 17 pre-registered switches: FOMC/CPI/payroll days, volatility regimes, gaps,

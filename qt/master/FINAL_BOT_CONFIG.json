@@ -1,5 +1,5 @@
 {
- "verdict": "PRELIMINARY - NO-GO for live (pass probability point estimate 60% but 90% interval 34-84% includes < 50%; QQQ proxy, not MNQ data)",
+ "verdict": "PRELIMINARY - NO-GO for live (pass probability ~57-60% but reconciled 90% interval 40-75% includes < 50%; QQQ proxy, not MNQ data)",
  "generated": "2026-12-02",
  "live_trading": false,
  "paper_forward_test": "Alpaca paper, QQQ shares sized as 1 MNQ (qt/daytrade/live.py NOISE sleeve)",
@@ -57,8 +57,8 @@
  "expected": {
   "challenge_pass_probability": 0.6,
   "pass_90ci": [
-   0.339,
-   0.84
+   0.4,
+   0.75
   ],
   "pass_2023_26": 0.537,
   "matched_random_pass": 0.257,
@@ -80,7 +80,9 @@
    "1x": 0.6,
    "2x": 0.517,
    "3x": 0.43
-  }
+  },
+  "pass_ci_method": "full-length 20-day block bootstrap, 1,000 histories x all starts (qt/master/reconcile_ci.py); seeds 7 and 11 agree within 2 points",
+  "pass_bootstrap_mean": 0.574
  },
  "go_live_requirements": [
   "Real MNQ data validation (no free source; QQQ proxy only)",
@@ -88,5 +90,10 @@
   "Written confirmation from Topstep that this fully automated API strategy is allowed (their prohibited list names 'software, AI')",
   "ProjectX/Tradovate adapter built and tested on a demo account",
   "Kelvin's explicit approval"
- ]
+ ],
+ "frozen": {
+  "date": "2026-12-02",
+  "by": "owner instruction: no further strategy modification or optimisation",
+  "source_commit_of_strategy": "81be197"
+ }
 }

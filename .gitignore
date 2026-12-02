@@ -11,3 +11,4 @@ __pycache__/
 reports/
 backups/
 .venv/
+/data-local/

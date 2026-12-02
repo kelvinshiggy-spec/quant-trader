@@ -5,7 +5,7 @@ const num = (v, d = 2) => (v === null || v === undefined || isNaN(v)) ? "-" : Nu
 const money = (v) => (v === null || v === undefined || isNaN(v)) ? "-" : (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(2);
 const sgn = (v) => (v > 0 ? "pos" : v < 0 ? "neg" : "");
 const pct = (v) => (v === null || v === undefined || isNaN(v)) ? "-" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
-let current = "overview";
+let current = "bot";
 
 async function api(path, opts = {}) {
   const r = await fetch(path, {credentials: "same-origin", ...opts,
@@ -323,7 +323,97 @@ async function renderDaytrade() {
     <div class="card"><h2>Still required before live trading</h2><p class="small">${esc(R.requirements || "")}</p></div>`;
 }
 
-const renderers = {overview: renderOverview, daytrade: renderDaytrade, books: renderBooks, scanner: renderScanner, positions: renderPositions, guardian: renderGuardian,
+function bar(pct, cls = "") { const p = Math.max(0, Math.min(100, pct || 0)); return `<div class="bar"><div class="${cls}" style="width:${p}%"></div></div>`; }
+function lineChart(rows, key, label) {
+  if (!rows || rows.length < 2) return `<p class="muted small">${esc(label)} appears after two sessions.</p>`;
+  const W = 800, H = 180, P = 26, ys = rows.map((r) => r[key]), mn = Math.min(0, ...ys), mx = Math.max(0, ...ys), rng = (mx - mn) || 1;
+  const X = (i) => P + (i / (rows.length - 1)) * (W - 2 * P), Y = (v) => H - P - ((v - mn) / rng) * (H - 2 * P);
+  const d = ys.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
+  return `<p class="muted small">High ${money(mx)} · low ${money(mn)} · latest ${money(ys[ys.length - 1])}</p>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}">
+    <line x1="${P}" x2="${W - P}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>
+    <path d="${d}" fill="none" stroke="${ys[ys.length - 1] >= 0 ? "var(--pos)" : "var(--neg)"}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const stTag = (s) => `<span class="tag ${({pass: "validated", ok: "validated", warning: "shadow", fail: "rejected", pending: ""})[s] || ""}">${esc((s || "").toUpperCase())}</span>`;
+async function renderBot() {
+  const d = await api("/api/noise");
+  const S = d.summary || {}, q = S.mnq || {}, p = S.proxy || {}, G = d.guard || {}, T = d.today || {}, hb = d.heartbeat || {}, ctl = d.control || {};
+  const age = hb.ts ? Math.round((Date.now() - new Date(hb.ts).getTime()) / 1000) : null;
+  const alive = age !== null && age < 120 && hb.status === "ok";
+  const susp = ctl.suspended, halted = d.halt_today, flags = d.flags || {};
+  const state = susp ? `<span class="neg">SUSPENDED</span> · ${esc(ctl.reason || "")}` : flags.emergency ? `<span class="neg">EMERGENCY STOP</span>` :
+    flags.paused ? `<span class="warn">PAUSED</span>` : halted ? `<span class="warn">Stopped for today</span> · ${esc(halted)}` : `<span class="pos">Trading (paper)</span>`;
+  const tgt = G.target_now || G.target || 9000, floor = G.floor ?? -4500, bal = G.bal || 0;
+  const prog = 100 * Math.max(0, bal) / tgt, room = bal - floor;
+  const open = Object.entries(d.open || {}).map(([s, o]) => `${o.side > 0 ? "Long" : "Short"} ${o.qty} ${s} @ ${num(o.entry_px ?? o.entry)} · stop ${num(o.stop_px)} · target ${num(o.tgt_px)} (${esc(o.status)})`).join("<br>") || "Flat";
+  const checks = (T.checks || []).slice().reverse();
+  const tm = (t) => { const m = 570 + t + 1; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+  const mc = d.mnq_check || {};
+  $("#bot").innerHTML = `
+    <div class="card"><h2>Improved Noise Area bot · frozen</h2>
+      <div class="kv"><div>Status</div><div>${state}</div>
+      <div>Running</div><div>${alive ? `<span class="pos">Yes</span>, heartbeat ${age}s ago` : `<span class="neg">No recent heartbeat</span>${age !== null ? ` (${age}s ago)` : ""}`}</div>
+      <div>Latest market data</div><div>${esc(((hb.detail || {}).last_data) || "none yet today")}</div>
+      <div>Market</div><div>${esc((d.market || {}).us_stocks || "")}${(d.market || {}).next_open_pt ? " · next open " + esc(d.market.next_open_pt) : ""}</div>
+      <div>Instrument</div><div>MNQ intended · trading <b>QQQ shares on Alpaca paper as a proxy</b> (${esc(T.qty ?? "-")} shares ≈ ${esc(T.mnq_contracts ?? 1)} MNQ)</div>
+      <div>Position</div><div>${open}</div>
+      <div>Live trading</div><div><span class="neg">Disabled</span> until every live gate below is met</div></div></div>
+    <div class="grid">
+      ${kpi("Today (MNQ-eq)", money(q.today), sgn(q.today))}${kpi("This week (MNQ-eq)", money(q.this_week), sgn(q.this_week))}
+      ${kpi("Cumulative (MNQ-eq)", money(q.net), sgn(q.net))}${kpi("Cumulative (paper QQQ)", money(p.net), sgn(p.net))}
+      ${kpi("Trades", S.trades ?? 0)}${kpi("Win rate", q.win_rate == null ? "-" : pct(100 * q.win_rate).replace("+", ""))}
+      ${kpi("Profit factor", q.profit_factor == null ? "-" : num(q.profit_factor))}${kpi("Max drawdown", money(q.max_dd_days), q.max_dd_days < 0 ? "neg" : "")}
+      ${kpi("Avg win", money(q.avg_win), "pos")}${kpi("Avg loss", money(q.avg_loss), "neg")}
+      ${kpi("Slippage vs model", S.slippage && S.slippage.ratio != null ? num(S.slippage.ratio) + "x" : "-")}${kpi("Est. fees", money(S.fees_est))}
+    </div>
+    <div class="card"><h2>Simulated Topstep 150K challenge</h2>
+      <p class="small">Balance ${money(bal)} of ${money(tgt)} target · ${num(prog, 0)}%</p>${bar(prog, "pos")}
+      <p class="small">Room above the max-loss floor (${money(floor)}): ${money(room)}</p>${bar(100 * room / 4500, room < 1500 ? "neg" : "")}
+      <p class="muted small">Day ${esc(G.days ?? 0)} of this attempt · best day ${money(G.best_day)} (≤55% of target rule) · status ${esc(G.status || "active")}
+      · earlier attempts: ${esc((G.history || []).map((h) => `${h.result} after ${h.days}d`).join(", ") || "none")}.
+      Rules modelled from Topstep's help centre; uses MNQ-equivalent P&L from QQQ fills, not real futures fills.</p></div>
+    <div class="card"><h2>Cumulative P&L by session (MNQ-equivalent)</h2>${lineChart(q.daily || [], "cum", "Cumulative P&L")}</div>
+    <div class="card"><h2>Today's half-hour checks</h2>
+      ${table([["Time ET", (r) => tm(r.t)], ["Price", (r) => num(r.price)], ["Upper", (r) => num(r.ub)], ["Lower", (r) => num(r.lb)], ["VWAP", (r) => num(r.vwap)],
+        ["Result", (r) => r.skip ? `<span class="warn">skipped: ${esc(r.skip)}</span>` : (r.new > 0 ? "long" : r.new < 0 ? "short" : "flat")]], checks)}
+      <p class="muted small">${T.skip ? "Today skipped: " + esc(T.skip) : `${esc(T.entries ?? 0)} entries today · 12 checks per full session, 10:00–15:30 ET`}</p></div>
+    <div class="card"><h2>Latest trades (entries and exits)</h2>
+      ${table([["Day", (r) => `${esc(r.exit_day)} ${r.side > 0 ? "long" : "short"}`],
+        ["In → out", (r) => `${esc((r.entry_time || "").slice(11, 16))} ${num(r.entry_px)} → ${esc((r.exit_time || "").slice(11, 16))} ${num(r.exit_px)}`],
+        ["Exit", (r) => esc(r.why)], ["MNQ-eq", (r) => `<span class="${sgn(r.mnq_pnl)}">${money(r.mnq_pnl)}</span>`],
+        ["Paper", (r) => `<span class="${sgn(r.pnl)}">${money(r.pnl)}</span>`]], (d.trades || []).slice(0, 10))}
+      <div class="row" style="margin-top:8px"><a class="btn" href="/api/download/noise_trades.csv">Download full trade history (CSV)</a></div></div>
+    <div class="card"><h2>Daily P&L</h2>
+      ${table([["Session", (r) => esc(r.date)], ["MNQ-eq", (r) => `<span class="${sgn(r.pnl)}">${money(r.pnl)}</span>`], ["Cumulative", (r) => money(r.cum)]], (q.daily || []).slice().reverse().slice(0, 10))}</div>
+    <div class="card"><h2>Forward-test milestones (fixed before the first trade)</h2>
+      ${table([["Milestone", (r) => esc(r.name)], ["Progress", (r) => esc(r.progress)], ["Status", (r) => stTag(r.status)]], S.milestones || [])}
+      <p class="muted small">Each is compared with what the backtest produces for the same number of trades. Below its 5th percentile = warning; below the 1st = fail, which suspends the bot. Passing shows the bot behaves like the backtest; it can't prove the edge (that takes ~2 years of trades).</p></div>
+    <div class="card"><h2>Reliability</h2>
+      <div class="kv"><div>Checks run / expected</div><div>${esc((S.checks || {}).run ?? 0)} / ${esc((S.checks || {}).expected ?? 0)} (missed ${esc((S.checks || {}).missed ?? 0)})</div>
+      <div>Warnings and errors</div><div>${esc(S.errors ?? 0)}</div>
+      <div>Critical incidents</div><div>${esc((S.incidents || []).filter((i) => i.level === "critical").length)}</div></div>
+      ${(S.incidents || []).length ? table([["When", (r) => esc(r.at)], ["Level", (r) => esc(r.level)], ["What", (r) => esc(r.msg)]], (S.incidents || []).slice(-10).reverse()) : ""}</div>
+    <div class="card"><h2>Actual MNQ data check (free, Yahoo MNQ=F)</h2>
+      ${mc.sessions ? `<div class="kv"><div>Sessions compared</div><div>${esc(mc.sessions)} (${esc(mc.first)} to ${esc(mc.last)})</div>
+        <div>Check agreement QQQ vs MNQ</div><div>${pct(100 * mc.check_agreement).replace("+", "")} (gate: ≥ 90%)</div>
+        <div>Signal P&L, QQQ proxy vs real MNQ</div><div>${money(mc.qqq_proxy_usd)} vs ${money(mc.actual_mnq_usd)}</div></div>` :
+        `<p class="muted small">${esc(mc.last_error ? "Last attempt failed: " + mc.last_error : (mc.note || "First collection runs 25 minutes after today's close."))}</p>`}</div>
+    <div class="card"><h2>Live trading gates (all required; none met yet)</h2>
+      ${table([["Gate", (r) => esc(r.rule)], ["Met", (r) => (r.met ? `<span class="pos">yes</span>` : `<span class="neg">no</span>`)]], S.live_gates || [])}</div>
+    <div class="card"><h2>Reports</h2>${table([["Report", (r) => esc(r.kind === "noise_weekly" ? "Weekly" : "Daily")], ["Period", (r) => esc(r.period)]], d.reports || [], true)}</div>
+    <div class="card"><h2>Kill switch</h2><p class="muted small">Suspend stops new entries at once; an open trade keeps its broker stop and still closes by the session end. Flatten closes the bot's position at market now and suspends it.</p>
+      <div class="row">${susp ? `<button class="btn primary" id="noiseResume">Resume bot</button>` : `<button class="btn" id="noiseSuspend">Suspend bot</button>`}<button class="btn danger" id="noiseFlatten">Flatten and suspend</button></div></div>`;
+  bindRows($("#bot"), d.reports || [], async (r) => { const x = await api(`/api/report/${r.id}`); let b = x.body; if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) {} } b = (b && b.text) || (typeof b === "string" ? b : JSON.stringify(b, null, 1)); modal(`<h2>${esc(r.period)}</h2><pre>${esc(b)}</pre>`); });
+  const go = async (action) => {
+    const word = action.toUpperCase();
+    const c = prompt(`Type ${word} to confirm`); if (c !== word) return;
+    try { await api("/api/noise/control", {method: "POST", body: JSON.stringify({action, confirm: c})}); refresh(); } catch (e) { alert(e.message); }
+  };
+  const bs = $("#noiseSuspend"), br = $("#noiseResume"); if (bs) bs.onclick = () => go("suspend"); if (br) br.onclick = () => go("resume");
+  const bf = $("#noiseFlatten"); if (bf) bf.onclick = () => go("flatten");
+}
+
+const renderers = {bot: renderBot, overview: renderOverview, daytrade: renderDaytrade, books: renderBooks, scanner: renderScanner, positions: renderPositions, guardian: renderGuardian,
   tournament: renderTournament, research: renderResearch, trades: renderTrades, reports: renderReports, system: renderSystem, control: renderControl};
 // A tab that fails to load shows the reason instead of a blank page, and keeps retrying every 15 seconds.
 const reported = new Set();

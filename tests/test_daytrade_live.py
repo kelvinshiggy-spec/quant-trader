@@ -81,7 +81,7 @@ def make_trader(tmp_path, orders=True, gap_sym="GAPR", first_candle=(110.0, 112.
                                                              ("TQQQ", "ProShares UltraPro QQQ 3x"))]
     clock = {"now": at(9, 0)}
     b = FakeBroker()
-    t = DayTrader(Cfg(orders=orders), b, DB(tmp_path / "t.db"), bars=bars, assets=assets, clock=lambda: clock["now"])
+    t = DayTrader(Cfg(orders=orders, mnq_collect=False), b, DB(tmp_path / "t.db"), bars=bars, assets=assets, clock=lambda: clock["now"])
     return t, b, clock
 
 
