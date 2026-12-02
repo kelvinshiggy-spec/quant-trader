@@ -32,6 +32,25 @@ ALLOWED_COMMANDS = {"pause", "resume", "start_paper", "emergency_shutdown", "cle
 STATIC = Path(__file__).resolve().parent.parent / "dashboard"
 
 
+def _finite(v):
+    """NaN/inf are not valid JSON; Starlette refuses them with a 500. Send them as null instead."""
+    if isinstance(v, float):
+        return v if v == v and v not in (float("inf"), float("-inf")) else None
+    if isinstance(v, dict):
+        return {k: _finite(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_finite(x) for x in v]
+    return v
+
+
+class SafeJSONResponse(JSONResponse):
+    def render(self, content) -> bytes:
+        try:
+            return super().render(content)
+        except ValueError:        # out-of-range float somewhere in the payload
+            return super().render(_finite(content))
+
+
 def create_app(settings=None, db: DB | None = None) -> FastAPI:
     s = settings or load_settings(require_credentials=False)
     if not s.session_secret or len(s.session_secret) < 32:
@@ -40,7 +59,8 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
         raise RuntimeError("DASHBOARD_PASSWORD_HASH must be a bcrypt hash (see README)")
     db = db or DB(s.db_path)
     signer = TimestampSigner(s.session_secret)
-    app = FastAPI(title="quant-trader", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="quant-trader", docs_url=None, redoc_url=None, openapi_url=None,
+                  default_response_class=SafeJSONResponse)
     attempts: dict[str, list[float]] = {}
 
     def auth(request: Request) -> str:
@@ -55,6 +75,17 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
     def csrf(request: Request):
         if request.headers.get("x-requested-with") != "quant-trader":
             raise HTTPException(403, "missing CSRF header")
+
+    @app.exception_handler(Exception)
+    async def crashed(request: Request, exc: Exception):
+        import traceback
+        tb = traceback.extract_tb(exc.__traceback__)
+        where = f"{tb[-1].filename.rsplit('/', 1)[-1]}:{tb[-1].lineno}" if tb else "?"
+        try:
+            db.event("error", "api", f"{request.url.path} failed: {type(exc).__name__}: {str(exc)[:200]} at {where}")
+        except Exception:  # noqa: BLE001
+            pass
+        return JSONResponse({"detail": "internal error"}, status_code=500)
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
