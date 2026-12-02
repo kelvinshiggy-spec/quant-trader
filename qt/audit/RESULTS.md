@@ -51,7 +51,16 @@ Over the long history, both strategies pass less often than random-direction tra
 
 ## Real CME futures data
 No free source of historical CME intraday or tick bid/ask data exists (Databento, CME DataMine and similar are paid). Yahoo and others are blocked from this environment and only keep 7-60 days of minute data anyway.
-Free substitute: Dukascopy 1-minute bid/ask for S&P 500 / Nasdaq 100 CFDs and spot gold (no account). Their server throttles hard (about 1 request per 2-3 s), so 2017-2023 takes several hours to download. It is running, newest years first. The independent cross-check will be added here when it finishes. Caveat: CFDs are not CME futures, and their spreads are wider.
+Free substitute tried: Dukascopy 1-minute bid/ask for S&P 500 / Nasdaq 100 CFDs and spot gold (no account). Their server
+throttles this environment to roughly 2 months of data per hour, so a full 2017-2023 download isn't practical. The cross-check
+below uses the **132 trading days that downloaded** (Jan-Mar 2017, Jan-Apr 2023). That's enough to check the data, not to validate a strategy.
+
+**Independent data cross-check (same 132 days, Alpaca ETF data vs Dukascopy bid/ask):**
+- ORB+retest setups agree almost exactly: 1,424 setups appear in both, 100% the same direction, trade results correlate 0.94.
+  Alpaca's data is not distorting the signals.
+- Net results on real bid/ask: ORB -0.045R/trade on the CFDs vs +0.022R on the ETFs. CRT -0.48R vs -0.22R. The CFDs are worse
+  because their spreads are wider. Neither source shows an edge.
+- Caveat: CFDs are not CME futures.
 
 ## What this means
 1. Stop spending effort on CRT+FVG: there is nothing to rescue.
