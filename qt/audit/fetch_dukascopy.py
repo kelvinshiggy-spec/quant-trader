@@ -25,7 +25,7 @@ GAP = float(__import__('os').environ.get('DUKA_GAP', '1.0'))   # seconds between
 def _get(url):
     if not hasattr(_tl, 's'):
         _tl.s = requests.Session()
-    for k in range(8):
+    for k in range(40):
         with _gate:
             w = _next[0] - time.monotonic()
             if w > 0:
@@ -34,12 +34,12 @@ def _get(url):
         try:
             r = _tl.s.get(url, timeout=30)
         except Exception:
-            time.sleep(2 + 3 * k); continue
+            time.sleep(min(600, 30 * (k + 1))); continue
         if r.status_code == 200:
             return r.content
         if r.status_code == 404:
             return b''
-        time.sleep(30 + 30 * k)   # 429: back off
+        time.sleep(min(600, 60 * (k + 1)))   # 429 / ban: back off, up to 10 min, keep trying for hours
     raise RuntimeError(url)
 
 
