@@ -1,0 +1,5 @@
+{"_note": "fixed 2026-12-02 from qt/audit/quote_audit.py on 2024-26 trades, before any 2017-23 result was seen. half_spread = mean entry slippage vs bar open ($/share); stop slip in 1-cent ticks (rounded up from the median); limits/targets need a 1-cent trade-through",
+ "SPY": {"half_spread": 0.0091, "stop_slip_ticks": 1},
+ "QQQ": {"half_spread": 0.018, "stop_slip_ticks": 1},
+ "GLD": {"half_spread": 0.026, "stop_slip_ticks": 1},
+ "default": {"half_spread": 0.03, "stop_slip_ticks": 2}}
