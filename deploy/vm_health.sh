@@ -41,13 +41,27 @@ fi
   echo "--- dashboard self-test (details)"
   echo "$SELFTEST"
   echo "--- heartbeats and recent events (database)"
-  docker compose exec -T api python - <<'PY' 2>&1 | tail -80
+  docker compose exec -T api python - <<'PY' 2>&1 | head -150
 import sqlite3
 c = sqlite3.connect("file:/app/data/qt.db?mode=ro", uri=True, timeout=5)
-for r in c.execute("SELECT component, ts, status FROM heartbeats"):
+for r in c.execute("SELECT component, ts, status, substr(COALESCE(detail, ''), 1, 300) FROM heartbeats"):
     print("hb", *r)
-for r in c.execute("SELECT ts, level, kind, substr(message, 1, 200) FROM events ORDER BY rowid DESC LIMIT 20"):
+for r in c.execute("SELECT ts, level, kind, substr(replace(message, char(10), ' | '), 1, 200) FROM events "
+                   "ORDER BY rowid DESC LIMIT 20"):
     print("ev", *r)
+import json as _jj
+r = c.execute("SELECT v FROM kv WHERE k='daytrade_state'").fetchone()
+if r:
+    d = _jj.loads(r[0])
+    for sym, p in (d.get("pos") or {}).items():
+        print("dtpos", sym, p.get("sleeve"), p.get("side"), p.get("qty"), p.get("status"), p.get("day"),
+              "exit_cid=" + str(p.get("exit_cid")), "stop=" + str(p.get("stop_px")))
+    print("dtday", d.get("day"), "halted", d.get("halted"), "noise_halt", d.get("noise_halt"), "done", d.get("done"))
+for k in ("noise_ctl", "noise_guard", "mnq_check"):
+    r = c.execute("SELECT v FROM kv WHERE k=?", (k,)).fetchone()
+    if r:
+        v = _jj.loads(r[0]); v.pop("days", None); v.pop("history", None)
+        print("kv", k, str(v)[:400])
 for r in c.execute("SELECT ts, kind, substr(message, 1, 300) FROM events WHERE kind IN ('dashboard_client', "
                    "'dashboard_selftest') AND ts >= strftime('%Y-%m-%dT%H:%M:%S', 'now', '-2 hours') ORDER BY rowid DESC LIMIT 5"):
     print("dashboard_problem", *r)
@@ -92,6 +106,8 @@ for r in c.execute("SELECT symbol, strategy, status, notional, entry_price, stop
                    "WHERE status IN ('open', 'pending') OR session >= date('now')"):
     print("trade", *r)
 PY
+  echo "--- daytrade log (last 25 lines)"
+  docker compose logs --no-color --tail 25 daytrade 2>&1 | cut -c1-300
   echo "--- container resources"
   docker stats --no-stream --format '{{.Name}} cpu={{.CPUPerc}} mem={{.MemUsage}}'
   echo "--- resources"
