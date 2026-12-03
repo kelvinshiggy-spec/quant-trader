@@ -922,7 +922,9 @@ class DayTrader:
                 key = "mnq_collect" if k == 0 else f"mnq_collect{k}"
                 if key not in done and now >= close_ + dt.timedelta(minutes=mins) and self.cfg.mnq_collect:
                     done.append(key)
-                    if k == 0 or (self.db.kv_get("mnq_check") or {}).get("last_error_day") == str(today):
+                    mc = self.db.kv_get("mnq_check") or {}
+                    ok_today = str(mc.get("updated", "")).startswith(str(today)) and not mc.get("last_error_day")
+                    if k == 0 or not ok_today:     # retry unless today's download already succeeded
                         self.mnq_collect(today)
         if self.cfg.ibs and "ibs" not in done and close_ - dt.timedelta(minutes=14) <= now < close_ - dt.timedelta(minutes=11):
             done.append("ibs")
