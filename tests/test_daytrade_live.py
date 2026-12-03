@@ -199,3 +199,24 @@ def test_daily_loss_cap_flattens(tmp_path):
     b.list_positions = lambda: [{"symbol": "GAPR", "current_price": 107.0}]   # -$1,250 open
     clock["now"] = at(9, 41); t.step()
     assert f"bg5x-{DAY}-GAPR" in b.orders and t.load()["halted"] is True
+
+
+def test_expired_close_order_is_booked_and_rest_closed_next_open(tmp_path):
+    t, b, clock = make_trader(tmp_path)
+    st = t.load()
+    st["pos"]["CRM"] = {"sleeve": "bg5", "side": 1, "qty": 61, "entry": 171.0, "entry_px": 171.33, "status": "open",
+                        "entry_cid": "e", "day": str(DAY), "atr": 4.0, "exit_cid": f"bg5x-{DAY}-CRM", "exit_why": "close"}
+    b.orders[f"bg5x-{DAY}-CRM"] = {"id": "9", "client_order_id": f"bg5x-{DAY}-CRM", "symbol": "CRM", "side": "sell",
+                                    "type": "market", "qty": 61, "status": "expired", "filled_qty": 20.0, "filled_avg_price": 182.63}
+    st.update(day=str(DAY), halted=False, done=["bg5_prep", "bg5_entry", "bg5_cutoff", "bg5_close", "ibs"])
+    t.cfg.noise = False
+    t.save(st)
+    clock["now"] = at(16, 30); t.step()
+    st = t.load()
+    assert st["pos"]["CRM"]["qty"] == 41 and "exit_cid" not in st["pos"]["CRM"]
+    assert st["trades"][-1]["qty"] == 20 and st["trades"][-1]["pnl"] == pytest.approx(20 * (182.63 - 171.33))
+    nxt = DAY + dt.timedelta(days=1)
+    clock["now"] = at(9, 31, day=nxt); t.step()
+    o = b.orders[f"bg5x-{nxt}-CRM-old"]
+    assert o["qty"] == 41 and o["type"] == "market" and o["tif"] == "day"
+    assert not t.load().get("noise_incidents")          # BG5 problems don't count against the NOISE test

@@ -260,11 +260,13 @@ class DayTrader:
         except Exception as e:  # noqa: BLE001 - the kv copy is the primary record
             log.warning("noise trade CSV append failed: %s", e)
 
-    def _alert(self, st, level, msg):
-        """Logs, notifies (critical/error alerts go out immediately) and records an incident for the daily report."""
+    def _alert(self, st, level, msg, noise=True):
+        """Logs, notifies (critical/error alerts go out immediately) and records an incident for the NOISE daily
+        report (noise=False for other sleeves, so their problems don't count against the NOISE forward test)."""
         self.db.event(level, "daytrade", msg)
-        st.setdefault("noise_incidents", []).append({"at": self.clock().astimezone(ET).isoformat(timespec="seconds"),
-                                                     "level": level, "msg": msg})
+        if noise:
+            st.setdefault("noise_incidents", []).append({"at": self.clock().astimezone(ET).isoformat(timespec="seconds"),
+                                                         "level": level, "msg": msg})
         self.notify("critical" if level == "critical" else "error", msg)
 
     def _noise_ctl(self):
@@ -296,6 +298,25 @@ class DayTrader:
                 if o and o.get("status") == "filled":
                     self._close_trade(st, sym, float(o["filled_avg_price"]), p.get("exit_why", "exit"), now)
                     continue
+                if o and o.get("status") in ("expired", "canceled", "rejected"):
+                    # 2026-12-03: Alpaca paper let market-on-close exits expire part-filled, leaving BG5 shares
+                    # overnight that nothing would ever close. Book the filled part, then the rest is retried.
+                    filled = float(o.get("filled_qty") or 0)
+                    why = p.get("exit_why", "exit")
+                    if filled and o.get("filled_avg_price"):
+                        rest = p["qty"] - filled
+                        st["pos"][sym] = dict(p, qty=filled)
+                        self._close_trade(st, sym, float(o["filled_avg_price"]), f"{why} (part)", now)
+                        p["qty"] = rest
+                        st["pos"][sym] = p
+                    p.pop("exit_cid", None)
+                    p["exit_retries"] = p.get("exit_retries", 0) + 1
+                    self._alert(st, "critical", f"{p['sleeve']} {sym}: exit order {o.get('status')} with {filled:g} of "
+                                                f"{filled + p['qty']:g} filled; {p['qty']:g} left, closing at market next",
+                                noise=p["sleeve"] == "noise")
+                    if p["qty"] <= 0:
+                        st["pos"].pop(sym)
+                        continue
             if p.get("stop_cid") and sym in st["pos"]:
                 o = self._order(p["stop_cid"])
                 if o and o.get("status") == "filled":
@@ -819,6 +840,12 @@ class DayTrader:
         if not st["halted"] and open_ <= now <= close_ and self.day_pnl(st, today) <= -self.cfg.day_loss_cap:
             self.db.event("critical", "daytrade", f"day-trading daily loss cap ${self.cfg.day_loss_cap:,.0f} hit: flattening")
             self.flatten(st, "daily loss cap"); st["halted"] = True
+        if open_ <= now < close_ - dt.timedelta(minutes=11):
+            for sym, p in list(st["pos"].items()):
+                if p["sleeve"] == "bg5" and p["day"] != str(today) and not p.get("exit_cid") and p["status"] == "open":
+                    self._alert(st, "critical", f"bg5 {sym}: {p['qty']:g} shares left from {p['day']}; closing at market",
+                                noise=False)
+                    self._exit(st, sym, "leftover position", moc=False, tag="-old")
         new_ok = not st["halted"] and not flags.get("paused") and not flags.get("emergency") \
             and not flags.get("drawdown_halt")
         done = st["done"]
