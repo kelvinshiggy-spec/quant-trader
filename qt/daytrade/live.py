@@ -4,15 +4,15 @@
        scanner = $1B+ ADV names (price > $5, avg vol >= 1M, ATR14 >= $0.50, no leveraged funds) ranked by first-5-min
        relative volume (top 20, >= 1) plus top 10 by |gap|/ATR; trade only |gap| >= 7%; direction of the first
        5-minute candle; stop entry at that candle's high/low until 11:30 ET; protective stop 0.5 x ATR14 from the fill;
-       exit at the close (market-on-close). Live 5-minute data is IEX (free plan), so relvol is IEX vs IEX history.
+       exit at the close (market order 3 min before; paper MOC orders expired). Live 5-minute data is IEX (free plan), so relvol is IEX vs IEX history.
   NOISE QQQ noise-area intraday momentum (Zarattini, Aziz & Barbon 2024; qt/fastlane 2026-12-02: 2017-23 +6.8 bps/day
        Holm p 0.009, 2024-26 +7.1 bps/day; EXPERIMENTAL). Champion rules (qt/master): checks at HH:00/HH:30 10:00-15:30 on IEX 1-min bars, VWAP-side
-       entries, broker stop at 2 band widths, 3-band-width target, flat by market-on-close. Sized like Topstep 150K at
+       entries, broker stop at 2 band widths, 3-band-width target, flat by a market order at 15:57 ET. Sized like Topstep 150K at
        1 MNQ (qt/core/config/accounts.json alpaca_paper_mirror).
        Skips the day's check while another sleeve holds the symbol.
-  IBS  Index-ETF IBS reversion (owner 21:10 UTC "deploy qualifying strategies to paper"): at 15:46 ET compute
-       IBS = (last - day low) / (day high - day low); IBS < 0.2 -> market-on-close buy; exit at the next close by
-       market-on-close unless IBS < 0.2 again (then keep holding). Validated in qt/daytrade/ibs_moc_check.py.
+  IBS  Index-ETF IBS reversion (owner 21:10 UTC "deploy qualifying strategies to paper"): at 15:56 ET compute
+       IBS = (last - day low) / (day high - day low); IBS < 0.2 -> market buy; exit at the next close by a
+       market order unless IBS < 0.2 again (then keep holding). Validated in qt/daytrade/ibs_moc_check.py.
 
 Safety: PAPER ONLY (AlpacaBroker refuses live keys in this build) and OFF unless DAYTRADE_ORDERS=true. Obeys the
 engine's kv 'flags' (paused: no new entries; emergency: flatten this sleeve). Own daily loss cap
@@ -70,6 +70,8 @@ class Cfg:
     noise_max_entries: int = 12          # duplicate-order circuit breaker: at most one entry per half-hour check
     noise_suspend_dd: float = 6_000.0    # forward MNQ-equivalent drawdown that suspends the sleeve until the owner resumes it
     mnq_collect: bool = True             # daily free MNQ 1-min archive (Yahoo MNQ=F) + proxy agreement check
+    close_exit_min: int = 3              # end-of-day exits/entries: plain market orders this many minutes before the close
+    noise_resume: str = ""               # one-time owner/operator resume: clears the bot suspension whose 'at' equals this
 
     @classmethod
     def from_env(cls, env=None):
@@ -87,7 +89,9 @@ class Cfg:
                    noise_max_notional=float(env.get("DAYTRADE_NOISE_MAX_NOTIONAL", 100_000)),
                    noise_max_entries=int(env.get("DAYTRADE_NOISE_MAX_ENTRIES", 12)),
                    noise_suspend_dd=float(env.get("DAYTRADE_NOISE_SUSPEND_DD", 6_000)),
-                   mnq_collect=_b(env, "DAYTRADE_MNQ_COLLECT", "true"))
+                   mnq_collect=_b(env, "DAYTRADE_MNQ_COLLECT", "true"),
+                   close_exit_min=int(env.get("DAYTRADE_CLOSE_EXIT_MIN", 3)),
+                   noise_resume=str(env.get("DAYTRADE_NOISE_RESUME", "")).strip())
 
 
 def _utc(ts):
@@ -223,7 +227,7 @@ class DayTrader:
             from ..core.forward import enrich
             ref = p.get("exit_ref")
             if ref is None and why in ("close", "stop"):
-                ref = p.get("stop_px") if why == "stop" else px   # market-on-close fills AT the close: no slippage
+                ref = p.get("stop_px") if why == "stop" else px   # no quote at the order: slippage unknown, counted 0
             rec.update(entry_time=p.get("entry_time"), exit_time=now.astimezone(ET).isoformat(timespec="seconds"),
                        entry_ref=p.get("entry"), exit_ref=ref, t=p.get("t"), stop_px=p.get("stop_px"),
                        tgt_px=p.get("tgt_px"), instrument="QQQ (proxy for MNQ)")
@@ -277,6 +281,8 @@ class DayTrader:
         self.db.kv_set("noise_ctl", {"suspended": True, "reason": reason, "at": self.clock().isoformat(), "by": "bot"})
         self._alert(st, "critical", f"NOISE sleeve SUSPENDED: {reason}. Resume only from the dashboard after review.")
 
+    DONE = ("canceled", "expired", "rejected", "done_for_day")
+
     # ---- reconcile own orders
     def sync(self, st, now):
         for sym, p in list(st["pos"].items()):
@@ -284,13 +290,22 @@ class DayTrader:
                 o = self._order(p["entry_cid"])
                 if not self.cfg.orders:
                     continue
-                if o and o.get("filled_qty"):
-                    p.update(status="open", qty=float(o["filled_qty"]), entry_px=float(o["filled_avg_price"]),
+                # 2026-12-04: an 86-share QQQ market order was read while 'partially_filled' (48) and the position
+                # was booked at 48 shares, leaving 38 untracked. Only a FINISHED order sets the position size.
+                status = (o or {}).get("status")
+                filled = float((o or {}).get("filled_qty") or 0)
+                if o and (status == "filled" or (status in self.DONE and filled > 0)):
+                    p.update(status="open", qty=filled, entry_px=float(o["filled_avg_price"]),
                              entry_time=now.astimezone(ET).isoformat(timespec="seconds"))
-                    if p["sleeve"] == "bg5" and o.get("status") == "filled":
+                    if status != "filled":
+                        self.db.event("warning", "daytrade", f"{p['sleeve']} {sym}: entry {status} with {filled:g} "
+                                                             f"shares filled; holding {filled:g}")
+                    if p["sleeve"] == "bg5":
                         self._protect(st, sym, p)
-                elif o and o.get("status") in ("canceled", "expired", "rejected"):
+                elif o and status in self.DONE:
                     st["pos"].pop(sym)
+                elif o and filled > 0:
+                    p["part_qty"] = filled
             elif p["status"] == "open" and p["sleeve"] == "bg5" and not p.get("stop_cid"):
                 self._protect(st, sym, p)
             if p.get("exit_cid") and sym in st["pos"]:
@@ -330,7 +345,7 @@ class DayTrader:
         p["stop_cid"] = cid; p["stop_px"] = stop
         return o
 
-    def _exit(self, st, sym, why, moc=True, tag="", ref=None):
+    def _exit(self, st, sym, why, moc=False, tag="", ref=None):
         p = st["pos"][sym]
         if p.get("exit_cid"):
             return
@@ -338,8 +353,19 @@ class DayTrader:
             p["exit_ref"] = ref
         if p["status"] == "pending":
             self._cancel(p["entry_cid"])
-            st["pos"].pop(sym)
-            return
+            o = None
+            for _ in range(6 if self.cfg.orders else 0):
+                o = self._order(p["entry_cid"])
+                if not o or o.get("status") in self.DONE + ("filled",):
+                    break
+                time.sleep(0.5)
+            filled = float((o or {}).get("filled_qty") or 0)
+            if not (o and filled > 0 and o.get("filled_avg_price")):
+                st["pos"].pop(sym)
+                return
+            p.update(status="open", qty=filled, entry_px=float(o["filled_avg_price"]),     # part-filled: close that part
+                     entry_time=self.clock().astimezone(ET).isoformat(timespec="seconds"))
+            self.db.event("warning", "daytrade", f"{p['sleeve']} {sym}: entry cancelled with {filled:g} filled; closing them")
         if p.get("stop_cid"):
             self._cancel(p["stop_cid"])
             for _ in range(6):   # the exit needs the shares the stop was holding
@@ -435,7 +461,7 @@ class DayTrader:
                     p["day"] = str(today)          # signal again: keep holding one more night
                     self.db.event("info", "daytrade", f"IBS {sym} {v:.2f} < 0.2 again: holding")
                 else:
-                    self._exit(st, sym, "IBS next close")
+                    self._exit(st, sym, "IBS next close", moc=False)
                 continue
             if p or sym in engine_held or v is None or v >= 0.2:
                 continue
@@ -445,7 +471,7 @@ class DayTrader:
                 continue
             cid = f"ibs-{today}-{sym}"
             try:
-                self._submit(st, OrderSpec(cid, sym, "buy", "market", qty=qty, time_in_force="cls"), f"IBS entry ({v:.2f})")
+                self._submit(st, OrderSpec(cid, sym, "buy", "market", qty=qty, time_in_force="day"), f"IBS entry ({v:.2f})")
             except BrokerError:
                 continue
             st["pos"][sym] = {"sleeve": "ibs", "side": 1, "qty": qty, "entry": px, "status": "pending",
@@ -672,12 +698,34 @@ class DayTrader:
                     self._exit(st, sym, "simulated max loss", moc=False, tag="-mll")
             st["noise_halt"] = "simulated max loss"
 
-    def noise_reconcile(self, st, now):
-        """Broker position in the NOISE symbol must equal what this executor thinks it holds (3 cycles in a row = alert)."""
+    def noise_reconcile(self, st, now, today=None):
+        """Broker position in the NOISE symbol must equal what this executor thinks it holds. After 3 cycles in a row
+        of disagreement: shares the bot doesn't know about (the broker holds MORE on the same side, or holds shares
+        while the bot is flat) are closed at market; the first time in a day that is the whole response, a repeat
+        the same day also suspends the sleeve. Anything else (the bot thinks it holds more than the broker) suspends."""
         sym = self.cfg.noise_symbol
+        today = str(today or now.astimezone(ET).date())
         mine = [p for s_, p in st["pos"].items() if s_ == sym]
         if not self.cfg.orders or sym in self._engine_symbols() or any(p["status"] == "pending" or p.get("exit_cid") for p in mine):
             self._mismatch = 0; return
+        fix = st.get("noise_fix") or {}
+        if fix.get("date") != today:
+            fix = {"date": today, "n": 0}
+        if fix.get("cid"):
+            o = self._order(fix["cid"])
+            if o and o.get("status") not in ("filled",) + self.DONE:
+                return                                     # our correcting order is still working
+            if o and float(o.get("filled_qty") or 0) > 0 and o.get("filled_avg_price"):
+                q = float(o["filled_qty"]) * (1 if fix["side"] == "sell" else -1)   # shares the fix closed (+ = long)
+                pnl = q * (float(o["filled_avg_price"]) - fix["avg"]) if fix.get("avg") else 0.0
+                st["trades"].append({"sleeve": "noise-fix", "symbol": sym, "side": 1 if q > 0 else -1, "qty": abs(q),
+                                     "entry_px": fix.get("avg"), "exit_px": float(o["filled_avg_price"]),
+                                     "entry_day": fix.get("since", today), "exit_day": today, "pnl": round(pnl, 2),
+                                     "why": "untracked broker shares closed (execution error, not a strategy trade)"})
+                self.db.event("warning", "daytrade", f"NOISE fix: {abs(q):g} untracked {sym} shares closed at "
+                                                     f"{float(o['filled_avg_price']):.3f}, paper {pnl:+.2f}")
+            fix.pop("cid", None)
+            st["noise_fix"] = fix
         try:
             bpos = {p["symbol"]: p for p in self.broker.list_positions()}
         except BrokerError:
@@ -690,9 +738,32 @@ class DayTrader:
         if abs(have - want) < 1e-6:
             self._mismatch = 0; return
         self._mismatch += 1
-        if self._mismatch == 3:
+        if self._mismatch < 3:
+            return
+        self._mismatch = 0
+        extra = have - want
+        orphan = have != 0 and (want == 0 or (have * want > 0 and abs(have) > abs(want)))
+        if not orphan:
             self._alert(st, "critical", f"NOISE position mismatch on {sym}: broker {have:g}, bot {want:g} for 3 checks")
             self._suspend(st, f"broker position {have:g} vs expected {want:g} in {sym}")
+            st["noise_fix"] = fix
+            return
+        fix["n"] += 1
+        side = "sell" if extra > 0 else "buy"
+        cid = f"noisefix-{today}-{sym}-{fix['n']}"
+        self._alert(st, "critical", f"NOISE position mismatch on {sym}: broker {have:g}, bot {want:g}; closing the "
+                                    f"{abs(extra):g} untracked shares at market")
+        try:
+            self._submit(st, OrderSpec(cid, sym, side, "market", qty=abs(extra), time_in_force="day"),
+                         "NOISE close untracked shares")
+            fix.update(cid=cid, side=side, avg=float(b.get("avg_entry_price") or 0) or None,
+                       since=fix.get("since", today))
+        except BrokerError as e:
+            self._alert(st, "critical", f"NOISE: order to close untracked {sym} shares refused ({e})")
+            self._suspend(st, f"could not close untracked {sym} shares: broker {have:g} vs expected {want:g}")
+        if fix["n"] >= 2:
+            self._suspend(st, f"untracked {sym} shares found twice today (broker {have:g} vs expected {want:g})")
+        st["noise_fix"] = fix
 
     def noise_eod(self, st, today):
         """After the close: day record, simulated challenge update (MNQ-equivalent), reports, milestone checks."""
@@ -840,7 +911,10 @@ class DayTrader:
         if not st["halted"] and open_ <= now <= close_ and self.day_pnl(st, today) <= -self.cfg.day_loss_cap:
             self.db.event("critical", "daytrade", f"day-trading daily loss cap ${self.cfg.day_loss_cap:,.0f} hit: flattening")
             self.flatten(st, "daily loss cap"); st["halted"] = True
-        if open_ <= now < close_ - dt.timedelta(minutes=11):
+        # 2026-12-03/04: Alpaca paper let market-on-close orders expire (part-filled, then unfilled), so every sleeve
+        # now exits with a plain market order a few minutes before the close, retried if the broker drops it.
+        exit_at = close_ - dt.timedelta(minutes=self.cfg.close_exit_min)
+        if open_ <= now < exit_at:
             for sym, p in list(st["pos"].items()):
                 if p["sleeve"] == "bg5" and p["day"] != str(today) and not p.get("exit_cid") and p["status"] == "open":
                     self._alert(st, "critical", f"bg5 {sym}: {p['qty']:g} shares left from {p['day']}; closing at market",
@@ -864,15 +938,22 @@ class DayTrader:
                 for sym, p in list(st["pos"].items()):
                     if p["sleeve"] == "bg5" and p["status"] == "pending":
                         self._exit(st, sym, "entry window over")
-            if "bg5_close" not in done and now >= close_ - dt.timedelta(minutes=11):
+            if "bg5_close" not in done and now >= exit_at:
                 done.append("bg5_close")
-                late = now >= close_ - dt.timedelta(minutes=10)
                 for sym, p in list(st["pos"].items()):
                     if p["sleeve"] == "bg5":
-                        self._exit(st, sym, "close", moc=not late)
+                        self._exit(st, sym, "close", moc=False, tag="-c")
         if self.cfg.noise:
             from ..core.noise_area import CHECKS
             ctl = self._noise_ctl()
+            if (self.cfg.noise_resume and ctl.get("suspended") and ctl.get("by") == "bot"
+                    and str(ctl.get("at")) == self.cfg.noise_resume):
+                # One-time resume of ONE specific bot suspension (matched by its timestamp) after its cause was fixed
+                # and redeployed. Any other or later suspension still needs the owner's Resume on the dashboard.
+                ctl = {"suspended": False, "reason": f"resumed after fix: {ctl.get('reason')}",
+                       "at": now.isoformat(), "by": "operator (redeploy)", "previous": ctl}
+                self.db.kv_set("noise_ctl", ctl)
+                self.db.event("warning", "daytrade", f"NOISE sleeve resumed after redeploy ({ctl['reason']})")
             noise_ok = new_ok and not ctl.get("suspended") and not st.get("noise_halt")
             if ctl.get("flatten"):   # owner's kill switch from the bot tab: close NOISE positions now, stay suspended
                 for sym, p in list(st["pos"].items()):
@@ -892,23 +973,16 @@ class DayTrader:
                 if f"noise_{t}" not in done and at <= now < at + dt.timedelta(minutes=4):
                     done.append(f"noise_{t}")
                     self.noise_check(st, today, open_, t, noise_ok)
-            if open_ <= now < close_ - dt.timedelta(minutes=11):
+            if open_ <= now < exit_at:
                 self.noise_watch(st, today, now)
-                self.noise_reconcile(st, now)
-            if "noise_close" not in done and now >= close_ - dt.timedelta(minutes=11):
+                self.noise_reconcile(st, now, today)
+            if "noise_close" not in done and now >= exit_at:
                 done.append("noise_close")
-                late = now >= close_ - dt.timedelta(minutes=10)
                 for sym, p in list(st["pos"].items()):
                     if p["sleeve"] == "noise":
-                        self._exit(st, sym, "close", moc=not late, tag="-c")
-            if "noise_close" in done and now < close_:          # market-on-close refused? close at market instead
-                for sym, p in list(st["pos"].items()):
-                    if p["sleeve"] == "noise" and p.get("exit_cid") and self.cfg.orders:
-                        o = self._order(p["exit_cid"])
-                        if o and o.get("status") in ("rejected", "canceled", "expired"):
-                            self._alert(st, "warning", f"NOISE {sym} closing order {o.get('status')}; sending a market order")
-                            p.pop("exit_cid", None)
-                            self._exit(st, sym, "close", moc=False, tag="-c2")
+                        q = (self.broker.latest_quotes([sym]) or {}).get(sym, {}) if p["status"] == "open" else {}
+                        ref = (q["bid"] if p["side"] > 0 else q["ask"]) if q.get("bid") and q.get("ask") else None
+                        self._exit(st, sym, "close", moc=False, tag="-c", ref=ref)
             if "noise_flat_check" not in done and now >= close_ + dt.timedelta(minutes=3):
                 done.append("noise_flat_check")
                 left = [s_ for s_, p in st["pos"].items() if p["sleeve"] == "noise"]
@@ -926,14 +1000,21 @@ class DayTrader:
                     ok_today = str(mc.get("updated", "")).startswith(str(today)) and not mc.get("last_error_day")
                     if k == 0 or not ok_today:     # retry unless today's download already succeeded
                         self.mnq_collect(today)
-        if self.cfg.ibs and "ibs" not in done and close_ - dt.timedelta(minutes=14) <= now < close_ - dt.timedelta(minutes=11):
+        # A closing exit the broker dropped (sync books any filled part and clears the order): send it again at market,
+        # at most twice, while the market is still open.
+        for sym, p in list(st["pos"].items()):
+            if (f"{p['sleeve']}_close" in done and exit_at <= now < close_ and p["status"] == "open"
+                    and not p.get("exit_cid") and p.get("exit_retries", 0) <= 2 and p["sleeve"] in ("noise", "bg5")):
+                self._exit(st, sym, "close", moc=False, tag=f"-c{p.get('exit_retries', 0) + 1}")
+        ibs_at = exit_at - dt.timedelta(minutes=1)
+        if self.cfg.ibs and "ibs" not in done and ibs_at <= now < close_ - dt.timedelta(minutes=1):
             done.append("ibs")
             if new_ok:
                 self.ibs_close(st, today)
             else:   # still exit yesterday's IBS positions on schedule
                 for sym, p in list(st["pos"].items()):
                     if p["sleeve"] == "ibs" and p["status"] == "open" and p["day"] != str(today):
-                        self._exit(st, sym, "IBS next close")
+                        self._exit(st, sym, "IBS next close", moc=False)
         self.save(st)
         return "ok"
 

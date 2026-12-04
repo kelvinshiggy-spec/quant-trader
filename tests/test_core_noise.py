@@ -109,9 +109,9 @@ def test_noise_sleeve_day(tmp_path, monkeypatch):
     assert st["pos"]["QQQ"]["status"] == "open" and st["pos"]["QQQ"]["sleeve"] == "noise"
     clock["now"] = at(10, 30, 6); t.step()                        # still trending: hold, no new order
     assert f"noise-{DAY}-QQQ-59" not in b.orders and f"noisex-{DAY}-QQQ-59" not in b.orders
-    clock["now"] = at(15, 49); t.step()
+    clock["now"] = at(15, 57); t.step()                           # plain market exit 3 minutes before the close
     x = b.orders[f"noisex-{DAY}-QQQ-c"]
-    assert x["tif"] == "cls" and x["side"] == "sell"
+    assert x["tif"] == "day" and x["type"] == "market" and x["side"] == "sell"
     b.fill(f"noisex-{DAY}-QQQ-c", 102.0)
     clock["now"] = at(16, 6); t.step()
     st = t.load()

@@ -79,12 +79,92 @@ def test_entry_cap_blocks_runaway_orders(tmp_path):
     assert t.load()["noise_halt"] == "entry cap reached"
 
 
-def test_position_mismatch_suspends(tmp_path):
-    b = PosBroker(); b.pos["QQQ"] = 500                       # someone else's QQQ shares at the broker
+class FixBroker(PosBroker):
+    """Reports side and average price like Alpaca (qty positive, side long/short)."""
+    def list_positions(self):
+        return [{"symbol": s, "qty": abs(q), "side": "long" if q > 0 else "short", "current_price": 101.0,
+                 "avg_entry_price": 101.5} for s, q in self.pos.items() if q]
+
+
+def test_untracked_shares_are_closed_then_repeat_suspends(tmp_path):
+    # 2026-12-04: an 86-share entry was booked as 48; the other 38 stayed short at the broker over the weekend.
+    b = FixBroker(); b.pos["QQQ"] = -38
     t, b, clock = mk(tmp_path, b)
     t.step()
     for k in range(3):
+        clock["now"] = at(9, 31, 15 * k); t.step()
+    o = b.orders[f"noisefix-{DAY}-QQQ-1"]
+    assert o["side"] == "buy" and o["qty"] == 38 and o["type"] == "market"
+    clock["now"] = at(9, 32); t.step()
+    assert b.pos["QQQ"] == 0 and not (t.db.kv_get("noise_ctl") or {}).get("suspended")
+    fix = t.load()["trades"][-1]
+    assert fix["sleeve"] == "noise-fix" and fix["qty"] == 38 and fix["pnl"] == pytest.approx(38 * 0.5)  # short 101.5, bought 101
+    assert t.db.kv_get("noise_trades") in (None, [])        # an execution error is not a strategy trade
+    b.pos["QQQ"] = 500                                      # untracked shares again, same day
+    for k in range(3):
+        clock["now"] = at(9, 33, 15 * k); t.step()
+    assert b.orders[f"noisefix-{DAY}-QQQ-2"]["side"] == "sell"
+    assert t.db.kv_get("noise_ctl")["suspended"] is True
+
+
+def test_bot_holding_more_than_broker_suspends(tmp_path):
+    b = FixBroker()
+    t, b, clock = mk(tmp_path, b)
+    t.step(); clock["now"] = at(10, 0, 6); t.step()          # NOISE goes long
+    assert t.load()["pos"]["QQQ"]["status"] == "open"
+    b.pos["QQQ"] = 0                                         # shares vanished at the broker
+    for k in range(3):
         clock["now"] = at(10, 5, 15 * k); t.step()
+    assert t.db.kv_get("noise_ctl")["suspended"] is True
+    assert not any(k.startswith("noisefix-") for k in b.orders)
+
+
+def test_partial_fill_waits_for_the_whole_order(tmp_path):
+    class Part(PosBroker):
+        def fill(self, cid, px):
+            if cid.startswith("noise-") and not getattr(self, "go", False):
+                o = self.orders[cid]
+                o.update(status="partially_filled", filled_qty=48.0, filled_avg_price=px)
+                return
+            super().fill(cid, px)
+    t, b, clock = mk(tmp_path, Part())
+    t.step(); clock["now"] = at(10, 0, 6); t.step()
+    p = t.load()["pos"]["QQQ"]
+    assert p["status"] == "pending" and p["part_qty"] == 48 and not any(k.startswith("noises-") for k in b.orders)
+    cid = f"noise-{DAY}-QQQ-29"
+    b.go = True; b.fill(cid, b.orders[cid]["filled_avg_price"])
+    clock["now"] = at(10, 1, 30); t.step()
+    p = t.load()["pos"]["QQQ"]
+    assert p["status"] == "open" and p["qty"] == b.orders[cid]["qty"] and p["qty"] > 48
+    assert b.orders[f"noises-{DAY}-QQQ-29"]["qty"] == p["qty"]   # the stop covers every share
+
+
+def test_dropped_closing_exit_is_resent(tmp_path):
+    class Drop(PosBroker):
+        def fill(self, cid, px):
+            if cid.endswith("-c"):
+                self.orders[cid]["status"] = "expired"      # what Alpaca paper did to the closing orders
+                return
+            super().fill(cid, px)
+    t, b, clock = mk(tmp_path, Drop())
+    t.step(); clock["now"] = at(10, 0, 6); t.step()
+    qty = t.load()["pos"]["QQQ"]["qty"]
+    clock["now"] = at(15, 57); t.step()
+    assert b.orders[f"noisex-{DAY}-QQQ-c"]["status"] == "expired"
+    clock["now"] = at(15, 57, 15); t.step()
+    o = b.orders[f"noisex-{DAY}-QQQ-c2"]
+    assert o["qty"] == qty and o["type"] == "market" and o["status"] == "filled"
+    clock["now"] = at(15, 57, 30); t.step()
+    assert t.load()["pos"] == {}
+
+
+def test_one_time_resume_clears_only_that_suspension(tmp_path):
+    t, b, clock = mk(tmp_path, PosBroker(), noise_resume="2026-12-04T15:33:11")
+    t.db.kv_set("noise_ctl", {"suspended": True, "reason": "x", "at": "2026-12-04T15:33:11", "by": "bot"})
+    t.step()
+    assert t.db.kv_get("noise_ctl")["suspended"] is False
+    t.db.kv_set("noise_ctl", {"suspended": True, "reason": "y", "at": "2026-12-07T15:00:00", "by": "bot"})
+    clock["now"] = at(10, 0, 6); t.step()
     assert t.db.kv_get("noise_ctl")["suspended"] is True
 
 
@@ -104,13 +184,13 @@ def test_end_of_day_record_report_and_permanent_history(tmp_path):
     t.step()
     for h, m in [(10, 0), (10, 30), (11, 0), (11, 30), (12, 0), (12, 30), (13, 0), (13, 30), (14, 0), (14, 30), (15, 0), (15, 30)]:
         clock["now"] = at(h, m + 1, 6); t.step()
-    clock["now"] = at(15, 49); t.step()
+    clock["now"] = at(15, 57); t.step()
     b.fill(f"noisex-{DAY}-QQQ-c", 102.0)
     clock["now"] = at(16, 6); t.step()
     days = t.db.kv_get("noise_days")
     assert days[-1]["checks_expected"] == 12 and days[-1]["checks_run"] == 12 and days[-1]["checks_missed"] == 0
     tr = t.db.kv_get("noise_trades")
-    assert len(tr) == 1 and tr[0]["instrument"].startswith("QQQ") and "mnq_pnl" in tr[0] and tr[0]["exit_ref"] == 102.0
+    assert len(tr) == 1 and tr[0]["instrument"].startswith("QQQ") and "mnq_pnl" in tr[0] and tr[0]["exit_ref"] == 100.0
     assert (tmp_path / "noise" / "trades.csv").read_text().count("\n") == 2
     r = t.db.one("SELECT * FROM reports WHERE kind='noise_daily'")
     assert r and "daily report" in r["body"] and "DISABLED" in r["body"]
