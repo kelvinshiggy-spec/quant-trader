@@ -91,12 +91,14 @@ def test_untracked_shares_are_closed_then_repeat_suspends(tmp_path):
     b = FixBroker(); b.pos["QQQ"] = -38
     t, b, clock = mk(tmp_path, b)
     t.step()
+    assert t.load()["noise_orphan"] == -38 and t.db.kv_get("daytrade_symbols") == ["QQQ"]   # engine won't flag it
     for k in range(3):
         clock["now"] = at(9, 31, 15 * k); t.step()
     o = b.orders[f"noisefix-{DAY}-QQQ-1"]
     assert o["side"] == "buy" and o["qty"] == 38 and o["type"] == "market"
     clock["now"] = at(9, 32); t.step()
     assert b.pos["QQQ"] == 0 and not (t.db.kv_get("noise_ctl") or {}).get("suspended")
+    assert "noise_orphan" not in t.load() and t.db.kv_get("daytrade_symbols") == []
     fix = t.load()["trades"][-1]
     assert fix["sleeve"] == "noise-fix" and fix["qty"] == 38 and fix["pnl"] == pytest.approx(38 * 0.5)  # short 101.5, bought 101
     assert t.db.kv_get("noise_trades") in (None, [])        # an execution error is not a strategy trade

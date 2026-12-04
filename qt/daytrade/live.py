@@ -165,7 +165,10 @@ class DayTrader:
     def save(self, st):
         st["trades"] = st["trades"][-500:]
         self.db.kv_set("daytrade_state", st)
-        self.db.kv_set("daytrade_symbols", sorted(st["pos"]))
+        # Untracked NOISE-symbol shares are still this executor's to close, so the main engine must not flag them as
+        # unexpected (on 2026-12-04 an orphan QQQ short blocked the engine's new entries until the fix at the next open).
+        extra = {self.cfg.noise_symbol} if st.get("noise_orphan") else set()
+        self.db.kv_set("daytrade_symbols", sorted(set(st["pos"]) | extra))
 
     def _session(self, st, today):
         if st.get("session", {}).get("date") != str(today):
@@ -698,6 +701,29 @@ class DayTrader:
                     self._exit(st, sym, "simulated max loss", moc=False, tag="-mll")
             st["noise_halt"] = "simulated max loss"
 
+    def noise_orphan_scan(self, st):
+        """Outside the session: remembers NOISE-symbol shares at the broker the bot doesn't track (closed by
+        noise_reconcile at the next open), so they are published as this executor's and don't block the engine."""
+        sym = self.cfg.noise_symbol
+        mine = [p for s_, p in st["pos"].items() if s_ == sym]
+        if not self.cfg.orders or sym in self._engine_symbols() or any(p["status"] == "pending" or p.get("exit_cid") for p in mine):
+            return
+        try:
+            b = {p["symbol"]: p for p in self.broker.list_positions()}.get(sym)
+        except BrokerError:
+            return
+        have = float(b["qty"]) if b else 0.0
+        if b and str(b.get("side", "long")).lower() == "short" and have > 0:
+            have = -have
+        want = sum(p["side"] * p["qty"] for p in mine if p["status"] == "open")
+        if abs(have - want) > 1e-6:
+            if st.get("noise_orphan") != have - want:
+                self.db.event("warning", "daytrade", f"NOISE: {have - want:+g} untracked {sym} shares at the broker; "
+                                                     f"they will be closed at the next open")
+            st["noise_orphan"] = have - want
+        else:
+            st.pop("noise_orphan", None)
+
     def noise_reconcile(self, st, now, today=None):
         """Broker position in the NOISE symbol must equal what this executor thinks it holds. After 3 cycles in a row
         of disagreement: shares the bot doesn't know about (the broker holds MORE on the same side, or holds shares
@@ -736,7 +762,7 @@ class DayTrader:
             have = -have
         want = sum(p["side"] * p["qty"] for p in mine if p["status"] == "open")
         if abs(have - want) < 1e-6:
-            self._mismatch = 0; return
+            self._mismatch = 0; st.pop("noise_orphan", None); return
         self._mismatch += 1
         if self._mismatch < 3:
             return
@@ -904,6 +930,9 @@ class DayTrader:
         open_, close_ = self._session(st, today)
         flags = self.db.kv_get("flags") or {}
         self.sync(st, now)
+        if self.cfg.noise and "noise_orphan_scan" not in st["done"]:
+            st["done"].append("noise_orphan_scan")     # once a day (and after each restart's first step on a new day)
+            self.noise_orphan_scan(st)
         if open_ is None:
             self.save(st); return "closed"
         if flags.get("emergency") and st["pos"]:
