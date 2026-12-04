@@ -31,9 +31,13 @@ PLATFORMS = {
                                "connection": "NinjaTrader 8 is Windows-only; prop logins need no licence key on NT 8.1+ "
                                              "(third-party CrossTrade) - confirm with the firm",
                                "where": "decided per firm by FIRM_EXECUTION", "costs": "unmeasured"}},
-    "ibkr": {"instruments": ["MNQ", "NQ"], "status": "NOT IMPLEMENTED", "local_only": False,
+    "ibkr": {"instruments": ["MNQ"], "status": "PAPER adapter built 2026-12-04 (qt/ibkr); not yet run against a real "
+                                         "IB Gateway; paper accounts only (DU...), live ports refused",
+             "local_only": False,
              "checks": {"automation": "own account, TWS API / IB Gateway", "costs": "$0.25/micro fixed + fees (official, 2026-12-02)",
-                        "data": "paper account gets 10-min delayed data without a live market-data subscription",
+                        "data": "paper: US futures 10 min delayed without a subscription (official papertrader-delayed-data, "
+                                "2026-12-04); CME Real-Time L1 non-pro USD 1.55/month, needs a funded account with USD 500+",
+                        "fills": "paper orders are simulated by IBKR (not sent to the exchange; top of book)",
                         "where": "personal account: cloud or local"}},
     "rithmic": {"instruments": ["MNQ", "NQ"], "status": "NOT IMPLEMENTED", "local_only": False,
                 "checks": {"automation": "firm-dependent (Bulenox needs prior written approval)",
@@ -106,8 +110,115 @@ class NotImplementedAdapter(Adapter):
         raise NotImplementedError(f"{self.platform} adapter not built; checks pending: {PLATFORMS[self.platform]['checks']}")
 
 
-def adapter_for(platform: str, broker=None, env=None, firm: str | None = None) -> Adapter:
+class SimFuturesAdapter:
+    """Deterministic stand-in with the futures adapter interface (qt/ibkr/adapter.py): market orders fill at the
+    current price, a stop + target pair is one OCA group, tick() moves the price. Used by tests and dry runs."""
+    platform = "sim"
+
+    def __init__(self, price: float = 20000.0, tick: float = 0.25, multiplier: float = 2.0, fill_market: bool = True):
+        self.price, self.tick, self.multiplier, self.fill_market = price, tick, multiplier, fill_market
+        self.orders: dict = {}
+        self.pos = 0
+        self.account = "SIM"
+        self.refuse_protect = False
+
+    def connect(self):
+        return self.account
+
+    def connected(self):
+        return True
+
+    def close(self):
+        pass
+
+    def sleep(self, sec):
+        pass
+
+    def front(self, today=None):
+        return "MNQ-SIM"
+
+    def label(self):
+        return "MNQ-SIM"
+
+    def _fill(self, o, px):
+        o.update(status="filled", filled_qty=o["qty"], avg_price=px)
+        self.pos += int(o["qty"]) * (1 if o["side"] == "buy" else -1)
+        for x in self.orders.values():       # one-cancels-other
+            if o.get("oca") and x is not o and x.get("oca") == o["oca"] and x["status"] == "accepted":
+                x["status"] = "canceled"
+
+    def _new(self, cid, side, qty, type_, px=None, oca=None):
+        if cid in self.orders:
+            return dict(self.orders[cid])
+        o = {"cid": cid, "side": side.lower(), "qty": float(qty), "type": type_, "px": px, "oca": oca,
+             "status": "accepted", "filled_qty": 0.0, "avg_price": None, "commission": 0.62 * qty}
+        self.orders[cid] = o
+        return o
+
+    def market(self, cid, side, qty):
+        o = self._new(cid, side, qty, "MKT")
+        if self.fill_market and o["status"] == "accepted":
+            self._fill(o, self.price)
+        return dict(o)
+
+    def fill_pending(self):
+        for o in self.orders.values():
+            if o["type"] == "MKT" and o["status"] == "accepted":
+                self._fill(o, self.price)
+
+    def protect(self, cid, pos_side, qty, stop_px, tgt_px, flat_at=None):
+        if self.refuse_protect:
+            raise RuntimeError("order rejected")
+        act = "sell" if pos_side > 0 else "buy"
+        out = {"stop": dict(self._new(cid + "-s", act, qty, "STP", round(stop_px / self.tick) * self.tick, cid)),
+               "target": dict(self._new(cid + "-t", act, qty, "LMT", round(tgt_px / self.tick) * self.tick, cid))}
+        if flat_at is not None:
+            out["close"] = dict(self._new(cid + "-c", act, qty, "GAT", flat_at, cid))
+        return out
+
+    def clock_to(self, now):
+        """Timed (good-after-time) market legs become active and fill at the current price."""
+        for o in list(self.orders.values()):
+            if o["type"] == "GAT" and o["status"] == "accepted" and now >= o["px"]:
+                self._fill(o, self.price)
+
+    def tick_to(self, price):
+        self.price = price
+        for o in list(self.orders.values()):
+            if o["status"] != "accepted" or o["type"] == "MKT":
+                continue
+            sell = o["side"] == "sell"
+            if o["type"] == "STP" and ((sell and price <= o["px"]) or (not sell and price >= o["px"])):
+                self._fill(o, price)
+            elif o["type"] == "LMT" and ((sell and price >= o["px"]) or (not sell and price <= o["px"])):
+                self._fill(o, o["px"])
+
+    def order(self, cid):
+        o = self.orders.get(cid)
+        return dict(o) if o else None
+
+    def cancel(self, cid):
+        o = self.orders.get(cid)
+        if o and o["status"] == "accepted":
+            o["status"] = "canceled"
+
+    def position(self):
+        return self.pos
+
+    def account_summary(self):
+        return {}
+
+    def quote(self):
+        return {"bid": self.price - self.tick, "ask": self.price + self.tick, "last": self.price, "delayed": False}
+
+
+def adapter_for(platform: str, broker=None, env=None, firm: str | None = None, **kw):
     ensure_allowed_here(platform, env, firm)
     if platform == "alpaca":
         return AlpacaAdapter(broker)
+    if platform == "ibkr":
+        from ..ibkr.adapter import IBKRAdapter
+        return IBKRAdapter(**kw)
+    if platform == "sim":
+        return SimFuturesAdapter(**kw)
     return NotImplementedAdapter(platform)

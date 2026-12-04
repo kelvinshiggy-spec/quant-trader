@@ -244,5 +244,22 @@
   "platform": "ibkr",
   "verified": false,
   "_why": "Interactive Brokers personal account template (TWS/IB Gateway API); same strategy + risk layer"
+ },
+ "ibkr_paper_150k_mirror": {
+  "kind": "paper",
+  "firm": null,
+  "mode": "challenge",
+  "start_balance": 150000,
+  "profit_target": 9000,
+  "max_drawdown": 4500,
+  "drawdown_mode": "eod_trailing",
+  "daily_loss_limit": null,
+  "consistency": 0.55,
+  "max_contracts": 150,
+  "risk_frac": 0.15,
+  "instrument": "MNQ",
+  "platform": "ibkr",
+  "verified": false,
+  "_why": "2026-12-04: IBKR paper forward test of the frozen champion on real MNQ, sized exactly like the Alpaca mirror and FINAL_BOT_CONFIG (Topstep 150K rules, 1 MNQ at today's sigma). verified=false until the first IBKR paper fills are reconciled."
  }
 }
