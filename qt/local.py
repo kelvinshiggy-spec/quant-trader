@@ -6,6 +6,10 @@
 Everything stays in ./data-local (database, trade history CSV, free MNQ archive). Only the NOISE sleeve runs here;
 the cloud server's other experiments are not started. Paper only: the settings loader refuses live keys.
 
+IBKR (real MNQ futures, PAPER account, 2026-12-04): start IB Gateway, log in to your paper account, then
+    python -m qt.local ibkr-setup   # one time: turns on the IBKR runner (asks for the Gateway port)
+    python -m qt.local              # now also runs qt.ibkr next to the dashboard; see docs/IBKR_SETUP.md
+
 Use a SEPARATE Alpaca paper account for the local bot (Alpaca lets you open more than one paper account), or stop
 the cloud bot's NOISE sleeve first. Two copies on one paper account would fight over the same QQQ position.
 """
@@ -52,6 +56,28 @@ def setup() -> None:
     print(f"Saved {ENV.name}. Start the bot with:  python -m qt.local")
 
 
+def _set(updates: dict) -> None:
+    """Adds or replaces keys in .env.local, keeping everything else."""
+    lines = ENV.read_text().splitlines() if ENV.exists() else []
+    keep = [ln for ln in lines if ln.split("=", 1)[0].strip() not in updates]
+    ENV.write_text("\n".join(keep + [f"{k}={v}" for k, v in updates.items()]) + "\n")
+
+
+def ibkr_setup() -> None:
+    if not ENV.exists():
+        print("First the basic setup (Alpaca PAPER keys are still needed: the strategy reads QQQ prices from Alpaca's free feed).")
+        setup()
+    print("IBKR setup. Start IB Gateway and log in with your PAPER username first (see docs/IBKR_SETUP.md).")
+    port = input("Gateway port [4002 = IB Gateway paper, 7497 = TWS paper] (Enter = 4002): ").strip() or "4002"
+    if port not in ("4002", "7497"):
+        sys.exit("Setup stopped: only the paper ports 4002 or 7497 are allowed.")
+    both = input("Also run the Alpaca QQQ copy of the bot on this computer? [y/N]: ").strip().lower() == "y"
+    _set({"LOCAL_BOTS": "alpaca,ibkr" if both else "ibkr", "IBKR_HOST": "127.0.0.1", "IBKR_PORT": port,
+          "IBKR_CLIENT_ID": "17", "IBKR_ORDERS": "true", "IBKR_SIGNAL": "qqq", "IBKR_MARKET_DATA_TYPE": "3",
+          "IBKR_MAX_CONTRACTS": "2", "IBKR_DAY_LOSS_CAP": "1000"})
+    print("Saved. Start everything with:  python -m qt.local")
+
+
 def _env() -> dict:
     if not ENV.exists():
         sys.exit("No .env.local yet. Run:  python -m qt.local setup")
@@ -74,7 +100,12 @@ def run() -> None:
     if not s.is_paper:
         sys.exit("Local bot is paper only.")
     DB(s.db_path)                            # create the schema before both processes start
-    procs = {"bot": [sys.executable, "-m", "qt.daytrade.live"], "dashboard": [sys.executable, "-m", "qt.api.app"]}
+    bots = {b.strip() for b in env.get("LOCAL_BOTS", "alpaca").split(",")}
+    procs = {"dashboard": [sys.executable, "-m", "qt.api.app"]}
+    if "alpaca" in bots:
+        procs["bot"] = [sys.executable, "-m", "qt.daytrade.live"]
+    if "ibkr" in bots:
+        procs["ibkr"] = [sys.executable, "-m", "qt.ibkr"]
     running: dict[str, subprocess.Popen] = {}
     restarts = {k: 0 for k in procs}
     print(f"Bot and dashboard starting. Dashboard: http://127.0.0.1:{env.get('QT_API_PORT', '8080')} (user admin). Ctrl+C stops both.")
@@ -91,7 +122,8 @@ def run() -> None:
                     running[name] = subprocess.Popen(cmd, cwd=str(ROOT), env=env)
             time.sleep(5)
     except KeyboardInterrupt:
-        print("Stopping. Any open position keeps its broker stop at Alpaca and its market-on-close exit.")
+        print("Stopping. Open positions keep their broker-side stops (Alpaca stop + market-on-close; IBKR stop + "
+              "target). An IBKR MNQ position is NOT closed at 4 PM while the bot is stopped: close it in the IBKR app.")
         for p in running.values():
             p.terminate()
 
@@ -107,7 +139,27 @@ def status() -> None:
     S = fw.full(db.kv_get("noise_trades") or [], db.kv_get("noise_days") or [])
     print(f"heartbeat {hb.get('ts')} {hb.get('status')}; trades {S['trades']}; MNQ-eq net {S['mnq']['net']}; "
           f"suspended {bool((db.kv_get('noise_ctl') or {}).get('suspended'))}")
+    ib = db.one("SELECT * FROM heartbeats WHERE component='ibkr'")
+    if ib:
+        tr = db.kv_get("ibkr_noise_trades") or []
+        print(f"IBKR heartbeat {ib.get('ts')} {ib.get('status')}; MNQ trades {len(tr)}; net "
+              f"${sum(t['pnl_usd'] for t in tr if not t.get('dry_run')):+.2f}; "
+              f"suspended {bool((db.kv_get('ibkr_ctl') or {}).get('suspended'))}")
+
+
+def ibkr_ctl(suspend: bool) -> None:
+    """Kill switch for the IBKR runner: pause stops NEW entries (an open position keeps its stop, target and 3:59 PM exit)."""
+    import datetime as dt
+    os.environ.update(_env())
+    sys.path.insert(0, str(ROOT))
+    from qt.config import load_settings
+    from qt.db import DB
+    db = DB(load_settings().db_path)
+    db.kv_set("ibkr_ctl", {"suspended": suspend, "reason": "owner" if suspend else "", "by": "owner",
+                           "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
+    print("IBKR bot paused: no new entries." if suspend else "IBKR bot resumed.")
 
 
 if __name__ == "__main__":
-    {"setup": setup, "status": status}.get(sys.argv[1] if len(sys.argv) > 1 else "", run)()
+    {"setup": setup, "status": status, "ibkr-setup": ibkr_setup,
+     "ibkr-pause": lambda: ibkr_ctl(True), "ibkr-resume": lambda: ibkr_ctl(False)}.get(sys.argv[1] if len(sys.argv) > 1 else "", run)()
