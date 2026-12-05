@@ -120,3 +120,22 @@ rules below $25k for intraday equities, crypto long-only; spot FX needs a forex 
 No parameter, threshold, window or definition above is changed after results are seen. Bugs found later are fixed
 and disclosed with before/after numbers. Known limits: estimated (not quoted) historical spreads; ETF category from
 name heuristics; reference series are not tradable as-is; Alpaca SIP history starts 2016, crypto later.
+
+## 11. Amendments log
+
+1. Before any result: delisted instruments kept in development (section 2); near-identical return streams counted
+   once; 5-minute subset sized to the free API (60 symbols, 2019+); hourly equity bars built from it; hourly crypto
+   only for pairs with development history (first bar on or before 2022-06-30).
+2. After a first development-only run of the combo screen on the daily strategies (no holdout looked at): the
+   trade-level matched-random filter of section 7 treats trades as independent, but hundreds of instruments signal
+   on the same day, so it produced z-scores up to 14 for meaningless filters (e.g. dropping the ~400 trades taken the
+   day before a Mercury station). A day-clustered analytic test was tried next and was also unreliable for rare events
+   (few event days). Final test, used for every reported number: astro states are looked up by the trade's signal
+   DAY (US trading day at 21:00 UTC, UTC day for crypto), and the statistic (mean R kept - mean R dropped) is
+   standardised against 200 placebo calendars made by circularly shifting whole days (>= 126 days), which keeps the
+   same-day clustering and the event frequency. Stage 1: one-sided p from that placebo z, BH q <= 0.05 over all
+   combos, kept mean R > unfiltered and > 0, >= 30 kept trades on >= 10 distinct days. Holdout: same placebo z with
+   Bonferroni over survivors, kept mean R above the 95th percentile of 200 holdout placebo calendars, net > 0 at 1x and
+   2x, >= 3 of 4 years positive. This makes the test stricter, not looser.
+3. Bug fixed before the hourly run: planetary day ruler mapping was shifted by one weekday (Saturday -> Saturn now
+   asserted in tests/test_astro.py). It affected no reported result (planetary rulers are hourly-only).
