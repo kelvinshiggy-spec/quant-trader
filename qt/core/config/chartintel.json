@@ -1,14 +1,26 @@
 {
  "_note": "Chart intelligence (qt/chartintel). mode: off | shadow | confirm | independent | both. SHADOW = analyse and log only, never changes an order. The AI can only veto (confirm) or propose its own AI_chart signals (independent, which still need owner approval via EXPERIMENTAL/OVERRIDE_STRATEGIES and pass the guardian). It can never raise size, widen stops or bypass risk limits. Env CHARTINTEL_MODE / CHARTINTEL_THRESHOLD override. Keep 'shadow' unless qt/chartintel/results/verdict.json says validated.",
  "mode": "shadow",
- "threshold": 50,
+ "threshold": 0,
  "max_positions": 8,
  "one_position_per_symbol": true,
  "block_opposite": true,
  "ai_max_size_mult": 1.0,
  "allowed_symbols": null,
  "blocked_symbols": [],
- "timeframes": ["5m", "15m", "1h", "1d"],
- "vision": {"backend": "none", "_options": "none (default) | ollama (local, free; model e.g. llava)", "url": "http://127.0.0.1:11434/api/generate", "model": "llava"},
- "calibration_file": "qt/chartintel/results/calibration.json"
+ "timeframes": [
+  "5m",
+  "15m",
+  "1h",
+  "1d"
+ ],
+ "vision": {
+  "backend": "none",
+  "_options": "none (default) | ollama (local, free; model e.g. llava)",
+  "url": "http://127.0.0.1:11434/api/generate",
+  "model": "llava"
+ },
+ "calibration_file": "qt/chartintel/results/calibration.json",
+ "_threshold_note": "Walk-forward (2021-2026) picked threshold 0 = vetoes only in every fold; confirm mode therefore applies the vetoes, which is exactly what was tested.",
+ "_verdict": "2026-12-05 validation: REJECTED (no incremental value out of sample). Keep shadow or off. See MASTER_STATUS.md."
 }

@@ -345,3 +345,16 @@ def test_api_chartintel_endpoint(tmp_path):
     c.post("/api/login", json={"username": "admin", "password": "correct horse battery"})
     r = c.get("/api/chartintel").json()
     assert r["mode"] == "shadow" and r["daily"][0] == {"day": "2026-12-05", "signals": 2, "ai_buy": 1, "ai_no_trade": 1, "executed": 1}
+
+
+def test_hook_hides_probabilities_when_validation_says_uncalibrated(monkeypatch, bars):
+    import qt.chartintel.live as L
+    monkeypatch.setattr(L, "_verdict", lambda: {"probabilities": "uncalibrated (OOS Brier does not beat base rate)"})
+    h = ChartIntelHook(cfg=MasterConfig(mode="shadow", calibration_file="qt/chartintel/results/calibration.json"))
+    assert not h.cal.ready
+    px = float(bars["close"].iloc[-1])
+    o = _opp(stop=px * 0.99)
+    h.annotate("X", bars, None, [o], dt.datetime(2024, 3, 1, tzinfo=dt.timezone.utc))
+    assert o.explanation["chart_ai"]["probability"] is None
+    assert o.explanation["chart_ai"]["probability_source"] == "uncalibrated"
+    assert h.ai_signal("X", bars, None, bars) is None          # AI_chart not computed outside independent mode

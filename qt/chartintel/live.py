@@ -32,6 +32,7 @@ def _verdict() -> dict:
 
 class ChartIntelHook:
     MAX_RECS = 300
+    LIVE_BARS = 800       # ~10 sessions of 5-minute bars: enough warm-up for 1h EMA50; daily context comes separately
 
     def __init__(self, db=None, cfg: MasterConfig | None = None, is_paper: bool = True):
         self.cfg = cfg or load_config()
@@ -47,6 +48,8 @@ class ChartIntelHook:
                 self.cal = Calibrator.from_json(cp.read_text())
             except (OSError, ValueError, TypeError) as e:
                 log.warning("calibration file unreadable (%s); probabilities shown as uncalibrated", e)
+        if not str(_verdict().get("probabilities", "")).startswith("calibrated"):
+            self.cal.ready = False       # out-of-sample calibration failed: never show a number as a win probability
         self.recs: list[dict] = []
         self.snaps: dict[str, dict] = {}
 
@@ -60,6 +63,9 @@ class ChartIntelHook:
             return
         try:
             sig = [o for o in opps if getattr(o, "signal", False) and getattr(o, "stop", None)]
+            if not sig:
+                return                   # analysis runs only when a strategy fires (keeps the small VM idle)
+            rth_bars = rth_bars.tail(self.LIVE_BARS)
             f = self.an.frame(symbol, rth_bars, daily)
             if f.empty:
                 for o in sig:
@@ -84,10 +90,11 @@ class ChartIntelHook:
 
     def ai_signal(self, symbol: str, rth_bars: pd.DataFrame, daily, feats: pd.DataFrame) -> dict | None:
         """AI_chart (independent research strategy) on the latest closed bar: {entry, stop, strength} or None."""
-        if not self.enabled:
-            return None
+        if not self.cfg.independent:
+            return None                  # AI_chart is only computed when independent/both mode is switched on
         try:
             from .strategy import ChartAIStrategy, attach
+            rth_bars = rth_bars.tail(self.LIVE_BARS)
             ch = self.an.frame(symbol, rth_bars, daily)
             if ch.empty:
                 return None

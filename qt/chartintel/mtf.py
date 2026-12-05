@@ -128,18 +128,14 @@ def build(base_rth: pd.DataFrame, base_min: int, tfs=("5m", "15m", "1h"), daily_
 def build_daily(daily_bars: pd.DataFrame, pivot_k: int = 3) -> pd.DataFrame:
     """Daily-base frame (daily strategies): features of the bar itself (signals act at the next open)."""
     f = feat.compute(daily_bars, intraday=False, pivot_k=pivot_k)
-    for c in ALIGN_COLS:
-        if c in f:
-            f[f"1d_{c}"] = f[c]
-    return f
+    add = {f"1d_{c}": f[c].to_numpy() for c in ALIGN_COLS if c in f}
+    return pd.concat([f, pd.DataFrame(add, index=f.index)], axis=1)
 
 
 def build_hourly_crypto(h: pd.DataFrame, pivot_k: int = 3) -> pd.DataFrame:
     """Crypto hourly base: 1h features on the bar itself + previous UTC day's daily features."""
     f = feat.compute(h, intraday=False, pivot_k=pivot_k)
-    for c in ALIGN_COLS:
-        if c in f:
-            f[f"1h_{c}"] = f[c]
+    add = {f"1h_{c}": f[c].to_numpy() for c in ALIGN_COLS if c in f}
     day = pd.Series(f.index.date, index=f.index)
     g = h.groupby(h.index.date)
     d = pd.DataFrame({"open": g["open"].first(), "high": g["high"].max(), "low": g["low"].min(),
@@ -148,5 +144,5 @@ def build_hourly_crypto(h: pd.DataFrame, pivot_k: int = 3) -> pd.DataFrame:
     prev = dfe.shift(1)
     for c in ALIGN_COLS:
         if c in prev:
-            f[f"1d_{c}"] = day.map(prev[c]).to_numpy(dtype=float)
-    return f
+            add[f"1d_{c}"] = day.map(prev[c]).to_numpy(dtype=float)
+    return pd.concat([f, pd.DataFrame(add, index=f.index)], axis=1)
