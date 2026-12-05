@@ -96,6 +96,13 @@ class Engine:
                                                    "params": json.dumps(params), "status": "shadow", "approved": 0,
                                                    "oos_metrics": "{}", "allowed_regimes": None}, "strategy")
         self.bars: dict[str, pd.DataFrame] = {}
+        # chart intelligence (qt/chartintel): SHADOW by default; can only veto in confirm mode, never adds risk
+        try:
+            from .chartintel.live import ChartIntelHook
+            self.chartintel = ChartIntelHook(self.db, is_paper=settings.mode == "paper")
+        except Exception:  # noqa: BLE001 - optional layer must never stop the engine
+            log.exception("chart intelligence disabled (init failed)")
+            self.chartintel = None
         self.daily: dict[str, pd.DataFrame] = {}
         self._daily_asof: dict[str, dt.date] = {}   # day each symbol's daily bars were last refreshed
         self.crypto_bars: dict = {}
@@ -721,6 +728,7 @@ class Engine:
         spy_f = None
         opps: list[Opportunity] = []
         feats = {}
+        rth_by = {}
         for sym in self.watchlist:
             raw = self.bars.get(sym)
             if raw is None or len(raw) < 200:
@@ -733,6 +741,7 @@ class Engine:
             if sym == "SPY":
                 spy_f = intraday_features(rth, self.daily.get("SPY"), None, BAR_MIN)
                 feats[sym] = spy_f
+                rth_by[sym] = rth
         for sym in self.watchlist:
             raw = self.bars.get(sym)
             if raw is None or len(raw) < 200:
@@ -743,7 +752,9 @@ class Engine:
                 if rth.empty:
                     continue
                 feats[sym] = intraday_features(rth, self.daily.get(sym), spy_f, BAR_MIN)
+                rth_by[sym] = rth
             f = feats[sym]
+            n_before = len(opps)
             last = f.iloc[-1]
             if last["session"] != now.astimezone(ET).date():
                 continue
@@ -781,7 +792,38 @@ class Engine:
                                  "bar_end": str(bar_end), "feed": "IEX (single exchange)"}
                 score(o, self.limits.stale_data_seconds, self.limits.max_spread_bps)
                 opps.append(o)
+            if self.chartintel is not None and sym in rth_by and self.chartintel.enabled:
+                self.chartintel.annotate(sym, rth_by[sym], self.daily.get(sym), opps[n_before:], now)
+                ai = self.chartintel.ai_signal(sym, rth_by[sym], self.daily.get(sym), f)
+                if ai and ai["entry"]:
+                    opps.append(self._ai_chart_opp(sym, last, ai, regime_label, spread, adv, age, bar_end))
         return opps
+
+    AI_CHART = "AI_chart"
+
+    def _ai_chart_opp(self, sym, last, ai, regime_label, spread, adv, age, bar_end) -> Opportunity:
+        """The chart-intelligence engine as its own strategy. It trades (paper) only in independent/both mode AND
+        when the owner lists AI_chart in EXPERIMENTAL or OVERRIDE_STRATEGIES; otherwise it is a shadow signal
+        (forward-tested in its own book, no orders). The guardian still decides every order."""
+        cfg = self.chartintel.cfg
+        allowed = (cfg.independent and self.s.mode == "paper"
+                   and (self.AI_CHART in self.s.experimental_strategies or self._override(self.AI_CHART)))
+        o = Opportunity(
+            symbol=sym, strategy=self.AI_CHART, price=float(self.prices.get(sym, last["close"])),
+            change_pct=float((last["close"] / last["prev_close"] - 1) * 100) if pd.notna(last.get("prev_close")) else 0.0,
+            relvol=float(last["relvol"]) if pd.notna(last.get("relvol")) else None,
+            momentum=float(last["roc6"] * 100) if pd.notna(last.get("roc6")) else None, regime=regime_label,
+            stop=ai["stop"], target=ai["close"] + 2.0 * (ai["close"] - ai["stop"]),
+            atr=float(last["atr"]) if pd.notna(last["atr"]) else 0.0, spread_bps=spread,
+            est_cost_bps=self.costs.round_trip_bps("us_equity", self.costs.spread_bps("us_equity", adv, sym)),
+            data_age_s=age, signal=True, strength=ai["strength"],
+            strategy_status="experimental" if allowed else "shadow", strategy_approved=bool(allowed),
+            oos_expectancy_r=None, oos_trades=0, holm_p=None, regime_allowed=True, adv=adv)
+        o.explanation = {"conditions": {"chart AI score": round(ai["strength"], 1)},
+                         "exit_plan": "target 2R, flat before close", "bar_end": str(bar_end),
+                         "feed": "IEX (single exchange)", "source": "chart intelligence (independent mode)"}
+        score(o, self.limits.stale_data_seconds, self.limits.max_spread_bps)
+        return o
 
     def act(self, opps: list[Opportunity], now: dt.datetime, summary: bool = True) -> None:
         signals = [o for o in opps if o.signal]
@@ -797,6 +839,12 @@ class Engine:
                 o.explanation["guardian"] = d.to_dict()
                 gr = None if d.approved else d.reasons
             classify(o, gr, self.limits.stale_data_seconds, self.limits.max_spread_bps)
+            if o.status == "EXECUTE" and self.chartintel is not None:
+                why = self.chartintel.veto(o)          # confirm mode only; can only refuse, never approve
+                if why:
+                    o.status, o.reasons = "REJECT", [why]
+        if self.chartintel is not None:
+            self.chartintel.record([o for o in opps if o.signal], now)
         executed = 0
         for o in signals:
             if o.status != "EXECUTE":

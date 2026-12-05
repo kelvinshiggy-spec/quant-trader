@@ -575,5 +575,12 @@ class DemandZoneDaily(_DemandZone):
 BY_NAME[DemandZoneDaily().name] = DemandZoneDaily
 
 
+# 2026-12-05: chart-intelligence engine as an independent research strategy (qt/chartintel). Needs the aligned chart
+# columns; on a plain feature frame it emits no entries. Trades only in independent/both mode with owner approval.
+from ..chartintel.strategy import ChartAIStrategy as _ChartAI  # noqa: E402
+
+BY_NAME[_ChartAI().name] = _ChartAI
+
+
 def make(name: str, params: dict | None = None) -> Strategy:
     return BY_NAME[name](params=params or {})

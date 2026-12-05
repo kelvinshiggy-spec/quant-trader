@@ -43,6 +43,7 @@ forward tests without orders. If nothing qualifies, the bot stays in cash.
 | `qt/costs.py` | Spread/slippage/fee model shared by backtests and live pre-trade checks |
 | `qt/indicators.py`, `qt/strategies/` | Causal indicators, feature engineering, 16 strategies (A-N) |
 | `qt/regime.py` | Market regime engine (trend, volatility, selloff, breadth) |
+| `qt/chartintel/` | Chart intelligence: multi-timeframe structure/pattern/regime analysis, deterministic trade evaluator, calibration, master coordinator, validation (see `MASTER_STATUS.md`) |
 | `qt/backtest/` | Event-driven backtester + metrics/statistics |
 | `qt/research/` | Datasets, walk-forward, tournament/registry, nightly scheduler, backups |
 | `qt/scanner.py`, `qt/scoring.py` | Two-stage scanner, opportunity scoring and classification |
