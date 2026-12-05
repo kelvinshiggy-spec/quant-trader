@@ -56,3 +56,21 @@ holdout years shown separately.
 
 1 week, 2 weeks, 1 month, 3 months, 6 months, 1 year, 2 years, 5 years, full history: trades, win rate, net,
 profit factor, max drawdown; daily, weekly and monthly P&L for the champion and any qualifier.
+
+## Amendment 1 (Dec 5, 3:30 PM PT, before running it): futures-cost re-scoring of the ETF proxies
+
+The failure analysis showed most families have a small positive GROSS edge that ETF/stock costs (3-7 bp per round
+trip) wipe out. Hypothesis: on the matching micro futures the cost is ~0.3-0.5 bp, so the same rules might clear
+costs. Test, fixed now: re-score the existing trades of QQQ (MNQ), SPY (MES), IWM (M2K), DIA (MYM), GLD (MGC),
+SLV (SIL), USO (MCL) and TLT (ZB proxy) at 0.6 bp per side + one extra side on stop exits (the replay's futures
+cost, which is above the champion's MNQ model), 2x = 1.2 bp per side. Same validation as above (development <= 2022
+with Holm over every variant x instrument here, then holdout 2023-2026 once). These are PROXY results (ETF prices,
+futures costs), not futures data; anything that passes needs confirmation on real futures bars.
+
+## Amendment 2 (Dec 5, ~3:25 PM PT, before any result on these instruments): expanded universe
+
+Kelvin asked to go beyond the first 49 instruments. Added with the same free 1-minute sources, same 21 frozen
+variants, same costs by class and the same development/holdout rules: currency ETFs (UUP, FXE, FXY: FX proxies,
+since 1-minute spot FX history is not free), commodity ETFs (UNG, DBA, GDX), international (EEM, EFA, FXI, EWJ, EWZ),
+sectors (XLV, XLY, XLP, XLU, XLI, KRE, XBI), and 9 more Alpaca crypto pairs (AVAX, LINK, DOGE, LTC, BCH, XRP, DOT,
+UNI, AAVE). Holm correction is recomputed over ALL variant x instrument pairs (old + new), which makes passing harder.

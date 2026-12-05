@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio, sys, time
 from pathlib import Path
 import pandas as pd
-from ib_async import IB, ContFuture, Forex, Contract, Stock
+from ib_async import IB, ContFuture, Future, Forex, Contract, Stock
 
 ROOT = Path("data-local/weekend/bars/ibkr")
 WEEKS = 104
@@ -30,14 +30,23 @@ def main(names=None):
         if names and name not in names:
             continue
         c = ib.qualifyContracts(mk())[0]
+        expiries = []
+        if c.secType == "CONTFUT":   # continuous futures take no end date: walk the real (expired) quarterly contracts
+            det = ib.reqContractDetails(Future(c.symbol, exchange=c.exchange, currency="USD", includeExpired=True))
+            expiries = sorted((d.contract for d in det), key=lambda k: k.lastTradeDateOrContractMonth)
         d = ROOT / name; d.mkdir(parents=True, exist_ok=True)
         end = pd.Timestamp("2026-12-05", tz="UTC"); misses = 0
         for _ in range(WEEKS):
             out = d / f"1m_{end:%Y%m%d}.parquet"
             if not out.exists():
+                if expiries:     # front contract = first expiry more than 8 days after this week's end (roll)
+                    fr = [k for k in expiries if pd.Timestamp(k.lastTradeDateOrContractMonth[:8], tz="UTC") > end + pd.Timedelta(days=8)]
+                    if not fr:
+                        break
+                    c = fr[0]
                 try:
                     bars = ib.run(asyncio.wait_for(ib.reqHistoricalDataAsync(
-                        c, end.strftime("%Y%m%d-%H:%M:%S"), "1 W", "1 min", what, False, 2), 90)) or []
+                        c, end.strftime("%Y%m%d-%H:%M:%S"), "1 W", "1 min", what, False, 2, timeout=0), 240)) or []
                 except asyncio.TimeoutError:
                     bars = []
                 time.sleep(11)
@@ -51,6 +60,7 @@ def main(names=None):
                 df = pd.DataFrame([(b.date, b.open, b.high, b.low, b.close, b.volume) for b in bars],
                                   columns=["t", "o", "h", "l", "c", "v"])
                 df["t"] = pd.to_datetime(df["t"], utc=True)
+                df["contract"] = c.localSymbol
                 df.to_parquet(out)
                 print(name, end.date(), len(df), flush=True)
             end -= pd.Timedelta(days=7)

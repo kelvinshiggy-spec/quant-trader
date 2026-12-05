@@ -13,7 +13,8 @@ from qt.weekend.replay import run_instrument
 BARS = Path("data-local/weekend/bars")
 OUT = Path("data-local/weekend/trades")
 IDX = {"QQQ", "SPY", "IWM", "DIA"}
-ETF = {"GLD", "SLV", "TLT", "USO", "XLK", "XLF", "XLE", "SMH"}
+ETF = {"GLD", "SLV", "TLT", "USO", "XLK", "XLF", "XLE", "SMH", "UUP", "FXE", "FXY", "UNG", "DBA", "GDX", "EEM", "EFA",
+       "FXI", "EWJ", "EWZ", "XLV", "XLY", "XLP", "XLU", "XLI", "KRE", "XBI"}
 FUT_IDX = {"MNQ", "NQ", "MES", "ES", "RTY", "YM"}
 METAL = {"GC", "MGC", "SI"}
 ENERGY = {"CL", "MCL", "NG"}

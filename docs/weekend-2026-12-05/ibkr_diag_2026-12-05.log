@@ -1,0 +1,26 @@
+15:19:10 ERR -1 2104 Market data farm connection is OK:usfarm
+15:19:10 ERR -1 2107 HMDS data farm connection is inactive but should be available upon demand.ushmds
+15:19:10 ERR -1 2158 Sec-def data farm connection is OK:secdefnj
+15:19:10 server time 2026-12-05 23:19:09+00:00 accounts ['DU***']
+15:19:10 QQQ 320227571 MNQ cont 815824267 MNQZ6 fronts [('MNQZ6', 815824267), ('MNQH7', 840227399)]
+15:19:10 ERR 7 10167 Requested market data is not subscribed. Displaying delayed market data.
+15:19:22 snapshot QQQ type 3 last 647.61 close 672.16 bid -1 ask -1
+15:19:22 ERR -1 2119 Market data farm is connecting:usfuture
+15:19:23 ERR -1 2104 Market data farm connection is OK:usfuture
+15:19:23 ERR 8 10167 Requested market data is not subscribed. Displaying delayed market data.
+15:19:34 snapshot MNQZ6 type 3 last 26921.5 close 27656.5 bid -1 ask -1
+15:19:34 ERR -1 2119 Market data farm is connecting:cashfarm
+15:19:35 ERR -1 2104 Market data farm connection is OK:cashfarm
+Error 10089, reqId 9: Requested market data requires additional subscription for API. See link in 'Market Data Connections' dialog for more details.EUR.USD Forex/TOP/ALL, contract: Forex('EURUSD', conId=12087792, exchange='IDEALPRO', localSymbol='EUR.USD', tradingClass='EUR.USD')
+15:19:35 ERR 9 10089 Requested market data requires additional subscription for API. See link in 'Market Data Connections' dialog for more details.EUR.USD Forex/TOP/ALL
+15:19:46 snapshot EUR.USD type None last None close None bid None ask None
+15:22:00 ERR -1 2108 Market data farm connection is inactive but should be available upon demand.usfuture
+15:22:00 ERR -1 2108 Market data farm connection is inactive but should be available upon demand.usfuture
+15:22:00 ERR -1 2108 Market data farm connection is inactive but should be available upon demand.cashfarm
+15:22:00 ERR -1 2108 Market data farm connection is inactive but should be available upon demand.cashfarm
+15:23:46 bars QQQ TRADES 20261204-21:00:00 1800 S 1 min -> TIMEOUT 240s
+Error 162, reqId 10: Historical Market Data Service error message:API historical data query cancelled: 10
+15:23:46 ERR 10 162 Historical Market Data Service error message:API historical data query cancelled: 10
+15:28:01 bars MNQZ6 TRADES 20261204-21:00:00 1800 S 1 min -> TIMEOUT 240s
+Error 162, reqId 11: Historical Market Data Service error message:API historical data query cancelled: 11
+15:28:01 ERR 11 162 Historical Market Data Service error message:API historical data query cancelled: 11
