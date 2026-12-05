@@ -60,10 +60,19 @@ def _headers():
             "APCA-API-SECRET-KEY": os.environ["ALPACA_PAPER_API_SECRET"]}
 
 
+FUND_WORDS = re.compile(r"\b(ETF|ETN|FUND|PORTFOLIO|INDEX|TRUST|SHARES)\b", re.I)
+CORP_WORDS = re.compile(r"\b(CORP|CORPORATION|INC|INCORPORATED|BANCORP|HOLDINGS|COMPANY|PLC|LTD|LIMITED|"
+                        r"DEPOSITARY|COMMON STOCK|CLASS [A-C])\b", re.I)
+
+
 def classify(a: dict) -> tuple[str, str]:
-    """(asset_type, category) from the Alpaca name. ETF detection is a name heuristic (Alpaca has no ETF flag)."""
+    """(asset_type, category) from the CURRENT Alpaca name. ETF detection is a name heuristic (Alpaca has no ETF
+    flag): an issuer/fund word plus a fund word, and no corporate word unless 'ETF'/'ETN' is explicit. A reused
+    ticker (e.g. FB, PCLN now name ETFs) is classified by its current name; its older history belongs to the
+    previous security and is removed by the duplicate-history check in panel.py when it duplicates the renamed one."""
     name = a.get("name") or ""
-    if ETF_WORDS.search(name):
+    explicit = re.search(r"\b(ETF|ETN)\b", name, re.I)
+    if explicit or (ETF_WORDS.search(name) and FUND_WORDS.search(name) and not CORP_WORDS.search(name)):
         for cat, rx in CATEGORY_RULES:
             if rx.search(name):
                 return "etf", cat

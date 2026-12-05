@@ -42,7 +42,7 @@ class Limiter:
         time.sleep(max(0.0, t - now))
 
 
-LIM = Limiter()
+LIM = Limiter(int(os.environ.get("ASTRO_RPM", "180")))
 _S = threading.local()
 
 
@@ -123,19 +123,21 @@ def fetch_crypto(root: Path):
             continue
         df = get_bars(CRYPTO_URL, dict(symbols=",".join(syms), timeframe=tf, start=start, end=END, limit=10000))
         df.to_parquet(p)
-        print(tf, len(df), df.groupby("symbol")["t"].min().to_dict(), flush=True)
+        print(tf, len(df), flush=True)
 
 
-def fetch_intraday(root: Path, symbols_file: Path):
+def fetch_intraday(root: Path, symbols_file: Path, tf: str = "5Min", start: str = "2019-01-01", limit_n: int = 0):
     syms = [s.strip() for s in symbols_file.read_text().split() if s.strip()]
-    out = root / "min5"
+    if limit_n:
+        syms = syms[:limit_n]
+    out = root / ("min5" if tf == "5Min" else "hour1")
     out.mkdir(parents=True, exist_ok=True)
 
     def job(s):
         p = out / f"{s}.parquet"
         if p.exists():
             return s, -1
-        df = get_bars(STOCK_URL, dict(symbols=s, timeframe="5Min", start="2018-01-01", end=END,
+        df = get_bars(STOCK_URL, dict(symbols=s, timeframe=tf, start=start, end=END,
                                       adjustment="all", feed="sip", limit=10000))
         df.drop(columns=["symbol"]).set_index("t").to_parquet(p)
         return s, len(df)
@@ -162,4 +164,5 @@ if __name__ == "__main__":
     what, root = sys.argv[1], Path(sys.argv[2])
     {"daily": lambda: fetch_daily(root), "crypto": lambda: fetch_crypto(root),
      "reference": lambda: fetch_reference(root),
-     "intraday": lambda: fetch_intraday(root, Path(sys.argv[3]))}[what]()
+     "intraday": lambda: fetch_intraday(root, Path(sys.argv[3]), "5Min", "2019-01-01"),
+     "hourly": lambda: fetch_intraday(root, Path(sys.argv[3]), "1Hour", "2018-01-01")}[what]()

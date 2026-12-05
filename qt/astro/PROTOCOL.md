@@ -19,13 +19,18 @@ Nov 27), crypto pairs not quoted in USD (duplicates), stablecoins.
 
 Point-in-time eligibility on each bar (no look-ahead): prior close >= $5 for stocks (>= $2 for ETFs), trailing
 60-session median dollar volume >= $2M (prior bars only), >= 252 prior bars of history.
-Data-quality exclusion (whole instrument): < 500 eligible daily bars in development or < 150 in holdout, more than
+Data-quality exclusion (whole instrument): < 500 eligible daily bars in development AND < 150 in holdout (amended
+before any result: an instrument delisted before 2023 still counts in development, which limits survivorship bias; it
+simply cannot be validated in holdout), duplicate histories of a renamed/reused ticker, more than
 0.5% of bars with |return| > 40% (stocks) / 25% (ETFs) that reverse the next bar (bad prints), or non-positive prices.
 Reference series (FX, spot energy) are close-only and not tradable at Alpaca: they are tested for information content
 and costed with a tradable-proxy cost, and labelled "reference" in every table.
 
 Intraday subset (point-in-time liquidity, not today's winners): the 100 stocks and 40 ETFs with the highest median
-dollar volume in calendar 2017 among symbols trading then, plus every Alpaca crypto USD pair.
+dollar volume in calendar 2017 among symbols trading then, plus every Alpaca crypto USD pair. Hourly astro tests use
+1-hour SIP bars (2018+) for all 140. Feasibility amendment (made before any intraday or technical result, because the
+free data API returns ~2,500 five-minute bars per request and shares its 200 requests/minute with the deployed bot):
+the 5-minute technical strategies run on the top 40 stocks + top 20 ETFs of the same 2017 ranking, 2019-01-01 onward.
 
 ## 3. Timeframes and periods
 
