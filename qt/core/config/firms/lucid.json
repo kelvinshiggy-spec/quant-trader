@@ -33,8 +33,13 @@
   },
   "direct_api": {
    "available": false,
-   "verified": false,
-   "note": "No API documented by Lucid. ProjectX is not on the platform list. Tradovate's own API is not available for prop/evaluation accounts (Tradovate community + third parties). Rithmic R|Protocol needs Rithmic conformance + firm approval: not documented for Lucid."
+   "verified": "Lucid documents none (help centre + announcements tracker, 2026-12-05)",
+   "routes": {
+    "tradovate_trade_api": "personal API keys do not reach prop accounts; API add-on (~$25/mo) needs an own funded Tradovate account; OAuth for other users' accounts = vendor/partner programme (docs.ninjatrader.com/api/authentication). Not available to an individual.",
+    "rithmic_r_protocol": "websocket+protobuf, OS/language independent (Rithmic staff 2019); production needs Rithmic conformance + firm permission; not documented by Lucid. Unverified.",
+    "cqg_webapi": "official: formal conformance test required before production; free public demo server wss://demoapi.cqg.com; prop end-customer use not addressed. Unverified.",
+    "third_party_bridges": "TradersPost / PickMyTrade ($50/mo) / CrossTrade reach Lucid Tradovate logins via OAuth; paid; not endorsed by Lucid."
+   }
   },
   "connections": {
    "CQG": [
@@ -57,7 +62,7 @@
   "practice_account": {
    "available": false,
    "verified": false,
-   "note": "No free trial / practice account found on the official help centre. The evaluation itself is a simulated account bought for a one-time fee. Free simulation for rehearsing the bot: NinjaTrader free sim, or our IBKR paper account."
+   "note": "Lucid offers no free practice/demo (help centre, announcements tracker 2026-12-05). Free vendor sims: NinjaTrader sim (14-day real-time trial then unlimited), CQG WebAPI demo server (any OS, API), IBKR paper (in use)."
   },
   "mac_routes": [
    {
