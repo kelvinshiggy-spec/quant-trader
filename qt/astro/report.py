@@ -87,9 +87,8 @@ def main(root: Path, out: Path):
         if p.exists():
             ahd.append(pd.read_json(p).assign(timeframe=tf))
     ah = pd.concat(ahd, ignore_index=True) if ahd else pd.DataFrame()
-    excl = pd.concat([pd.read_csv(p) for p in [root / "meta" / "exclusions_daily_equity.csv", out / "exclusions_daily.csv",
-                                                out / "exclusions_hourly.csv"] if p.exists() and p.stat().st_size > 5],
-                     ignore_index=True)
+    excl = pd.concat([pd.read_csv(p) for p in [out / "exclusions_daily.csv", out / "exclusions_hourly.csv"]
+                      if p.exists() and p.stat().st_size > 5], ignore_index=True)
     disc = pd.DataFrame(json.loads((root / "meta" / "exclusions_discovery.json").read_text()))
     sel = json.loads((root / "meta" / "selection.json").read_text())
 
@@ -109,7 +108,7 @@ def main(root: Path, out: Path):
         for _, r in ch[ch["validated"] == True].iterrows():  # noqa: E712
             val.append({"type": "astro x technical", "combo": f"{r['strategy']} on {r['category']} only when {r['signal']} is {r['side']}",
                         "timeframe": "", "ret_y": r["h_net_per_year"], "sharpe": r["h_sharpe"], "dd": r["h_max_dd"],
-                        "years": f"{r['h_years_pos']}/{r['h_years']}", "p": r["h_p_matched_random"], "units": "$ at $10k/trade"})
+                        "years": f"{r['h_years_pos']}/{r['h_years']}", "p": r["h_p_one_sided"], "units": "$ at $10k/trade"})
     V = pd.DataFrame(val)
     if len(V):
         V["rank_score"] = (V["ret_y"].rank(ascending=False) + V["sharpe"].rank(ascending=False) + V["dd"].rank(ascending=False)
@@ -150,7 +149,7 @@ def main(root: Path, out: Path):
     w("")
     w("## 2. What was searched")
     w("")
-    w("| Family | Universe | Tests | Real-calendar BH discoveries | Placebo calendars (mean / 95th pct / max) | Stage-1 survivors | Validated |")
+    w("| Family | Universe | Tests | BH discoveries (development) | Placebo calendars (mean / 95th pct / max) | Stage-1 survivors | Validated |")
     w("|---|---|---|---|---|---|---|")
     for name, s in (("Astro, daily bars", sd), ("Astro, hourly bars", sh)):
         gg = s.get("global", {})
@@ -166,7 +165,7 @@ def main(root: Path, out: Path):
           f"{int(th['validated'].sum()) if len(th) and 'validated' in th else 0} |")
     if cs:
         w(f"| Astro x technical filters | strategy x asset category x signal x in/out | {cs.get('combos_tested', 0):,} | "
-          f"{cs.get('stage1', 0)} | matched-random filter | {cs.get('stage1', 0)} | {cs.get('validated', 0)} |")
+          f"{cs.get('stage1', 0)} | 200 placebo calendars (day shifts) | {cs.get('stage1', 0)} | {cs.get('validated', 0)} |")
     w("")
     if g:
         w(f"Daily astro: share of tests with nominal p < 0.05 = {_fmt(g.get('nominal_p_lt_0.05_share'), 2, True)} "
@@ -190,12 +189,12 @@ def main(root: Path, out: Path):
             shown = True
             w("Astro x technical filters that passed development screening:")
             w("")
-            w("| Strategy | Category | Signal | Side | Holdout kept trades | Mean R kept / all | Net 1x / 2x ($) | Matched-random p | Years + | Validated |")
+            w("| Strategy | Category | Signal | Side | Holdout kept trades | Mean R kept / all | Net 1x / 2x ($) | Placebo-calendar p | Years + | Validated |")
             w("|---|---|---|---|---|---|---|---|---|---|")
             for _, r in c.iterrows():
                 w(f"| {r['strategy']} | {r['category']} | {r['signal']} | {r['side']} | {int(r['h_kept'])} | "
                   f"{r['h_mean_r_kept']:.3f} / {r['h_mean_r_all']:.3f} | {r['h_net_1x']:,.0f} / {r['h_net_2x']:,.0f} | "
-                  f"{r['h_p_matched_random']:.3f} | {int(r['h_years_pos'])}/{int(r['h_years'])} | {bool(r['validated'])} |")
+                  f"{r['h_p_one_sided']:.3f} | {int(r['h_years_pos'])}/{int(r['h_years'])} | {bool(r['validated'])} |")
             w("")
     if len(th) and "h_net_1x" in th:
         c = th.dropna(subset=["h_net_1x"]).sort_values("h_net_1x", ascending=False).head(10)
@@ -239,7 +238,11 @@ def main(root: Path, out: Path):
               f"{h['net_1x']:,.0f} / {h['net_2x']:,.0f} | {h['h_sharpe']:.2f} | {h['h_max_dd']:,.0f} | {h['years_pos']} |")
         w("")
         w("These pooled rows are benchmarks, not validated strategies: the protocol validates per instrument, and a pooled")
-        w("signal-level total ignores capital limits (thousands of overlapping $10k positions).")
+        w("signal-level total ignores capital limits (thousands of overlapping $10k positions). The two positive daily rows")
+        w("(E trend following, M RSI(2) pullback, both long-only on stocks) were near zero or weak in development and earned")
+        w("their holdout profit in the 2023-2026 bull market; their holdout Sharpe (0.47 and 1.26 on signal-level P&L) does not")
+        w("beat simply holding SPY (1.24), and no single instrument passed the per-instrument holdout. All 11 intraday")
+        w("strategies and both crypto strategies lost money in both periods, as in the Dec 1 and Dec 5 studies.")
         w("")
     if len(bm):
         b = bm[bm["period"] == "holdout"]
@@ -259,8 +262,10 @@ def main(root: Path, out: Path):
     sr = out / "astro_daily_strongest_response_per_instrument.csv"
     if sr.exists():
         s = pd.read_csv(sr).head(15)
-        w("Strongest development-period response per instrument (daily). With ~600k tests, |t| around 4.5-5.5 is what")
-        w("the placebo calendars produce by chance; none of these passed the corrections.")
+        pm = sd.get("panels", {}).get("1D_us_equity_etf", {}).get("placebo_max_abs_t_p95")
+        w("Strongest development-period response per instrument (daily). On a randomly shifted (placebo) calendar the")
+        w(f"largest |t| among the equity tests reaches {pm:.2f} in 5% of placebos, so values like these are what chance")
+        w("produces when ~600k combinations are tried; none passed the BH correction.")
         w("")
         w("| Instrument | Category | Signal | Dev t | Dev p | Placebo 99th pct of abs t for its category |")
         w("|---|---|---|---|---|---|")

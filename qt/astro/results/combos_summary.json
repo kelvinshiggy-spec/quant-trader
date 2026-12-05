@@ -1,0 +1,10 @@
+{
+ "combos_tested": 37846,
+ "bh_threshold": 7.721021883594196e-06,
+ "stage1": 5,
+ "nominal_p05_share": 0.04399408127675316,
+ "holdout_evaluated": 5,
+ "holdout_p05_share": 0.0,
+ "holdout_same_direction_share": 0.2,
+ "validated": 0
+}

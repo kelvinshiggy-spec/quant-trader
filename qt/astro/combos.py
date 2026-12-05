@@ -178,6 +178,7 @@ def strategy_summary(T: pd.DataFrame, info: dict) -> pd.DataFrame:
 
 
 def placebo_z(r: np.ndarray, Z: np.ndarray, Zp_list) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Zp_list may be any iterable (a generator keeps memory flat)."""
     """diff = mean(kept) - mean(dropped) for kept = state on; z against the placebo-calendar distribution of the same
     statistic (whole-day circular shifts keep same-day clustering and event frequency). Returns diff, z, k, m1."""
     def diff_of(Zb):
@@ -214,7 +215,7 @@ def combo_screen(T: pd.DataFrame, cals, info: dict, out: Path, n_placebo: int = 
         ii = g.index.to_numpy()
         r = g["r"].to_numpy(float)
         Zg = states_for(cal_id[ii], idx[ii], cals)
-        Zp = [states_for(cal_id[ii], idx[ii], cals, int(k)) for k in shifts_dev]
+        Zp = (states_for(cal_id[ii], idx[ii], cals, int(k)) for k in shifts_dev)
         d, z, k, m1 = placebo_z(r, Zg, Zp)
         m0 = m1 - d
         dk = day_key[ii]

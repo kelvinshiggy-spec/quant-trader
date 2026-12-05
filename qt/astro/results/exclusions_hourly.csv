@@ -1,0 +1,4 @@
+symbol,timeframe,category,reason,panel
+AAVE/USD,1Hour,crypto,insufficient liquid history (dev 4173 < 6000 and holdout 0 < 1800 bars; Alpaca crypto history starts 2021-07-15 13:00:00+00:00),1H_crypto
+PAXG/USD,1Hour,crypto,insufficient liquid history (dev 0 < 6000 and holdout 0 < 1800 bars; Alpaca crypto history starts 2021-01-01 07:00:00+00:00),1H_crypto
+YFI/USD,1Hour,crypto,insufficient liquid history (dev 3806 < 6000 and holdout 0 < 1800 bars; Alpaca crypto history starts 2021-12-02 13:00:00+00:00),1H_crypto

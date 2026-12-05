@@ -191,9 +191,9 @@ def crypto_panel(root: Path, tf: str) -> dict:
         e = ret[s].notna().to_numpy()
         n_dev = int(e[ix <= DEV_END + pd.Timedelta(days=1)].sum())
         n_hold = int(e[(ix >= HOLD_START) & (ix <= HOLD_END + pd.Timedelta(days=1))].sum())
-        if n_dev < min_dev or n_hold < min_hold:
+        if n_dev < min_dev and n_hold < min_hold:
             excl.append({"symbol": s, "timeframe": tf, "category": "crypto",
-                         "reason": f"insufficient liquid history (dev {n_dev} < {min_dev} or holdout {n_hold} < {min_hold} bars; "
+                         "reason": f"insufficient liquid history (dev {n_dev} < {min_dev} and holdout {n_hold} < {min_hold} bars; "
                                    f"Alpaca crypto history starts {close[s].first_valid_index()})"})
             continue
         keep.append(s)
