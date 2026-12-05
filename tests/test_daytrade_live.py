@@ -123,11 +123,13 @@ def test_bg5_full_day_flow(tmp_path):
     clock["now"] = at(9, 40); t.step()         # protective stop placed
     s = b.orders[f"bg5s-{DAY}-GAPR"]
     assert s["side"] == "sell" and s["stop_price"] == pytest.approx(111.05)
-    clock["now"] = at(15, 49); t.step()        # close: cancel stop, market-on-close exit
+    clock["now"] = at(15, 49); t.step()        # too early for the closing exit
+    assert f"bg5x-{DAY}-GAPR-c" not in b.orders
+    clock["now"] = at(15, 57); t.step()        # close: cancel stop, plain market exit (paper MOC orders expired)
     assert b.orders[f"bg5s-{DAY}-GAPR"]["status"] == "canceled"
-    x = b.orders[f"bg5x-{DAY}-GAPR"]
-    assert x["tif"] == "cls" and x["qty"] == 250
-    b.fill(f"bg5x-{DAY}-GAPR", 113.05)
+    x = b.orders[f"bg5x-{DAY}-GAPR-c"]
+    assert x["tif"] == "day" and x["type"] == "market" and x["qty"] == 250
+    b.fill(f"bg5x-{DAY}-GAPR-c", 113.05)
     clock["now"] = at(16, 1); t.step()
     st = t.load()
     assert st["pos"] == {} and st["trades"][-1]["pnl"] == pytest.approx(250.0)
@@ -175,17 +177,17 @@ def test_ibs_entry_and_next_day_exit(tmp_path):
     t, b, clock = make_trader(tmp_path)
     t.cfg.bg5 = False
     b.snaps = {"SPY": {"day_high": 110, "day_low": 100, "price": 101}, "QQQ": {"day_high": 110, "day_low": 100, "price": 109}}
-    clock["now"] = at(15, 46); t.step()
+    clock["now"] = at(15, 56); t.step()
     o = b.orders[f"ibs-{DAY}-SPY"]
-    assert o["tif"] == "cls" and o["side"] == "buy" and o["qty"] == 123
+    assert o["tif"] == "day" and o["type"] == "market" and o["side"] == "buy" and o["qty"] == 123
     assert f"ibs-{DAY}-QQQ" not in b.orders
     b.fill(f"ibs-{DAY}-SPY", 101.0)
     clock["now"] = at(16, 5); t.step()
     nxt = DAY + dt.timedelta(days=1)
     b.snaps = {"SPY": {"day_high": 103, "day_low": 100, "price": 102.5}}
-    clock["now"] = at(15, 46, day=nxt); t.step()
+    clock["now"] = at(15, 56, day=nxt); t.step()
     x = b.orders[f"ibsx-{nxt}-SPY"]
-    assert x["side"] == "sell" and x["tif"] == "cls"
+    assert x["side"] == "sell" and x["tif"] == "day"
     b.fill(f"ibsx-{nxt}-SPY", 102.5)
     clock["now"] = at(16, 5, day=nxt); t.step()
     assert t.load()["trades"][-1]["pnl"] == pytest.approx(123 * 1.5)
@@ -220,3 +222,17 @@ def test_expired_close_order_is_booked_and_rest_closed_next_open(tmp_path):
     o = b.orders[f"bg5x-{nxt}-CRM-old"]
     assert o["qty"] == 41 and o["type"] == "market" and o["tif"] == "day"
     assert not t.load().get("noise_incidents")          # BG5 problems don't count against the NOISE test
+
+
+def test_part_filled_entry_is_closed_not_orphaned_at_cutoff(tmp_path, monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    t, b, clock = make_trader(tmp_path)
+    t.step(); clock["now"] = at(9, 35, 30); t.step()
+    b.orders[f"bg5-{DAY}-GAPR"].update(status="partially_filled", filled_qty=100.0, filled_avg_price=112.05)
+    clock["now"] = at(9, 40); t.step()
+    p = t.load()["pos"]["GAPR"]
+    assert p["status"] == "pending" and p["part_qty"] == 100     # not booked as a 100-share position
+    clock["now"] = at(11, 30, 5); t.step()                       # entry window over: cancel the rest, close the 100
+    x = b.orders[f"bg5x-{DAY}-GAPR"]
+    assert x["qty"] == 100 and x["type"] == "market" and x["tif"] == "day"
+    assert t.load()["pos"]["GAPR"]["status"] == "open"
