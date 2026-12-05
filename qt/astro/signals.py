@@ -26,7 +26,7 @@ PLANETS = ["sun", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "ne
 RETRO = ["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"]
 INGRESS = ["sun", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"]
 CHALDEAN = ["saturn", "jupiter", "mars", "sun", "venus", "mercury", "moon"]
-DAY_RULER = {6: "saturn", 0: "moon", 1: "mars", 2: "mercury", 3: "jupiter", 4: "venus", 5: "sun"}  # Mon=0 -> Moon
+DAY_RULER = {0: "moon", 1: "mars", 2: "mercury", 3: "jupiter", 4: "venus", 5: "saturn", 6: "sun"}  # pandas Mon=0
 POST_K = (1, 3, 5)
 PRE_K = (1, 3)
 SUPERMOON_KM = 360_000.0
@@ -185,7 +185,9 @@ def planetary_rulers(times: pd.DatetimeIndex):
     r0 = rise[i]
     r1 = rise[i + 1]
     s0 = sets[np.searchsorted(sets, r0, side="right")]      # sunset after that sunrise
-    wd = pd.DatetimeIndex(r0).tz_localize("UTC").tz_convert("America/New_York").weekday
+    r0i = pd.DatetimeIndex(r0)
+    r0i = r0i.tz_localize("UTC") if r0i.tz is None else r0i
+    wd = r0i.tz_convert("America/New_York").weekday
     dr = np.array([DAY_RULER[w] for w in wd])
     day = t < s0
     frac = np.where(day, (t - r0) / (s0 - r0), (t - s0) / (r1 - s0))

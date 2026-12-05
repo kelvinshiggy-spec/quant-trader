@@ -100,60 +100,59 @@ def crypto_job(args) -> list:
     return [t for t in out if len(t)]
 
 
-def run(root: Path, out: Path, eligible_daily: list[str], intraday_syms: list[str], crypto_syms: list[str], workers=4):
+def run(root: Path, out: Path, stage: str, sel: dict, workers=4):
     out.mkdir(parents=True, exist_ok=True)
     work = root / "tech_work"
     work.mkdir(exist_ok=True)
     t0 = time.time()
     trades = []
-    # ---- daily: write chunks of the eligible universe
-    raw = pd.concat([pd.read_parquet(p) for p in sorted((root / "daily_raw").glob("batch_*.parquet"))], ignore_index=True)
-    raw = raw[raw["symbol"].isin(set(eligible_daily) | set(SECTOR_ETFS))]
-    syms = sorted(raw["symbol"].unique())
-    chunks = [syms[i:i + 60] for i in range(0, len(syms), 60)]
-    jobs = []
-    for k, ch in enumerate(chunks):
-        p = work / f"daily_{k:03d}.parquet"
-        raw[raw["symbol"].isin(ch)].to_parquet(p)
-        jobs.append((str(p), set(ch), DAILY))
-    sec = work / "daily_sector.parquet"
-    raw[raw["symbol"].isin(SECTOR_ETFS)].to_parquet(sec)
-    jobs.append((str(sec), set(SECTOR_ETFS), ["K_sector_rotation"]))
-    daily_by_sym = {s: g.set_index("t")[["open", "high", "low", "close", "volume"]].sort_index()
-                    for s, g in raw[raw["symbol"].isin(intraday_syms)].groupby("symbol")}
-    del raw
-    with ProcessPoolExecutor(workers) as ex:
-        for k, res in enumerate(ex.map(daily_job, jobs)):
-            trades += res
-            if k % 10 == 0:
-                print(f"daily chunk {k}/{len(jobs)} {time.time() - t0:.0f}s", flush=True)
-    # ---- crypto hourly
-    ch = pd.read_parquet(root / "crypto" / "crypto_1Hour.parquet")
-    cj = [(s, g.set_index("t")[["open", "high", "low", "close", "volume"]].sort_index())
-          for s, g in ch.groupby("symbol") if s in crypto_syms]
-    with ProcessPoolExecutor(workers) as ex:
-        for res in ex.map(crypto_job, cj):
-            trades += res
-    print(f"crypto done {time.time() - t0:.0f}s", flush=True)
-    # ---- intraday 5-minute (SPY first for relative-strength context)
-    spy_p = work / "spy_feats.parquet"
-    m5 = root / "min5"
-    if (m5 / "SPY.parquet").exists():
+    if stage == "daily":
+        raw = pd.concat([pd.read_parquet(p) for p in sorted((root / "daily_raw").glob("batch_*.parquet"))], ignore_index=True)
+        raw = raw[raw["symbol"].isin(set(sel["daily_eligible"]) | set(SECTOR_ETFS))]
+        syms = sorted(raw["symbol"].unique())
+        jobs = []
+        for k, i in enumerate(range(0, len(syms), 60)):
+            ch = syms[i:i + 60]
+            p = work / f"daily_{k:03d}.parquet"
+            raw[raw["symbol"].isin(ch)].to_parquet(p)
+            jobs.append((str(p), set(ch), DAILY))
+        sec = work / "daily_sector.parquet"
+        raw[raw["symbol"].isin(SECTOR_ETFS)].to_parquet(sec)
+        jobs.append((str(sec), set(SECTOR_ETFS), ["K_sector_rotation"]))
+        del raw
+        with ProcessPoolExecutor(workers) as ex:
+            for k, res in enumerate(ex.map(daily_job, jobs)):
+                trades += res
+                if k % 10 == 0:
+                    print(f"daily chunk {k}/{len(jobs)} {time.time() - t0:.0f}s", flush=True)
+    elif stage == "crypto":
+        ch = pd.read_parquet(root / "crypto" / "crypto_1Hour.parquet")
+        cj = [(s, g.set_index("t")[["open", "high", "low", "close", "volume"]].sort_index()) for s, g in ch.groupby("symbol")]
+        with ProcessPoolExecutor(workers) as ex:
+            for res in ex.map(crypto_job, cj):
+                trades += res
+    else:
+        syms = sel["intraday_5min"]
+        raw = pd.concat([pd.read_parquet(p) for p in sorted((root / "daily_raw").glob("batch_*.parquet"))], ignore_index=True)
+        daily_by_sym = {s: g.set_index("t")[["open", "high", "low", "close", "volume"]].sort_index()
+                        for s, g in raw[raw["symbol"].isin(syms)].groupby("symbol")}
+        del raw
+        spy_p = work / "spy_feats.parquet"
+        m5 = root / "min5"
         trades += intraday_job((str(m5 / "SPY.parquet"), daily_by_sym.get("SPY"), None, INTRADAY, str(spy_p)))
-    ij = [(str(m5 / f"{s}.parquet"), daily_by_sym.get(s), str(spy_p), INTRADAY, None)
-          for s in intraday_syms if s != "SPY" and (m5 / f"{s}.parquet").exists()]
-    with ProcessPoolExecutor(workers) as ex:
-        for k, res in enumerate(ex.map(intraday_job, ij)):
-            trades += res
-            if k % 10 == 0:
-                print(f"intraday {k}/{len(ij)} {time.time() - t0:.0f}s", flush=True)
-    T = pd.concat(trades, ignore_index=True)
-    T.to_parquet(out / "technical_trades.parquet")
-    print("technical done", len(T), f"{time.time() - t0:.0f}s", flush=True)
+        ij = [(str(m5 / f"{s}.parquet"), daily_by_sym.get(s), str(spy_p), INTRADAY, None)
+              for s in syms if s != "SPY" and (m5 / f"{s}.parquet").exists()]
+        with ProcessPoolExecutor(workers) as ex:
+            for k, res in enumerate(ex.map(intraday_job, ij)):
+                trades += res
+                print(f"intraday {k + 1}/{len(ij)} {time.time() - t0:.0f}s", flush=True)
+    T = pd.concat(trades, ignore_index=True) if trades else pd.DataFrame(columns=COLS)
+    T.to_parquet(out / f"technical_trades_{stage}.parquet")
+    print(stage, "technical done", len(T), f"{time.time() - t0:.0f}s", flush=True)
     return T
 
 
 if __name__ == "__main__":
-    root, outp = Path(sys.argv[1]), Path(sys.argv[2])
+    root, outp, stage = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
     sel = json.loads((root / "meta" / "selection.json").read_text())
-    run(root, outp, sel["daily_eligible"], sel["intraday"], sel["crypto"])
+    run(root, outp, stage, sel, workers=int(sys.argv[4]) if len(sys.argv) > 4 else 4)

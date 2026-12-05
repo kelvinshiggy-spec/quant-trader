@@ -203,3 +203,32 @@ def crypto_panel(root: Path, tf: str) -> dict:
                    "status": "active", "shortable": False, "n_dev": n_dev, "n_hold": n_hold, "source": "alpaca_crypto",
                    "rt_cost": rt[s]}
     return {"ret": ret[keep].astype("float32"), "info": info, "excl": excl, "rt_cost": pd.Series(rt, dtype=float)}
+
+
+def hourly_equity_from_min5(root: Path) -> None:
+    """RTH 5-minute bars -> clock-hour closes (10:00 ... 16:00 ET; the 9:30-10:00 half hour is the first bucket);
+    next-hour return inside the same session only (overnight gaps excluded)."""
+    from ..chartintel.data import rth
+    info_d = json.loads((root / "meta" / "daily_info.json").read_text())
+    cols, info = {}, {}
+    for p in sorted((root / "min5").glob("*.parquet")):
+        sym = p.stem
+        d = pd.read_parquet(p)
+        d.index = pd.DatetimeIndex(d.index).tz_convert("UTC")
+        r = rth(d[["open", "high", "low", "close", "volume"]], 5)
+        if r.empty:
+            continue
+        end = (r.index + pd.Timedelta(minutes=5)).tz_convert("America/New_York")
+        bucket = end.ceil("h")
+        h = r["close"].groupby(bucket).last()
+        sess = pd.Series(h.index.date, index=h.index)
+        ret = (h.shift(-1) / h - 1.0).where(sess.shift(-1) == sess)
+        ret.index = ret.index.tz_convert("UTC")
+        cols[sym] = ret
+        rt = info_d.get(sym, {}).get("rt_cost", 6e-4)
+        info[sym] = {"category": info_d.get(sym, {}).get("category", "us_stock"), "asset_type": info_d.get(sym, {}).get("asset_type"),
+                     "status": info_d.get(sym, {}).get("status"), "shortable": info_d.get(sym, {}).get("shortable", True),
+                     "rt_cost": rt, "source": "alpaca_sip_5min_rth"}
+    R = pd.DataFrame(cols).sort_index().astype("float32")
+    R.to_parquet(root / "hourly_equity.parquet")
+    (root / "hourly_equity_info.json").write_text(json.dumps(info))

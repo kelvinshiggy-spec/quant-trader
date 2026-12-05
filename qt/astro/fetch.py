@@ -113,17 +113,37 @@ def fetch_daily(root: Path):
 
 
 def fetch_crypto(root: Path):
+    """Daily bars for every crypto USD pair; hourly bars only for pairs with development-period history (first daily
+    bar on or before 2022-06-30). Alpaca serves crypto hours in one-week pages, so later listings would cost
+    ~300 requests each for data that cannot enter stage 1 anyway."""
     cands = json.loads((root / "meta" / "universe_candidates.json").read_text())
     syms = sorted(c["symbol"] for c in cands if c["asset_class"] == "crypto")
     out = root / "crypto"
     out.mkdir(parents=True, exist_ok=True)
-    for tf, start in (("1Day", "2015-01-01"), ("1Hour", "2015-01-01")):
-        p = out / f"crypto_{tf}.parquet"
-        if p.exists():
-            continue
-        df = get_bars(CRYPTO_URL, dict(symbols=",".join(syms), timeframe=tf, start=start, end=END, limit=10000))
-        df.to_parquet(p)
-        print(tf, len(df), flush=True)
+    p = out / "crypto_1Day.parquet"
+    if not p.exists():
+        get_bars(CRYPTO_URL, dict(symbols=",".join(syms), timeframe="1Day", start="2015-01-01", end=END,
+                                  limit=10000)).to_parquet(p)
+    d = pd.read_parquet(p)
+    first = d.groupby("symbol")["t"].min()
+    hsyms = sorted(first[first <= pd.Timestamp("2022-06-30", tz="UTC")].index)
+    (out / "hourly_symbols.json").write_text(json.dumps({"hourly": hsyms,
+                                                          "skipped_no_dev_history": sorted(set(syms) - set(hsyms))}))
+    hdir = out / "hour1"
+    hdir.mkdir(exist_ok=True)
+
+    def job(s):
+        f = hdir / f"{s.replace('/', '-')}.parquet"
+        if f.exists():
+            return s, -1
+        df = get_bars(CRYPTO_URL, dict(symbols=s, timeframe="1Hour", start="2021-01-01", end=END, limit=10000))
+        df.to_parquet(f)
+        return s, len(df)
+
+    with ThreadPoolExecutor(3) as ex:
+        for s, n in ex.map(job, hsyms):
+            print("crypto 1h", s, n, flush=True)
+    pd.concat([pd.read_parquet(f) for f in sorted(hdir.glob("*.parquet"))]).to_parquet(out / "crypto_1Hour.parquet")
 
 
 def fetch_intraday(root: Path, symbols_file: Path, tf: str = "5Min", start: str = "2019-01-01", limit_n: int = 0):

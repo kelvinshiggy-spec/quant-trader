@@ -27,8 +27,9 @@ Reference series (FX, spot energy) are close-only and not tradable at Alpaca: th
 and costed with a tradable-proxy cost, and labelled "reference" in every table.
 
 Intraday subset (point-in-time liquidity, not today's winners): the 100 stocks and 40 ETFs with the highest median
-dollar volume in calendar 2017 among symbols trading then, plus every Alpaca crypto USD pair. Hourly astro tests use
-1-hour SIP bars (2018+) for all 140. Feasibility amendment (made before any intraday or technical result, because the
+dollar volume in calendar 2017 among symbols trading then, plus every Alpaca crypto USD pair. Hourly astro tests on
+equities use the 5-minute subset below aggregated to clock hours inside regular trading hours (a separate 1-hour
+download of all 140 would cost ~15,000 requests: Alpaca serves one month of hourly bars per request). Feasibility amendment (made before any intraday or technical result, because the
 free data API returns ~2,500 five-minute bars per request and shares its 200 requests/minute with the deployed bot):
 the 5-minute technical strategies run on the top 40 stocks + top 20 ETFs of the same 2017 ranking, 2019-01-01 onward.
 
@@ -37,7 +38,7 @@ the 5-minute technical strategies run on the top 40 stocks + top 20 ETFs of the 
 | Timeframe | Instruments | Development | Holdout (untouched until stage 2) |
 |---|---|---|---|
 | 1 day | all eligible equities/ETFs (2016-2026), crypto daily, reference series (from 1971 / 1986 / 1997) | start - 2022-12-31 | 2023-01-01 - 2026-12-04 |
-| 1 hour | intraday subset (RTH hours, 2018+), crypto (24/7) | start - 2022-12-31 | 2023-01-01 - 2026-12-04 |
+| 1 hour | 5-minute subset aggregated to RTH hours (2019+), crypto pairs with history before 2022-07 (24/7, 2021+) | start - 2022-12-31 | 2023-01-01 - 2026-12-04 |
 
 Multi-day horizons enter through event windows (post 1/3/5 bars, pre 1/3 bars).
 

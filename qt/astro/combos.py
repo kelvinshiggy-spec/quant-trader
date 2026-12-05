@@ -37,28 +37,66 @@ def signal_close_utc(t: pd.DataFrame) -> pd.Series:
     return out
 
 
-def astro_for_trades(t: pd.DataFrame, root: Path) -> pd.DataFrame:
-    """'st:' states at the signal bar's close; 'ev:' windows on the session calendar (US trading days, or UTC days
-    for crypto) of the signal date. Same signal set as the astro-only study (daily definitions)."""
-    H, evs, voc, brad = astro_context(root)
-    close = signal_close_utc(t)
-    S_state = sg.states_at(H, pd.DatetimeIndex(close), hourly=False, voc=voc, brad=brad)
-    S_state.index = t.index
-    from ..markettime import trading_days
+def day_calendars(root: Path):
+    """Astro signal matrices on two day calendars: US trading days (state at 21:00 UTC) and UTC days for crypto
+    (state at the 24:00 UTC close). Combos look trades up by day so that a placebo shift moves whole days, which keeps
+    the same-day clustering of trades (many instruments signal on the same date)."""
     import datetime as dt
-    days_us = pd.DatetimeIndex(trading_days(dt.date(2015, 1, 1), dt.date(2027, 1, 31)))
+    from ..markettime import trading_days
+    H, evs, voc, brad = astro_context(root)
+    days_us = pd.DatetimeIndex(trading_days(dt.date(2015, 1, 2), dt.date(2026, 12, 31)))
     cal_us = (days_us + pd.Timedelta(hours=21)).tz_localize("UTC")
-    cal_cr = pd.date_range("2015-01-01", "2027-01-31", freq="1D", tz="UTC") + pd.Timedelta(days=1)
-    E_us, E_cr = sg.event_windows(evs, cal_us), sg.event_windows(evs, cal_cr)
+    days_cr = pd.date_range("2015-01-01", "2026-12-31", freq="1D")
+    cal_cr = (days_cr + pd.Timedelta(days=1)).tz_localize("UTC")
+    S_us = sg.all_signals(H, evs, voc, brad, cal_us)
+    S_cr = sg.all_signals(H, evs, voc, brad, cal_cr)
+    return (days_us, S_us), (days_cr, S_cr[S_us.columns])
+
+
+def trade_day_index(t: pd.DataFrame, cals) -> tuple[np.ndarray, np.ndarray]:
+    """(calendar id 0=US / 1=crypto, row index in that calendar) of each trade's signal day."""
+    (days_us, _), (days_cr, _) = cals
+    close = signal_close_utc(t)
     crypto = t["symbol"].str.contains("/").to_numpy()
-    us_day = close.dt.tz_convert("America/New_York").dt.tz_localize(None).dt.normalize()
-    i_us = np.searchsorted(days_us.to_numpy(), us_day.to_numpy(), side="right") - 1
-    cr_day = close.dt.floor("D")
-    i_cr = np.searchsorted(cal_cr.to_numpy(), (cr_day + pd.Timedelta(days=1)).to_numpy(), side="left")
-    ev = np.where(crypto[:, None], E_cr.to_numpy()[np.clip(i_cr, 0, len(E_cr) - 1)],
-                  E_us.to_numpy()[np.clip(i_us, 0, len(E_us) - 1)])
-    S_ev = pd.DataFrame(ev, index=t.index, columns=E_us.columns)
-    return pd.concat([S_state, S_ev], axis=1).astype(bool)
+    us_day = close.dt.tz_convert("America/New_York").dt.tz_localize(None).dt.normalize().to_numpy()
+    i_us = np.clip(np.searchsorted(days_us.to_numpy(), us_day, side="right") - 1, 0, len(days_us) - 1)
+    cr_day = (close - pd.Timedelta(seconds=1)).dt.tz_localize(None).dt.normalize().to_numpy()
+    i_cr = np.clip(np.searchsorted(days_cr.to_numpy(), cr_day, side="right") - 1, 0, len(days_cr) - 1)
+    return crypto.astype(int), np.where(crypto, i_cr, i_us)
+
+
+def states_for(cal_id, idx, cals, shift: int = 0) -> np.ndarray:
+    out = np.zeros((len(idx), cals[0][1].shape[1]), bool)
+    for c in (0, 1):
+        m = cal_id == c
+        if m.any():
+            A = cals[c][1].to_numpy(bool)
+            out[m] = A[(idx[m] - shift) % len(A)]
+    return out
+
+
+def cluster_t(r: np.ndarray, Z: np.ndarray, day: np.ndarray):
+    """Two-sample difference (kept - dropped) with standard errors clustered by signal day (vectorised over
+    signals). Returns diff, t, kept count, kept mean."""
+    n = len(r)
+    k = Z.sum(0).astype(float)
+    zf = Z.astype(float)
+    m1 = (zf.T @ r) / np.maximum(k, 1)
+    m0 = (r.sum() - zf.T @ r) / np.maximum(n - k, 1)
+    zbar = k / n
+    codes, inv = np.unique(day, return_inverse=True)
+    from scipy import sparse
+    G = sparse.csr_matrix((np.ones(n), (inv, np.arange(n))), shape=(len(codes), n))
+    A = np.asarray(G @ (zf * r[:, None]))
+    Zc = np.asarray(G @ zf)
+    R = np.asarray(G @ r).ravel()
+    nd = np.asarray(G.sum(1)).ravel()
+    W = (A - zbar[None, :] * R[:, None]) - m0[None, :] * (Zc - zbar[None, :] * nd[:, None]) \
+        - (m1 - m0)[None, :] * (1 - zbar[None, :]) * Zc
+    var = (W ** 2).sum(0) / np.maximum(n * zbar * (1 - zbar), 1e-12) ** 2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = (m1 - m0) / np.sqrt(var)
+    return m1 - m0, t, k, m1
 
 
 def category_of(sym: str, info: dict) -> str:
@@ -139,105 +177,136 @@ def strategy_summary(T: pd.DataFrame, info: dict) -> pd.DataFrame:
     return g
 
 
-def combo_screen(T: pd.DataFrame, S: pd.DataFrame, info: dict, root: Path, out: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+def placebo_z(r: np.ndarray, Z: np.ndarray, Zp_list) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """diff = mean(kept) - mean(dropped) for kept = state on; z against the placebo-calendar distribution of the same
+    statistic (whole-day circular shifts keep same-day clustering and event frequency). Returns diff, z, k, m1."""
+    def diff_of(Zb):
+        zf = Zb.astype(np.float32)
+        k = zf.sum(0)
+        s1 = zf.T @ r.astype(np.float32)
+        m1 = s1 / np.maximum(k, 1)
+        m0 = (r.sum() - s1) / np.maximum(len(r) - k, 1)
+        return m1 - m0, k, m1
+    d, k, m1 = diff_of(Z)
+    P = np.stack([diff_of(Zp)[0] for Zp in Zp_list])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        z = (d - np.nanmean(P, 0)) / np.nanstd(P, 0, ddof=1)
+    return d, z, k, m1
+
+
+def combo_screen(T: pd.DataFrame, cals, info: dict, out: Path, n_placebo: int = 200) -> tuple[pd.DataFrame, pd.DataFrame]:
     base = T[T["run"] == "base"].reset_index(drop=True)
     base["category"] = [category_of(s, info) for s in base["symbol"]]
     base["year"] = _year(base["entry_time"])
     entry = pd.to_datetime(base["entry_time"], utc=True)
     dev = (entry < pd.Timestamp(pn.DEV_END, tz="UTC") + pd.Timedelta(days=1)).to_numpy()
     hold = (entry >= pd.Timestamp(pn.HOLD_START, tz="UTC")).to_numpy()
-    Z = S.loc[base.index].to_numpy(bool)
-    names = S.columns
+    cal_id, idx = trade_day_index(base, cals)
+    day_key = cal_id * 100000 + idx
+    names = cals[0][1].columns
+    L = len(cals[0][1])
+    rng = np.random.default_rng(11)
+    shifts_dev = rng.integers(126, L - 126, size=n_placebo)
     rows = []
     for (strat, cat), g in base[dev].groupby(["strategy_name", "category"]):
         if len(g) < 60:
             continue
-        idx = g.index.to_numpy()
+        ii = g.index.to_numpy()
         r = g["r"].to_numpy(float)
-        Zg = Z[idx]
+        Zg = states_for(cal_id[ii], idx[ii], cals)
+        Zp = [states_for(cal_id[ii], idx[ii], cals, int(k)) for k in shifts_dev]
+        d, z, k, m1 = placebo_z(r, Zg, Zp)
+        m0 = m1 - d
+        dk = day_key[ii]
+        kd_in = np.array([len(np.unique(dk[Zg[:, j]])) for j in range(Zg.shape[1])])
+        kd_out = np.array([len(np.unique(dk[~Zg[:, j]])) for j in range(Zg.shape[1])])
         for side in ("in", "out"):
-            K = Zg if side == "in" else ~Zg
-            k = K.sum(0)
-            s_kept = K.T.astype(float) @ r
-            mu_e, var_e = np.zeros(K.shape[1]), np.zeros(K.shape[1])
-            for y in np.unique(g["year"]):
-                m = (g["year"] == y).to_numpy()
-                ry = r[m]
-                Ny = len(ry)
-                ky = K[m].sum(0)
-                mu_e += ky * ry.mean()
-                if Ny > 1:
-                    var_e += ky * ry.var(ddof=1) * (Ny - ky) / (Ny - 1)
-            with np.errstate(divide="ignore", invalid="ignore"):
-                z = (s_kept - mu_e) / np.sqrt(var_e)
-                mean_kept = s_kept / k
-            p = stats.norm.sf(z)
-            ok = (k >= 30) & (k <= len(g) - 10) & np.isfinite(z)
+            kk = k if side == "in" else len(r) - k
+            mk = m1 if side == "in" else m0
+            zz = z if side == "in" else -z
+            kd = kd_in if side == "in" else kd_out
+            ok = (kk >= 30) & (kk <= len(g) - 10) & (kd >= 10) & np.isfinite(zz)
+            p = stats.norm.sf(zz)
             for j in np.nonzero(ok)[0]:
-                rows.append((strat, cat, names[j], side, int(k[j]), len(g), float(mean_kept[j]), float(r.mean()),
-                             float(z[j]), float(p[j])))
-    C = pd.DataFrame(rows, columns=["strategy", "category", "signal", "side", "kept", "n", "mean_r_kept", "mean_r_all",
-                                    "z", "p_matched_random"])
-    thr = bh_threshold(C["p_matched_random"].to_numpy()) if len(C) else 0.0
-    C["stage1"] = (C["p_matched_random"] <= thr) & (C["mean_r_kept"] > C["mean_r_all"]) & (C["mean_r_kept"] > 0)
-    # holdout
+                rows.append((strat, cat, names[j], side, int(kk[j]), int(kd[j]), len(g), float(mk[j]), float(r.mean()),
+                             float(zz[j]), float(p[j])))
+        del Zp
+    C = pd.DataFrame(rows, columns=["strategy", "category", "signal", "side", "kept", "kept_days", "n", "mean_r_kept",
+                                    "mean_r_all", "z_placebo", "p_one_sided"])
+    thr = bh_threshold(C["p_one_sided"].to_numpy()) if len(C) else 0.0
+    C["stage1"] = (C["p_one_sided"] <= thr) & (C["mean_r_kept"] > C["mean_r_all"]) & (C["mean_r_kept"] > 0)
+    # holdout: placebo-calibrated z (Bonferroni over survivors) + placebo 95th percentile of kept mean R
     x2 = T[T["run"] == "2x"].set_index(["symbol", "strategy_name", "signal_time"])["pnl"]
     surv = C[C["stage1"]]
     nsurv = max(len(surv), 1)
-    rng = np.random.default_rng(5)
     res = []
-    for _, row in surv.iterrows():
-        g = base[hold & (base["strategy_name"] == row["strategy"]).to_numpy() & (base["category"] == row["category"]).to_numpy()]
-        zc = S.loc[g.index, row["signal"]].to_numpy(bool)
-        keep = zc if row["side"] == "in" else ~zc
-        rec = dict(row)
-        kept = g[keep]
-        if len(kept) < 10:
-            rec["h_status"] = "fewer than 10 holdout trades"
-            res.append(rec)
+    col = {n: j for j, n in enumerate(names)}
+    shifts_h = rng.integers(126, L - 126, size=n_placebo)
+    for (strat, cat), sg_ in surv.groupby(["strategy", "category"]):
+        gm = hold & (base["strategy_name"] == strat).to_numpy() & (base["category"] == cat).to_numpy()
+        g = base[gm]
+        ii = g.index.to_numpy()
+        if len(g) < 20:
+            for _, row in sg_.iterrows():
+                res.append({**dict(row), "h_status": "fewer than 20 holdout trades in the group"})
             continue
         r = g["r"].to_numpy(float)
-        obs = kept["r"].mean()
-        sims = np.empty(N_DRAWS)
-        yrs = g["year"].to_numpy()
-        groups = [(r[yrs == y], int(keep[yrs == y].sum())) for y in np.unique(yrs)]
-        for i in range(N_DRAWS):
-            tot = 0.0
-            for arr, kk in groups:
-                if kk:
-                    tot += arr[rng.choice(len(arr), kk, replace=False)].sum()
-            sims[i] = tot / keep.sum()
-        k2 = list(zip(kept["symbol"], kept["strategy_name"], kept["signal_time"]))
-        net2 = float(x2.reindex(k2).fillna(0).sum())
-        yr = kept.groupby("year")["pnl"].sum()
-        rec.update(trade_perf(kept))
-        rec.update({"h_kept": int(len(kept)), "h_n": int(len(g)), "h_mean_r_kept": float(obs), "h_mean_r_all": float(r.mean()),
-                    "h_p_matched_random": float((np.sum(sims >= obs) + 1) / (N_DRAWS + 1)),
-                    "h_random_p95": float(np.quantile(sims, 0.95)), "h_net_1x": float(kept["pnl"].sum()), "h_net_2x": net2,
-                    "h_years_pos": int((yr > 0).sum()), "h_years": int(len(yr))})
-        rec["validated"] = bool(rec["h_p_matched_random"] < 0.05 / nsurv and rec["h_net_1x"] > 0 and net2 > 0
-                                and obs > r.mean() and obs > 0 and obs > rec["h_random_p95"]
-                                and rec["h_years_pos"] >= min(3, rec["h_years"]))
-        res.append(rec)
+        J = sorted({col[x] for x in sg_["signal"]})
+        jpos = {j: q for q, j in enumerate(J)}
+        Zh = states_for(cal_id[ii], idx[ii], cals)[:, J]
+        Zp = [states_for(cal_id[ii], idx[ii], cals, int(k))[:, J] for k in shifts_h]
+        d, z, k, m1 = placebo_z(r, Zh, Zp)
+        pm = np.stack([((Zq.T.astype(float) @ r) / np.maximum(Zq.sum(0), 1)) for Zq in Zp])        # placebo kept mean (in)
+        pm_out = np.stack([(((~Zq).T.astype(float) @ r) / np.maximum((~Zq).sum(0), 1)) for Zq in Zp])
+        for _, row in sg_.iterrows():
+            q = jpos[col[row["signal"]]]
+            keep = Zh[:, q] if row["side"] == "in" else ~Zh[:, q]
+            rec = dict(row)
+            if keep.sum() < 10:
+                rec["h_status"] = "fewer than 10 holdout trades"
+                res.append(rec)
+                continue
+            zz = z[q] if row["side"] == "in" else -z[q]
+            mk = r[keep].mean()
+            plc = pm[:, q] if row["side"] == "in" else pm_out[:, q]
+            kept = g[keep]
+            k2 = list(zip(kept["symbol"], kept["strategy_name"], kept["signal_time"]))
+            net2 = float(x2.reindex(k2).fillna(0).sum())
+            yr = kept.groupby("year")["pnl"].sum()
+            rec.update(trade_perf(kept))
+            rec.update({"h_kept": int(keep.sum()), "h_n": int(len(g)), "h_mean_r_kept": float(mk), "h_mean_r_all": float(r.mean()),
+                        "h_z_placebo": float(zz), "h_p_one_sided": float(stats.norm.sf(zz)),
+                        "h_placebo_p95_mean_r": float(np.nanquantile(plc, 0.95)),
+                        "h_net_1x": float(kept["pnl"].sum()), "h_net_2x": net2,
+                        "h_years_pos": int((yr > 0).sum()), "h_years": int(len(yr))})
+            rec["validated"] = bool(rec["h_p_one_sided"] < 0.05 / nsurv and rec["h_net_1x"] > 0 and net2 > 0
+                                    and mk > r.mean() and mk > 0 and mk > rec["h_placebo_p95_mean_r"]
+                                    and rec["h_years_pos"] >= min(3, rec["h_years"]))
+            res.append(rec)
+        del Zp
     R = pd.DataFrame(res)
-    C.sort_values("p_matched_random").head(1000).to_csv(out / "combos_dev_top1000.csv", index=False)
+    C.sort_values("p_one_sided").head(1000).to_csv(out / "combos_dev_top1000.csv", index=False)
+    C.groupby(["strategy", "category"]).agg(combos=("p_one_sided", "size"), nominal_p05=("p_one_sided", lambda x: float((x < 0.05).mean())),
+                                            stage1=("stage1", "sum")).reset_index().to_csv(out / "combos_by_group.csv", index=False)
     if len(R):
         R.to_csv(out / "combos_holdout.csv", index=False)
     (out / "combos_summary.json").write_text(json.dumps({
         "combos_tested": int(len(C)), "bh_threshold": thr, "stage1": int(C["stage1"].sum()),
-        "nominal_p05_share": float((C["p_matched_random"] < 0.05).mean()) if len(C) else None,
+        "nominal_p05_share": float((C["p_one_sided"] < 0.05).mean()) if len(C) else None,
+        "holdout_evaluated": int(R["h_p_one_sided"].notna().sum()) if len(R) and "h_p_one_sided" in R else 0,
+        "holdout_p05_share": float((R["h_p_one_sided"] < 0.05).mean()) if len(R) and "h_p_one_sided" in R else None,
+        "holdout_same_direction_share": float((R["h_mean_r_kept"] > R["h_mean_r_all"]).mean()) if len(R) and "h_mean_r_kept" in R else None,
         "validated": int(R["validated"].sum()) if len(R) and "validated" in R else 0}, indent=1))
     return C, R
 
 
 def main(root: Path, out: Path):
-    T = pd.read_parquet(out / "technical_trades.parquet")
+    T = pd.concat([pd.read_parquet(p) for p in sorted(out.glob("technical_trades_*.parquet"))], ignore_index=True)
     info = json.loads((root / "meta" / "daily_info.json").read_text())
     E, H, thr = tech_eval(T, out)
     strategy_summary(T, info).to_csv(out / "technical_by_strategy.csv", index=False)
-    base = T[T["run"] == "base"].reset_index(drop=True)
-    S = astro_for_trades(base, root)
-    combo_screen(T, S, info, root, out)
+    cals = day_calendars(root)
+    combo_screen(T, cals, info, out)
     print(json.dumps({"tech_pairs": len(E), "tech_stage1": int(E["stage1"].sum()),
                       "tech_validated": int(H["validated"].sum()) if len(H) and "validated" in H else 0}))
 
