@@ -77,7 +77,26 @@ def main():
     D = load_dev()
     tested = D[D['n'] > 0].copy()
     tested['p_rand'] = tested['p_rand'].fillna(1.0)
-    tested['bh_rand'] = bh(tested['p_rand'].to_numpy())
+    # global BH across cloud + Mac tests (Mac p-values < 0.01 enter as their reported cumulative counts per decade,
+    # spread evenly inside each decade; the rest > 0.01 cannot change a threshold this far below 0.01)
+    macp = []
+    mac = json.loads((OUT / 'mac_dev_digest.json').read_text()) if (OUT / 'mac_dev_digest.json').exists() else None
+    if mac:
+        cc = mac['p_rand_cumulative_counts']; lo_ = 0.0; prev = 0
+        for key in ('0', '1e-6', '1e-5', '1e-4', '1e-3', '1e-2'):
+            hi_ = float(key); c = cc[key] - prev; prev = cc[key]
+            macp += [0.0] * c if hi_ == 0 else list(np.linspace(lo_, hi_, c + 2)[1:-1])
+            lo_ = hi_
+        macp += [1.0] * (mac['n_tests'] - len(macp))
+    allp = np.r_[tested['p_rand'].to_numpy(), macp]
+    flags = bh(allp)
+    tested['bh_rand'] = flags[:len(tested)]
+    thr = float(np.max(allp[flags])) if flags.any() else 0.0
+    if mac:   # Mac rows that met the non-BH DEV rules join the candidate pool on equal terms
+        rows = pd.DataFrame(mac['kept'])
+        rows['params'] = [json.dumps(x) for x in rows['params']]
+        rows['bh_rand'] = rows['p_rand'] <= thr
+        tested = pd.concat([tested, rows], ignore_index=True)
     need = np.where(tested['yrs'] >= 6, 4, np.ceil(0.6 * tested['yrs']))
     tested['dev_pass'] = ((tested['n'] >= 100) & (tested['meanR'] > 0) & (tested['pf'] >= 1.10) &
                           (tested['t'] >= 2.0) & (tested['yrs_pos'] >= need) & tested['bh_rand'])
@@ -93,7 +112,7 @@ def main():
     Pc = Pc.sort_values('t', ascending=False).drop_duplicates('family')
     P.to_csv(OUT / 'dev_pooled.csv', index=False)
     sel = dict(
-        written_utc=pd.Timestamp.utcnow().isoformat(),
+        written_utc=pd.Timestamp.utcnow().isoformat(), bh_threshold=thr, n_tests_total=int(len(allp)),
         n_tests=int(len(tested)), n_instruments=int(tested['sym'].nunique()),
         n_dev_pass=int(tested['dev_pass'].sum()), n_dev_pass_without_bh=int(tested['dev_pass_no_bh'].sum()),
         candidates=[dict(sym=r.sym, family=r.family, cfg=r.cfg, params=json.loads(r.params), dev_t=r.t,
