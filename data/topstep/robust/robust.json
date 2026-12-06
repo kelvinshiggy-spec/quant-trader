@@ -1,0 +1,164 @@
+{
+ "note": "Robustness for the Dec 6 master brief: 10,000-path block-bootstrap Monte Carlo of the Combine plan + 1-5 account\nprogramme with cash reserve and correlated-failure statistics.\n\n    python -m qt.topstep.robust   -> data/topstep/robust/robust.json\n\nMonte Carlo: paths of 260 sessions built from 20-session blocks drawn (with replacement) from the 2017-2026 session\nhistory of the frozen champion's trades (today's MNQ $). Blocks keep streaks, volatility clusters and within-day trade\norder. It measures path luck given the historical edge; it is not new market data and cannot validate the edge.\nAccounts: the pre-registered Combine plan -> XFA 1 MNQ Standard ($2,500 cushion) on every slot, slots started one week\napart, all trading the same signal (fully correlated), $85/month per Combine + $14.50/month API, one-year horizon.\n",
+ "monte_carlo": {
+  "paths": 10000,
+  "block": 20,
+  "pass_rate": 0.482,
+  "fail_rate": 0.518,
+  "open_after_260": 0.0,
+  "pass_rate_5_95": [
+   0.461,
+   0.505
+  ],
+  "median_trading_days": 16.0,
+  "mean_trading_days": 19.1,
+  "within_1d": 0.0,
+  "within_2d": 0.0108,
+  "within_3d": 0.0143,
+  "within_5d": 0.0559,
+  "within_10d": 0.1504,
+  "within_15d": 0.2402,
+  "within_20d": 0.307
+ },
+ "accounts": {
+  "DEV 2017-22 | 1": {
+   "net_mean_yr": 3180,
+   "net_median_yr": 2963,
+   "net_per_month": 265,
+   "p_loss": 0.079,
+   "net_p10": 221,
+   "reserve_median": 386,
+   "reserve_p90": 767,
+   "funded_breaches_mean": 0.19,
+   "p_two_or_more_lost_same_day": 0.0,
+   "p_reach_all_funded_at_once": 1.0
+  },
+  "DEV 2017-22 | 2": {
+   "net_mean_yr": 6395,
+   "net_median_yr": 5928,
+   "net_per_month": 533,
+   "p_loss": 0.074,
+   "net_p10": 674,
+   "reserve_median": 655,
+   "reserve_p90": 1306,
+   "funded_breaches_mean": 0.39,
+   "p_two_or_more_lost_same_day": 0.158,
+   "p_reach_all_funded_at_once": 1.0
+  },
+  "DEV 2017-22 | 3": {
+   "net_mean_yr": 9471,
+   "net_median_yr": 8512,
+   "net_per_month": 789,
+   "p_loss": 0.074,
+   "net_p10": 1015,
+   "reserve_median": 937,
+   "reserve_p90": 1787,
+   "funded_breaches_mean": 0.58,
+   "p_two_or_more_lost_same_day": 0.197,
+   "p_reach_all_funded_at_once": 1.0
+  },
+  "DEV 2017-22 | 4": {
+   "net_mean_yr": 12433,
+   "net_median_yr": 11273,
+   "net_per_month": 1036,
+   "p_loss": 0.072,
+   "net_p10": 1430,
+   "reserve_median": 1192,
+   "reserve_p90": 2326,
+   "funded_breaches_mean": 0.77,
+   "p_two_or_more_lost_same_day": 0.216,
+   "p_reach_all_funded_at_once": 1.0
+  },
+  "DEV 2017-22 | 5": {
+   "net_mean_yr": 15277,
+   "net_median_yr": 14044,
+   "net_per_month": 1273,
+   "p_loss": 0.072,
+   "net_p10": 1762,
+   "reserve_median": 1462,
+   "reserve_p90": 2850,
+   "funded_breaches_mean": 0.97,
+   "p_two_or_more_lost_same_day": 0.23,
+   "p_reach_all_funded_at_once": 1.0
+  },
+  "CONF 2023-25 | 1": {
+   "net_mean_yr": 1491,
+   "net_median_yr": 1568,
+   "net_per_month": 124,
+   "p_loss": 0.243,
+   "net_p10": -939,
+   "reserve_median": 371,
+   "reserve_p90": 939,
+   "funded_breaches_mean": 0.32,
+   "p_two_or_more_lost_same_day": 0.0,
+   "p_reach_all_funded_at_once": 0.999
+  },
+  "CONF 2023-25 | 2": {
+   "net_mean_yr": 3075,
+   "net_median_yr": 3268,
+   "net_per_month": 256,
+   "p_loss": 0.229,
+   "net_p10": -1534,
+   "reserve_median": 626,
+   "reserve_p90": 1534,
+   "funded_breaches_mean": 0.63,
+   "p_two_or_more_lost_same_day": 0.222,
+   "p_reach_all_funded_at_once": 0.996
+  },
+  "CONF 2023-25 | 3": {
+   "net_mean_yr": 4562,
+   "net_median_yr": 4840,
+   "net_per_month": 380,
+   "p_loss": 0.218,
+   "net_p10": -2129,
+   "reserve_median": 910,
+   "reserve_p90": 2129,
+   "funded_breaches_mean": 0.94,
+   "p_two_or_more_lost_same_day": 0.299,
+   "p_reach_all_funded_at_once": 0.993
+  },
+  "CONF 2023-25 | 4": {
+   "net_mean_yr": 5952,
+   "net_median_yr": 6154,
+   "net_per_month": 496,
+   "p_loss": 0.223,
+   "net_p10": -2860,
+   "reserve_median": 1178,
+   "reserve_p90": 2860,
+   "funded_breaches_mean": 1.24,
+   "p_two_or_more_lost_same_day": 0.324,
+   "p_reach_all_funded_at_once": 0.99
+  },
+  "CONF 2023-25 | 5": {
+   "net_mean_yr": 7248,
+   "net_median_yr": 7261,
+   "net_per_month": 604,
+   "p_loss": 0.223,
+   "net_p10": -3489,
+   "reserve_median": 1516,
+   "reserve_p90": 3489,
+   "funded_breaches_mean": 1.53,
+   "p_two_or_more_lost_same_day": 0.341,
+   "p_reach_all_funded_at_once": 0.988
+  }
+ },
+ "config": {
+  "eval": {
+   "n": 3,
+   "dps": 1350,
+   "firm_dll": 1000,
+   "consec_L": 2,
+   "consec_mult": 0.5,
+   "near_x": 1000,
+   "near_n": 1
+  },
+  "funded": {
+   "n": 1,
+   "firm_dll": 1000
+  },
+  "cushion": 2500.0,
+  "cap": 4000.0,
+  "monthly": 85.0,
+  "api": 14.5
+ }
+}
