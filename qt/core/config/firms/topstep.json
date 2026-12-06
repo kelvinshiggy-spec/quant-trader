@@ -1,0 +1,149 @@
+{
+ "_note": "Topstep rules as data for qt/core/propsim.py. Read 2026-12-06 from the official help centre (help.topstep.com) unless 'verified' says otherwise. All $ are relative to the starting balance. Nothing here buys, opens or trades anything.",
+ "firm": "Topstep",
+ "read_on": "2026-12-06",
+ "sources": {
+  "combine_parameters": "https://help.topstep.com/en/articles/8284197-trading-combine-parameters (read 2026-12-06, 'updated over 2 weeks ago')",
+  "mll": "https://help.topstep.com/en/articles/8284204-what-is-the-maximum-loss-limit",
+  "pricing": "https://help.topstep.com/en/articles/14289835-topstep-pricing-and-payment-questions",
+  "xfa_parameters": "https://help.topstep.com/en/articles/8284215-express-funded-account-parameters",
+  "payouts": "https://help.topstep.com/en/articles/8284233 (Standard + Consistency paths)",
+  "api": "https://help.topstep.com/en/articles/11187768-topstepx-api-access",
+  "practice": "https://help.topstep.com/en/articles/8284134-practice-account",
+  "hours": "https://help.topstep.com/en/articles/8284206-when-and-what-products-can-i-trade",
+  "prohibited": "https://help.topstep.com/en/articles/10305426-prohibited-trading-strategies-at-topstep",
+  "live_call_up": "https://help.topstep.com/en/articles/13747178-live-funded-account-call-up-and-call-down-process",
+  "labs_static": "https://help.topstep.com/en/articles/15520357-topstep-labs"
+ },
+ "execution": {
+  "automation": {
+   "allowed": true,
+   "verified": true,
+   "quote": "Custom bots and automated strategies are allowed through the TopstepX/ProjectX API (no HFT); all trading stays subject to Topstep's Trading Guidelines."
+  },
+  "banned": [
+   "high-frequency trading",
+   "scalping algorithms that exploit simulator fills (durations of seconds, hundreds of trades a day)",
+   "tight brackets / auto-breakeven used to exploit SIM fills",
+   "full max position size directly into a scheduled major news event",
+   "orders outside the best bid/offer"
+  ],
+  "vps_or_cloud": {
+   "allowed": false,
+   "verified": true,
+   "note": "VPS, VPNs and remote servers are prohibited; orders must originate from the trader's own device. A server may store, log, backtest and show read-only dashboards."
+  },
+  "direct_api": {
+   "available": true,
+   "verified": true,
+   "price_month_usd": 14.5,
+   "price_note": "$29/month, 50% off with code 'topstep' every month, no end date",
+   "kind": "ProjectX REST + SignalR real-time hubs; language independent (Python OK), so it runs natively on macOS",
+   "sandbox": false,
+   "live_funded_allowed": false,
+   "note": "Live Funded accounts may not trade through the API: if Topstep calls the account up to Live, the bot must stop."
+  },
+  "practice_account": {
+   "available": true,
+   "verified": true,
+   "cost": "free, but only while a Trading Combine subscription is active",
+   "size": "simulated 150K, max 15 lots, one at a time, free resets",
+   "api": "the API article recommends a Practice account for testing (same endpoints)"
+  },
+  "mac_routes": [
+   {
+    "route": "Python core on Kelvin's Mac -> ProjectX REST/SignalR adapter (to build) -> TopstepX account",
+    "automation": "yes, official",
+    "cost": "API $14.50/month + an active Combine (from $49/month for 50K)",
+    "status": "official and Mac-native; adapter not built yet"
+   }
+  ]
+ },
+ "common": {
+  "flat_by_et": "16:10",
+  "flat_note": "All positions must be closed by 3:10 PM CT (4:10 PM ET) every weekday; reopen 5:00 PM CT.",
+  "microscalp_max_profit_share_le_5s": 0.5,
+  "min_hold_seconds_flag": 5,
+  "challenge_horizon_days": 250,
+  "funded_horizon_days": 250
+ },
+ "plans": {
+  "combine_150k": {
+   "plan": "Trading Combine (Standard path) + XFA Standard payouts",
+   "size": 150000,
+   "verified": true,
+   "eval": {"target": 9000, "mdd": 4500, "drawdown": "eod_trailing", "lock": 0, "dll": null,
+            "consistency": 0.55, "min_days": 2, "max_micros": 150},
+   "funded": {"mdd": 4500, "lock": 0, "dll": null, "consistency": null, "win_days": 5, "win_usd": 150,
+              "pct_of": "profit", "pct": 0.5, "caps": [5000], "min_payout": 125, "split": 0.9,
+              "post_payout_floor": 0, "max_payouts": 0,
+              "after_max_payouts": "no payout limit on the XFA; call-up to Live is at Topstep's discretion and Live accounts cannot use the API",
+              "scaling": [[0, 30]], "scaling_note": "150K XFA scaling chart is an image (unread); the first tier is at least 3 minis / 30 micros in every published version, so 1 MNQ never binds"},
+   "price_usd": 0, "monthly_usd": 199, "activation_usd": 149, "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "price_note": "Standard path $199/month until passed (or reset $199), $149 activation per XFA, API $14.50/month for the whole life of the bot. No-activation-fee path is $229/month, $0 activation."
+  },
+  "combine_150k_nofee": {
+   "plan": "Trading Combine (No Activation Fee path) + XFA Standard payouts",
+   "size": 150000,
+   "verified": true,
+   "eval": {"target": 9000, "mdd": 4500, "drawdown": "eod_trailing", "lock": 0, "dll": null,
+            "consistency": 0.55, "min_days": 2, "max_micros": 150},
+   "funded": {"mdd": 4500, "lock": 0, "dll": null, "consistency": null, "win_days": 5, "win_usd": 150,
+              "pct_of": "profit", "pct": 0.5, "caps": [5000], "min_payout": 125, "split": 0.9,
+              "post_payout_floor": 0, "max_payouts": 0, "scaling": [[0, 30]]},
+   "price_usd": 0, "monthly_usd": 229, "activation_usd": 0, "platform_monthly_usd": 14.5,
+   "price_verified": true
+  },
+  "combine_150k_consistency": {
+   "plan": "Trading Combine (Standard path) + XFA Consistency payouts",
+   "size": 150000,
+   "verified": true,
+   "eval": {"target": 9000, "mdd": 4500, "drawdown": "eod_trailing", "lock": 0, "dll": null,
+            "consistency": 0.55, "min_days": 2, "max_micros": 150},
+   "funded": {"mdd": 4500, "lock": 0, "dll": null, "consistency": 0.4, "win_days": 3, "win_usd": -1000000000,
+              "win_note": "3 trading days with at least one trade (any P&L) per payout",
+              "pct_of": "profit", "pct": 0.5, "caps": [6000], "min_payout": 125, "split": 0.9,
+              "post_payout_floor": 0, "max_payouts": 0, "scaling": [[0, 30]]},
+   "price_usd": 0, "monthly_usd": 199, "activation_usd": 149, "platform_monthly_usd": 14.5,
+   "price_verified": true
+  },
+  "combine_100k": {
+   "plan": "Trading Combine (Standard path) + XFA Standard payouts",
+   "size": 100000,
+   "verified": true,
+   "eval": {"target": 6000, "mdd": 3000, "drawdown": "eod_trailing", "lock": 0, "dll": null,
+            "consistency": 0.55, "min_days": 2, "max_micros": 100},
+   "funded": {"mdd": 3000, "lock": 0, "dll": null, "consistency": null, "win_days": 5, "win_usd": 150,
+              "pct_of": "profit", "pct": 0.5, "caps": [3000], "min_payout": 125, "split": 0.9,
+              "post_payout_floor": 0, "max_payouts": 0, "scaling": [[0, 20]]},
+   "price_usd": 0, "monthly_usd": 99, "activation_usd": 149, "platform_monthly_usd": 14.5,
+   "price_verified": true
+  },
+  "combine_50k": {
+   "plan": "Trading Combine (Standard path) + XFA Standard payouts",
+   "size": 50000,
+   "verified": true,
+   "eval": {"target": 3000, "mdd": 2000, "drawdown": "eod_trailing", "lock": 0, "dll": null,
+            "consistency": 0.55, "min_days": 2, "max_micros": 50},
+   "funded": {"mdd": 2000, "lock": 0, "dll": null, "consistency": null, "win_days": 5, "win_usd": 150,
+              "pct_of": "profit", "pct": 0.5, "caps": [2000], "min_payout": 125, "split": 0.9,
+              "post_payout_floor": 0, "max_payouts": 0, "scaling": [[0, 20]]},
+   "price_usd": 0, "monthly_usd": 49, "activation_usd": 149, "platform_monthly_usd": 14.5,
+   "price_verified": true
+  },
+  "static_150k": {
+   "plan": "Topstep Labs $150K Static Combine",
+   "size": 150000,
+   "verified": "rules from the Topstep Labs help article (read 2026-12-06); min trading days and XFA winning-day rule are not stated (assumed 2 days and 5 x $150); DLL treated as soft (day ends, account stays)",
+   "eval": {"target": 12000, "mdd": 6000, "drawdown": "static", "lock": -6000, "dll": 3000,
+            "consistency": 0.55, "min_days": 2, "max_micros": 150, "horizon_days": 63,
+            "horizon_note": "product expires 90 calendar days after purchase (~63 sessions)"},
+   "funded": {"mdd": 6000, "lock": -6000, "dll": 3000, "consistency": null, "win_days": 5, "win_usd": 150,
+              "pct_of": "profit", "pct": 0.5, "caps": [12000], "min_payout": 125, "split": 0.9,
+              "post_payout_floor": 0, "max_payouts": 0, "scaling": [[0, 30]]},
+   "price_usd": 279, "monthly_usd": 0, "activation_usd": 0, "platform_monthly_usd": 14.5,
+   "price_verified": true
+  }
+ }
+}

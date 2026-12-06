@@ -166,8 +166,9 @@ def replay(S: pd.DataFrame, plan: dict, cushion: float | None = None, step: int 
     P = S["P"].to_numpy(np.float64); W = S["W"].to_numpy(np.float64); n = len(P)
     cushion = plan["funded"]["mdd"] if cushion is None else cushion
     ce, cf = _args(plan, cushion)
-    hz = plan["common"].get("challenge_horizon_days", 250)
+    hz = int(plan["eval"].get("horizon_days") or plan["common"].get("challenge_horizon_days", 250))
     H = GATE["survival_days"]
+    fhz = 250                                                 # engine FUND_HZ
     res = []
     s0 = 0 if starts_from is None else int(np.searchsorted(np.array(S["date"]), starts_from))
     for s in range(s0, n, step):
@@ -185,8 +186,22 @@ def replay(S: pd.DataFrame, plan: dict, cushion: float | None = None, step: int 
                 r["survived_120"] = True
             else:
                 r["survived_120"] = None                     # data ended before day 120 without a failure
+        r["fees"] = fees(plan, r, n - (s + r["days"]) if st == 1 else 0, fhz)
         res.append(r)
     return summarise(res, plan, cushion)
+
+
+def fees(plan: dict, r: dict, sessions_left: int, fund_hz: int = 250) -> float:
+    """All fees one attempt costs: one-time price, monthly subscription while the evaluation runs, activation when
+    passed, and a platform/API subscription for every month the bot trades (evaluation + funded until it fails or the
+    funded horizon ends). 21 sessions = 1 month."""
+    months = lambda d: math.ceil(max(int(d), 1) / 21)
+    f = float(plan.get("price_usd") or 0.0) + float(plan.get("monthly_usd") or 0.0) * months(r["days"])
+    live = r["days"]
+    if r["status"] == "pass":
+        f += float(plan.get("activation_usd") or 0.0)
+        live += r["f_fail_day"] if r.get("f_fail_day", -1) > 0 else min(fund_hz, max(sessions_left, 0))
+    return f + float(plan.get("platform_monthly_usd") or 0.0) * months(live)
 
 
 def _wilson(k, n, z=1.645):
@@ -204,11 +219,10 @@ def summarise(res, plan, cushion) -> dict:
     F = done[done["status"] == "pass"]
     surv = F["survived_120"].dropna() if "survived_120" in F else pd.Series(dtype=float)
     paid = F["paid"] if "paid" in F else pd.Series(dtype=float)
-    fee = float(plan.get("price_usd") or 0.0)
     e_paid = float(paid.mean()) if len(paid) else 0.0
     out = {
         "plan": f"{plan['firm']} {plan['plan']} {plan['size'] // 1000}K", "key": plan["key"], "rules_read_on": plan["read_on"],
-        "price_usd": fee, "price_verified": plan.get("price_verified", False), "payout_cushion": cushion,
+        "price_usd": float(plan.get("price_usd") or 0.0), "price_verified": plan.get("price_verified", False), "payout_cushion": cushion,
         "starts": int(len(R)), "starts_scored": n, "starts_dropped_data_end": int((R["status"] == "data_end").sum()),
         "pass_rate": round(p, 3) if n else None,
         "pass_ci90_naive": _wilson(k, n),
@@ -220,8 +234,10 @@ def summarise(res, plan, cushion) -> dict:
         "expected_payout_per_funded_usd": round(e_paid, 2),
         "payout_count_mean": round(float(F["payouts"].mean()), 2) if len(F) else 0.0,
         "share_funded_with_payout": round(float((F["payouts"] > 0).mean()), 3) if len(F) else 0.0,
-        "ev_per_attempt_usd": round(p * e_paid - fee, 2) if n else None,
-        "ev_buy_until_pass_usd": round(e_paid - fee / p, 2) if n and p > 0 else None,
+        "expected_fees_per_attempt_usd": round(float(done["fees"].mean()), 2) if n else None,
+        "ev_per_attempt_usd": round(p * e_paid - float(done["fees"].mean()), 2) if n else None,
+        "ev_buy_until_pass_usd": round(e_paid - float(done["fees"].mean()) / p, 2) if n and p > 0 else None,
+        "fee_model": {k: plan.get(k) for k in ("price_usd", "monthly_usd", "activation_usd", "platform_monthly_usd")},
     }
     yrs = pd.Series([r["start"].year for r in res])
     by = (R.assign(y=yrs.values)[R["status"].isin(["pass", "fail", "open"])]
