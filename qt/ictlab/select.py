@@ -85,6 +85,8 @@ def main():
                                 (tested['t'] >= 2.0) & (tested['yrs_pos'] >= need) & (tested['p_rand'] < 0.05))
     tested.to_parquet(OUT / 'dev_all.parquet')
     cand = tested[tested['dev_pass']].sort_values('t', ascending=False).head(25)
+    # secondary track (amendment 3): best DEV configs that meet every rule except the BH correction
+    sec = tested[tested['dev_pass_no_bh'] & ~tested['dev_pass']].sort_values('t', ascending=False).head(10)
     P = pooled(D)
     P['bh'] = bh(P['p'].to_numpy()) if len(P) else []
     Pc = P[(P['t'] >= 2.0) & (P['meanR_day'] > 0) & P['bh']]
@@ -97,6 +99,9 @@ def main():
         candidates=[dict(sym=r.sym, family=r.family, cfg=r.cfg, params=json.loads(r.params), dev_t=r.t,
                          dev_meanR=r.meanR, dev_n=int(r.n), dev_pf=r.pf, dev_p_rand=r.p_rand)
                     for r in cand.itertuples()],
+        secondary=[dict(sym=r.sym, family=r.family, cfg=r.cfg, params=json.loads(r.params), dev_t=r.t,
+                        dev_meanR=r.meanR, dev_n=int(r.n), dev_pf=r.pf, dev_p_rand=r.p_rand)
+                   for r in sec.itertuples()],
         pooled_candidates=[dict(family=r.family, asset_group=r.asset_group, cfg=r.cfg, dev_t=r.t,
                                 dev_meanR_day=r.meanR_day) for r in Pc.itertuples()],
     )

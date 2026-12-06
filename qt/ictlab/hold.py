@@ -117,6 +117,24 @@ def main():
             port = pd.concat(daily, axis=1).mean(axis=1)
             t = port.mean() / (port.std(ddof=1) / np.sqrt(len(port)))
             pooled.append(dict(pc, hold_meanR_day=float(port.mean()), hold_t=float(t), days=len(port)))
+    sec = []
+    for c in sel.get('secondary', []):
+        st, df = evaluate(c['sym'], c['family'], c['params'], cache)
+        st.update(c); st['track'] = 'secondary'; sec.append(st)
+        if len(df):
+            df['sym'] = c['sym']; df['cfg'] = c['cfg']; trades.append(df)
+        print('SEC', c['sym'], c['cfg'], {k: st.get(k) for k in ('n', 'meanR', 'pf', 't', 'p_dir_2000')}, flush=True)
+    for grp in (res, sec):
+        _judge(grp)
+    out = dict(candidates=res, secondary=sec, pooled=pooled, n_pass=int(sum(r.get('pass', False) for r in res)),
+               n_pass_secondary=int(sum(r.get('pass', False) for r in sec)))
+    (OUT / 'holdout.json').write_text(json.dumps(out, indent=1, default=float))
+    if trades:
+        pd.concat(trades).to_parquet(OUT / 'holdout_trades.parquet')
+    print('PASS', out['n_pass'], 'of', len(res), '| secondary', out['n_pass_secondary'], 'of', len(sec))
+
+
+def _judge(res):
     ps = [r.get('p_dir_2000', 1.0) if r.get('n', 0) else 1.0 for r in res]
     adj = holm(ps) if ps else []
     for r, a in zip(res, adj):
@@ -126,11 +144,6 @@ def main():
         r['p_dir_holm'] = float(a)
         r['pass'] = bool(r['meanR'] > 0 and r['pf'] >= 1.10 and a < 0.05 and
                          sum(v > 0 for v in yrs.values()) >= 3 and (not r['fut_proxy'] or r['meanR_fut'] > 0))
-    out = dict(candidates=res, pooled=pooled, n_pass=int(sum(r.get('pass', False) for r in res)))
-    (OUT / 'holdout.json').write_text(json.dumps(out, indent=1, default=float))
-    if trades:
-        pd.concat(trades).to_parquet(OUT / 'holdout_trades.parquet')
-    print('PASS', out['n_pass'], 'of', len(res))
 
 
 if __name__ == '__main__':

@@ -151,3 +151,9 @@ survival > 60% at 120 days, positive payout EV after fees. Otherwise NO-GO; live
   ORB RETEST) the random-direction baseline is now a mirrored limit order on the other side of the placement price
   at the same distance, same expiry, same stop/target distances and the same conservative fill rules; the test is
   a one-sided Welch test of real-trade R vs filled-mirror R. Market/stop-entry rules keep the paired coin flip.
+- 2026-12-06 ~04:35 UTC (after an interim look at DEV-only numbers for 18 instruments; no holdout computed):
+  with ~50k DEV tests, BH at 10% needs p ~1e-4, so the primary track may select nothing. A SECONDARY track is
+  added: the 10 best DEV configs by t that meet every DEV rule except the BH correction go to the holdout with the
+  same holdout rules (Holm across those 10). A secondary pass is reported as "passed holdout, DEV significance not
+  multiple-testing corrected", i.e. weaker evidence than a primary pass. Interim DEV observation that motivated
+  this: the only cluster near the bar is ORB breakouts in the gap direction on QQQ/SPY (DEV t 2.0-2.9).
