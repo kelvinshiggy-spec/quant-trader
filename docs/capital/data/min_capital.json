@@ -1,0 +1,90 @@
+{
+ "source": "https://www.interactivebrokers.com/en/trading/margin-futures-fops.php (US residents, risk-based; stored copy 2026-10-26, read 2026-12-06)",
+ "qqq_price": 658.41,
+ "rows": [
+  {
+   "instrument": "MNQ",
+   "name": "Micro E-mini Nasdaq-100",
+   "unit": "1 contract",
+   "mnq_equiv": 1.0,
+   "margin_overnight_initial": 6405.81,
+   "margin_intraday_initial": 4484.07,
+   "dd_hist": 5058,
+   "dd95_3y_half_edge": 7607,
+   "dd99_3y_half_edge": 9440,
+   "backtest_year": 7344,
+   "half_edge_year": 3672,
+   "minimum": 15800.0,
+   "safe": 25400.0,
+   "eligible": true,
+   "safe_return_pct_half_edge": 14.5
+  },
+  {
+   "instrument": "NQ",
+   "name": "E-mini Nasdaq-100",
+   "unit": "1 contract",
+   "mnq_equiv": 10.0,
+   "margin_overnight_initial": 64058.15,
+   "margin_intraday_initial": 44840.7,
+   "dd_hist": 50581,
+   "dd95_3y_half_edge": 76068,
+   "dd99_3y_half_edge": 94395,
+   "backtest_year": 73439,
+   "half_edge_year": 36719,
+   "minimum": 158500.0,
+   "safe": 253600.0,
+   "eligible": true,
+   "safe_return_pct_half_edge": 14.5
+  },
+  {
+   "instrument": "MES",
+   "name": "Micro E-mini S&P 500",
+   "margin_overnight_initial": 3446.89,
+   "margin_intraday_initial": 2412.82,
+   "eligible": false,
+   "why": "champion is Nasdaq-only (S&P/Dow/Russell versions lost money in the Dec 6 study)"
+  },
+  {
+   "instrument": "ES",
+   "name": "E-mini S&P 500",
+   "margin_overnight_initial": 34468.875,
+   "margin_intraday_initial": 24128.21,
+   "eligible": false,
+   "why": "champion is Nasdaq-only (S&P/Dow/Russell versions lost money in the Dec 6 study)"
+  },
+  {
+   "instrument": "MYM",
+   "name": "Micro E-mini Dow",
+   "margin_overnight_initial": 1764.56,
+   "margin_intraday_initial": 1235.19,
+   "eligible": false,
+   "why": "champion is Nasdaq-only (S&P/Dow/Russell versions lost money in the Dec 6 study)"
+  },
+  {
+   "instrument": "M2K",
+   "name": "Micro E-mini Russell 2000",
+   "margin_overnight_initial": 1245.68,
+   "margin_intraday_initial": 871.976,
+   "eligible": false,
+   "why": "champion is Nasdaq-only (S&P/Dow/Russell versions lost money in the Dec 6 study)"
+  },
+  {
+   "instrument": "QQQ",
+   "name": "Invesco QQQ shares in a cash account (82 shares = 1 MNQ of P&L)",
+   "unit": "82 shares",
+   "mnq_equiv": 1.0,
+   "margin_overnight_initial": 53990,
+   "margin_intraday_initial": 53990,
+   "dd_hist": 5058,
+   "dd95_3y_half_edge": 7607,
+   "dd99_3y_half_edge": 9440,
+   "backtest_year": 7344,
+   "half_edge_year": 3672,
+   "minimum": 54000.0,
+   "safe": 108000.0,
+   "eligible": true,
+   "safe_return_pct_half_edge": 3.4,
+   "why": "cash account: no leverage and no day-trading minimum, but you pay full price for the shares. Sales settle the next day and a third of champion days have 2+ trades, so the safe size keeps half the cash free (2x notional). Small sizes are possible, but IBKR Pro charges a $0.35-$1.00 minimum per order against an average trade of ~$0.34/share (~$0.17 at half edge): below ~30 shares, costs take 20%+ of the edge. FINRA removed the $25k day-trading minimum for margin accounts (Notice 26-10, effective 2026-06-04, firms may phase in to 2027-10-20); IBKR's implementation date is not verified."
+  }
+ ]
+}

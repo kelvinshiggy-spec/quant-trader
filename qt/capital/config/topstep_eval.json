@@ -1,0 +1,21 @@
+{
+ "_note": "Topstep 50K Trading Combine profile for the capital-growth plan. Mirrors the settings of the 'Get the bot ready for Topstep 50K' thread (qt/topstep/config/topstep_bot.json on branch claude/project-thread-xuav70); if that file changes, it wins. Paper/Practice only until Kelvin authorizes.",
+ "firm": "topstep",
+ "plan_key": "combine_50k_nofee_dll",
+ "path": "No Activation Fee + $1,000 daily loss limit (chosen by Kelvin 2026-12-06)",
+ "monthly_fee_usd": 85.0,
+ "activation_fee_usd": 0.0,
+ "api_monthly_usd": 14.5,
+ "contracts": 3,
+ "instrument": "MNQ",
+ "daily_profit_stop_usd": 1350,
+ "reduce_to_contracts_after_losing_days": 2,
+ "reduced_contracts": 1,
+ "restore_after_winning_day": true,
+ "rules": {"profit_target_usd": 3000, "max_loss_limit_usd": 2000, "drawdown": "eod_trailing, locks at start balance",
+           "daily_loss_limit_usd": 1000, "consistency_best_day_share": 0.55, "min_trading_days": 2,
+           "flat_by_ct": "15:10", "max_micros": 50},
+ "rules_source": "help.topstep.com, re-read 2026-12-06 (see qt/core/config/firms/topstep.json and qt/topstep/config/topstep_rules.json)",
+ "on_fail": "buy a new Combine next session (only while the ladder has an open slot)",
+ "enabled": false
+}
