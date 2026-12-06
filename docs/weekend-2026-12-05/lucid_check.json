@@ -1,0 +1,78 @@
+{
+ "raw": {
+  "starts": 2275,
+  "pass_rate": 0.0167,
+  "fail_rate": 0.0,
+  "timeout_rate": 0.9833,
+  "median_days_to_pass": 189.5,
+  "funded_survival_120": null,
+  "payout_per_funded_after_split": 0.0,
+  "ev_per_attempt": -379.0,
+  "starts_2023_plus": 0.0492,
+  "random_direction_pass_mean": 0.0032,
+  "random_direction_pass_p95": 0.0167,
+  "bootstrap_pass_90ci": [
+   0.0,
+   0.056
+  ],
+  "mean_day_usd": 12.68,
+  "sd_day_usd": 154.2
+ },
+ "price": {
+  "starts": 2265,
+  "pass_rate": 0.313,
+  "fail_rate": 0.0322,
+  "timeout_rate": 0.6547,
+  "median_days_to_pass": 179.0,
+  "funded_survival_120": 1.0,
+  "payout_per_funded_after_split": 2155.0,
+  "ev_per_attempt": 296.0,
+  "starts_2023_plus": 0.114,
+  "random_direction_pass_mean": 0.0482,
+  "random_direction_pass_p95": 0.1618,
+  "bootstrap_pass_90ci": [
+   0.07,
+   0.407
+  ],
+  "mean_day_usd": 24.27,
+  "sd_day_usd": 286.2
+ },
+ "sigma": {
+  "starts": 2450,
+  "pass_rate": 0.5082,
+  "fail_rate": 0.4816,
+  "timeout_rate": 0.0102,
+  "median_days_to_pass": 77.0,
+  "funded_survival_120": 0.5324,
+  "payout_per_funded_after_split": 5070.0,
+  "ev_per_attempt": 2197.0,
+  "starts_2023_plus": 0.481,
+  "random_direction_pass_mean": 0.1325,
+  "random_direction_pass_p95": 0.2338,
+  "bootstrap_pass_90ci": [
+   0.264,
+   0.529
+  ],
+  "mean_day_usd": 67.49,
+  "sd_day_usd": 852.5
+ },
+ "sigma_tradedays": {
+  "starts": 2395,
+  "pass_rate": 0.6639,
+  "fail_rate": 0.2923,
+  "timeout_rate": 0.0438,
+  "median_days_to_pass": 120.0,
+  "funded_survival_120": 0.6838,
+  "payout_per_funded_after_split": 4754.0,
+  "ev_per_attempt": 2777.0,
+  "starts_2023_plus": 0.5017,
+  "random_direction_pass_mean": 0.1262,
+  "random_direction_pass_p95": 0.2591,
+  "bootstrap_pass_90ci": [
+   0.351,
+   0.698
+  ],
+  "mean_day_usd": 54.29,
+  "sd_day_usd": 625.9
+ }
+}

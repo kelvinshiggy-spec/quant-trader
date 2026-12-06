@@ -1,0 +1,284 @@
+{
+ "QQQ": {
+  "name": "QQQ",
+  "what": "TRADES",
+  "head_err": "",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 5"
+   ]
+  ]
+ },
+ "SPY": {
+  "name": "SPY",
+  "what": "TRADES",
+  "head_err": "",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 6"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 9"
+   ]
+  ]
+ },
+ "EURUSD": {
+  "name": "EURUSD",
+  "what": "MIDPOINT",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 10"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 13"
+   ]
+  ]
+ },
+ "USDJPY": {
+  "name": "USDJPY",
+  "what": "MIDPOINT",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 14"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 17"
+   ]
+  ]
+ },
+ "XAUUSD": {
+  "name": "XAUUSD",
+  "what": "MIDPOINT",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 18"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 21"
+   ]
+  ]
+ },
+ "BTC": {
+  "name": "BTC",
+  "what": "AGGTRADES",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 22"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 25"
+   ]
+  ]
+ },
+ "SPX": {
+  "name": "SPX",
+  "what": "TRADES",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 26"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 29"
+   ]
+  ]
+ },
+ "NDX": {
+  "name": "NDX",
+  "what": "TRADES",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 30"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 33"
+   ]
+  ]
+ },
+ "ES": {
+  "name": "ES",
+  "what": "TRADES",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 34"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 37"
+   ]
+  ]
+ },
+ "MES": {
+  "name": "MES",
+  "what": "TRADES",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 38"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 41"
+   ]
+  ]
+ },
+ "MGC": {
+  "name": "MGC",
+  "what": "TRADES",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 42"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 45"
+   ]
+  ]
+ },
+ "MCL": {
+  "name": "MCL",
+  "what": "TRADES",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 46"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 49"
+   ]
+  ]
+ },
+ "M6E": {
+  "name": "M6E",
+  "what": "TRADES",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 50"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 53"
+   ]
+  ]
+ },
+ "ZN": {
+  "name": "ZN",
+  "what": "TRADES",
+  "head": "None",
+  "bars_1m_2d": 0,
+  "bars_1d_1y": 0,
+  "errors": [
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 54"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:Request Timed Out"
+   ],
+   [
+    162,
+    "Historical Market Data Service error message:API historical data query cancelled: 57"
+   ]
+  ]
+ }
+}
