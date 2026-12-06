@@ -1,0 +1,252 @@
+"""Topstep bot command line (run on Kelvin's Mac only; see docs/TOPSTEP_SETUP.md).
+
+  python -m qt.topstep setup        one time: TopstepX username + API key (stored in data-local/topstep/.env, chmod 600),
+                                    pick the PRACTICE account, write data-local/topstep/bot_local.json
+  python -m qt.topstep check        read-only: login, accounts, MNQ contract, Topstep bars, latency (no orders)
+  python -m qt.topstep selftest     Practice account only: deliberately trips every safeguard and runs one real
+                                    1-MNQ round trip with a stop; writes data-local/topstep/selftest_report.json
+  python -m qt.topstep run          the bot (TOPSTEP_ORDERS=true to send orders; dry run otherwise)
+  python -m qt.topstep status       state, MLL level, today's P&L, last decisions
+  python -m qt.topstep kill         KILL switch: cancel all orders + flatten + block new entries (also: touch
+                                    data-local/topstep/KILL)
+  python -m qt.topstep unkill       clear the kill switch (owner only)
+  python -m qt.topstep mnq-check [topstep|ibkr] [START]   real MNQ bars vs the QQQ-proxy champion trades
+  python -m qt.topstep set-mll ID LEVEL   owner confirms the current MLL level shown in TopstepX (blocks until set)
+  python -m qt.topstep authorize ID KIND  owner authorizes a Combine/XFA account (after a passed self-test)
+"""
+from __future__ import annotations
+
+import datetime as dt
+import getpass
+import json
+import logging
+import os
+import sys
+import time
+from pathlib import Path
+
+from .compliance import ComplianceEngine, load_json
+from .state import AccountState
+
+ROOT = Path(os.environ.get("QT_TOPSTEP_DIR", "data-local/topstep"))
+log = logging.getLogger("topstep")
+
+
+def _env() -> dict:
+    env = dict(os.environ)
+    p = ROOT / ".env"
+    if p.exists():
+        for line in p.read_text().splitlines():
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                env.setdefault(k.strip(), v.strip())
+    return env
+
+
+def bot_config() -> dict:
+    b = load_json("topstep_bot.json")
+    p = ROOT / "bot_local.json"
+    if p.exists():
+        b.update(json.loads(p.read_text()))
+    b["authorization_file"] = str(ROOT / "AUTHORIZATION.json")
+    b["selftest_report"] = str(ROOT / "selftest_report.json")
+    return b
+
+
+def _local() -> dict:
+    p = ROOT / "bot_local.json"
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def _save_local(d: dict):
+    ROOT.mkdir(parents=True, exist_ok=True)
+    (ROOT / "bot_local.json").write_text(json.dumps(d, indent=1))
+
+
+def broker(env=None, account=None, kind=None):
+    from .broker import TopstepBroker
+    env = env or _env()
+    loc = _local()
+    return TopstepBroker(user=env.get("TOPSTEPX_USER", ""), api_key=env.get("TOPSTEPX_API_KEY", ""),
+                         account=str(account or env.get("TOPSTEPX_ACCOUNT") or loc.get("active_account", "")),
+                         declared_kind=kind or loc.get("active_kind", "practice"), env=env)
+
+
+def setup():
+    ROOT.mkdir(parents=True, exist_ok=True)
+    print("TopstepX API setup (Practice account first). Nothing is traded by this step.")
+    user = input("TopstepX / ProjectX username: ").strip()
+    key = getpass.getpass("API key (hidden): ").strip()
+    p = ROOT / ".env"
+    p.write_text(f"TOPSTEPX_USER={user}\nTOPSTEPX_API_KEY={key}\n")
+    os.chmod(p, 0o600)
+    from .broker import TopstepBroker, name_kind
+    b = TopstepBroker(user=user, api_key=key, env=_env())
+    accts = b._post("Account/search", {"onlyActiveAccounts": True}).get("accounts") or []
+    print("\nActive accounts on this login:")
+    for a in accts:
+        print(f"  id {a.get('id')}  {a.get('name')}  balance {a.get('balance')}  canTrade {a.get('canTrade')}"
+              f"  (looks like: {name_kind(a.get('name', ''))})")
+    pid = input("\nType the id of the PRACTICE account (the one named PRACTICE): ").strip()
+    row = next((a for a in accts if str(a.get("id")) == pid), None)
+    if row is None or name_kind(row.get("name", "")) not in ("practice", "unknown"):
+        sys.exit(f"{pid} is not a practice account on this login; nothing changed")
+    loc = _local()
+    loc.update(active_account=pid, active_kind="practice", allowed_kinds=["practice"],
+               account_allowlist=sorted(set(loc.get("account_allowlist", []) + [pid])))
+    _save_local(loc)
+    st = AccountState.load(pid, ROOT)
+    if st.start_balance is None:
+        st.kind, st.start_balance = "practice", float(row.get("balance") or 150000)
+        st.peak_eod = st.expected_balance = st.start_balance
+        st.save(ROOT)
+    print(f"\nSaved. Practice account {pid} allowlisted. Next: python -m qt.topstep check")
+
+
+def check():
+    t0 = time.time()
+    b = broker()
+    out = {"at": dt.datetime.now(dt.timezone.utc).isoformat(), "steps": {}}
+    try:
+        b.connect()
+        out["steps"]["login_and_account"] = {"ok": True, "account": b.account, "id": b.account_id, "kind": b.declared_kind,
+                                             "all": [(a.get("id"), a.get("name"), a.get("balance"), a.get("canTrade"))
+                                                     for a in b.accounts_raw]}
+        c = b.front()
+        out["steps"]["contract"] = {"ok": True, "id": c, "tick": b.tick, "usd_per_point": b.multiplier}
+        now = dt.datetime.now(dt.timezone.utc)
+        B = b.bars(now - dt.timedelta(days=3), now, partial=True)
+        last = B["t"].max() if len(B) else None
+        out["steps"]["topstep_bars"] = {"ok": len(B) > 0, "bars": len(B), "last_bar": str(last),
+                                        "age_s": (now - last.to_pydatetime()).total_seconds() if last is not None else None}
+        A, M = b.snapshot()
+        out["steps"]["snapshot"] = {"ok": A.balance is not None, "balance": A.balance, "position": A.position,
+                                    "can_trade": A.can_trade, "last": M.last}
+        out["steps"]["open_orders"] = {"ok": True, "n": len(b.open_orders())}
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"{type(e).__name__}: {e}"
+    out["seconds"] = round(time.time() - t0, 2)
+    ROOT.mkdir(parents=True, exist_ok=True)
+    (ROOT / "connect_report.json").write_text(json.dumps(out, indent=1, default=str))
+    print(json.dumps(out, indent=1, default=str))
+
+
+def status():
+    loc = _local()
+    e = ComplianceEngine(bot=bot_config())
+    for aid in loc.get("account_allowlist", []):
+        st = AccountState.load(aid, ROOT)
+        print(f"account {aid} ({st.kind}): start {st.start_balance} peak EOD {st.peak_eod} MLL {e.mll_level(st.kind, st)} "
+              f"day {st.day} P&L {st.day_pnl:+.2f} best day {st.best_day:.2f} trading days {st.trading_days} "
+              f"kill {st.kill_switch} suspended {st.suspended} {st.suspend_reason}")
+        for t, x in st.log[-10:]:
+            print("   ", t, x)
+
+
+def kill(on=True):
+    ROOT.mkdir(parents=True, exist_ok=True)
+    k = ROOT / "KILL"
+    loc = _local()
+    if on:
+        k.write_text(dt.datetime.now(dt.timezone.utc).isoformat())
+        for aid in loc.get("account_allowlist", []):
+            st = AccountState.load(aid, ROOT); st.kill_switch = True; st.save(ROOT)
+        try:
+            b = broker(); b.connect()
+            print("flattened:", b.flatten_all())
+        except Exception as e:  # noqa: BLE001
+            print("could not reach TopstepX to flatten; flatten in TopstepX by hand NOW:", e)
+        print("KILL switch ON: the bot will not open positions until `python -m qt.topstep unkill`.")
+    else:
+        if k.exists():
+            k.unlink()
+        for aid in loc.get("account_allowlist", []):
+            st = AccountState.load(aid, ROOT); st.kill_switch = False; st.save(ROOT)
+        print("kill switch cleared")
+
+
+def set_mll(aid, level):
+    st = AccountState.load(aid, ROOT)
+    kind = _local().get("kinds", {}).get(aid, st.kind)
+    plan = load_json("topstep_rules.json")["plans"]["50K"]
+    mdd = plan["combine"]["mll"] if kind == "combine" else plan["xfa"]["mll"]
+    st.peak_eod = float(level) + mdd       # the peak implied by the MLL level the owner reads in TopstepX
+    st.save(ROOT)
+    print(f"account {aid}: MLL level set to {level} (peak EOD {st.peak_eod})")
+
+
+def authorize(aid, kind):
+    if kind not in ("combine", "xfa"):
+        sys.exit("kind must be combine or xfa (Live accounts can never be traded by the API)")
+    rep = ROOT / "selftest_report.json"
+    if not rep.exists() or not json.loads(rep.read_text()).get("all_critical_passed"):
+        sys.exit("run `python -m qt.topstep selftest` on the Practice account first; it must pass")
+    print(f"This lets the bot trade {kind} account {aid} with the evaluation settings in topstep_bot.json.")
+    if input('Type exactly "I authorize the bot to trade this account": ').strip() != "I authorize the bot to trade this account":
+        sys.exit("not authorized")
+    who = input("Your name: ").strip()
+    (ROOT / "AUTHORIZATION.json").write_text(json.dumps({
+        "account_id": str(aid), "kind": kind, "by": who, "date": dt.date.today().isoformat(),
+        "statement": "I authorize the bot to trade this account"}, indent=1))
+    loc = _local()
+    loc.update(active_account=str(aid), active_kind=kind,
+               allowed_kinds=sorted(set(loc.get("allowed_kinds", ["practice"]) + [kind])),
+               account_allowlist=sorted(set(loc.get("account_allowlist", []) + [str(aid)])))
+    loc.setdefault("kinds", {})[str(aid)] = kind
+    _save_local(loc)
+    st = AccountState.load(str(aid), ROOT)
+    if st.start_balance is None:
+        st.kind = kind
+        st.start_balance = 50000.0 if kind == "combine" else None
+        st.peak_eod = st.start_balance
+        st.expected_balance = st.start_balance
+        st.save(ROOT)
+    print("authorized. If the account has already traded, also run set-mll with the MLL shown in TopstepX.")
+
+
+def run():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    env = _env()
+    loc = _local()
+    b = broker(env)
+    b.connect()
+    e = ComplianceEngine(bot=bot_config(), env=env)
+    st = AccountState.load(str(b.account_id), ROOT)
+    st.kind = b.declared_kind
+    contracts = int(e.bot["max_contracts"].get(st.kind, 1))
+    contracts = int(loc.get("contracts", {}).get(st.kind, e.bot.get("contracts", {}).get(st.kind, contracts)))
+    from .runner import build
+    r = build(env, b, e, st, ROOT, contracts)
+    log.info("Topstep bot on %s (%s), %d MNQ, orders %s", b.account, st.kind, contracts, r.cfg.orders)
+    while True:
+        try:
+            res = r.step()
+        except Exception as ex:  # noqa: BLE001 - connection loss etc.: log, back off, keep the stop at the broker
+            log.exception("step failed: %s", ex)
+            res = "error"
+            time.sleep(10)
+        time.sleep(5 if res == "session" else 30)
+
+
+def main():
+    a = sys.argv[1:] or ["status"]
+    cmd = a[0]
+    if cmd == "mnq-check":
+        from .mnq_check import main as mc
+        return mc(a[1:])
+    if cmd == "selftest":
+        from .selftest import main as st_main
+        return st_main()
+    fn = {"setup": setup, "check": check, "status": status, "run": run, "kill": lambda: kill(True),
+          "unkill": lambda: kill(False)}.get(cmd)
+    if fn:
+        return fn()
+    if cmd == "set-mll":
+        return set_mll(a[1], a[2])
+    if cmd == "authorize":
+        return authorize(a[1], a[2])
+    print(__doc__)
+
+
+if __name__ == "__main__":
+    main()
