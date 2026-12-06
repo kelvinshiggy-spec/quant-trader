@@ -11,6 +11,8 @@ same as the frozen backup). ORB stays research/shadow only. Choices use attempts
     1. The Practice self-test passes on TopstepX.
     2. The real-MNQ check passes its pre-registered rule. *Status 6 Dec:* thresholds met on 26 sessions
     (77.6% of proxy, PF 1.47), but that is informational only (fewer than 120 sessions); see section 2.
+    *Kelvin's decision 6 Dec 21:35 UTC:* accept it for the gate, provided the first 3-5 Practice sessions pass the
+    pre-registered forward fidelity and stop rules.
     3. 3-5 clean Practice sessions are logged.
     4. You run `authorize`.
 

@@ -58,5 +58,12 @@
  "engine": {
   "mll_room_policy": "liquidation_floor",
   "mll_buffer_usd": 150
- }
+ },
+ "amendments": [
+  {
+   "date": "2026-12-06T21:35Z",
+   "by": "Kelvin (decision card)",
+   "change": "Gate item 2 (real-MNQ check) is accepted on the 26-session TopstepX result (per-session $ 77.6% of proxy, PF 1.47), CONDITIONAL on the first 3-5 Practice forward sessions passing forward_fidelity and forward_performance_stop. Thresholds unchanged; no strategy or sizing parameter changed."
+  }
+ ]
 }
