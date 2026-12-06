@@ -55,7 +55,7 @@ def _bvc(c, v, sess):
     dp = np.diff(c, prepend=c[0])
     newsess = np.r_[True, sess[1:] != sess[:-1]]
     dp[newsess] = 0.0
-    sd = pd.Series(dp).rolling(390, min_periods=30).std().bfill().to_numpy()
+    sd = pd.Series(dp).rolling(390, min_periods=30).std().bfill().to_numpy().copy()
     sd[sd <= 0] = np.nan
     z = np.nan_to_num(dp / sd)
     from scipy.special import ndtr
@@ -80,8 +80,8 @@ def build(sym, kind, df: pd.DataFrame, taker_buy=None) -> Panel:
     sd = pd.Series(np.asarray(sess_date)[keep])
     codes, uniq = pd.factorize(sd, sort=True)
     sess = codes.astype(np.int64)
-    o, h, l, c = (df[k].to_numpy(np.float64) for k in 'ohlc')
-    v = df['v'].to_numpy(np.float64) if 'v' in df else np.zeros(len(df))
+    o, h, l, c = (df[k].to_numpy(np.float64).copy() for k in 'ohlc')
+    v = df['v'].to_numpy(np.float64).copy() if 'v' in df else np.zeros(len(df))
     has_vol = bool(np.nansum(v) > 0)
     if taker_buy is not None:
         tb = np.asarray(taker_buy)[keep].astype(np.float64)

@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 from numba import njit
 
-NCOL = 13
+NCOL = 15
 
 
 @njit(cache=True)
@@ -80,10 +80,53 @@ def record(out, k, si, i0, intrabar, d, entry, stop, tgt, flat_i, o, h, l, c, ti
     ex, xi, st, mae, mfe = _sim(i0, intrabar, d, entry, stop, tgt, flat_i, o, h, l, c, tick, slip)
     mstop = 2 * entry - stop
     mtgt = 2 * entry - tgt if tgt == tgt else np.nan
-    mex, mxi, mst, _, _ = _sim(i0, intrabar, -d, entry, mstop, mtgt, flat_i, o, h, l, c, tick, slip)
+    # Random-direction baseline must treat both directions alike. On a limit/stop-entry fill bar the order of the
+    # bar's prices is unknown and checking the opposite side would wrongly stop the mirror out on prices that
+    # happened BEFORE the fill, so both the 'symmetric' real trade and its mirror start at the next bar.
+    if intrabar:
+        if i0 + 1 <= flat_i:
+            sx, _, sst, _, _ = _sim(i0 + 1, False, d, entry, stop, tgt, flat_i, o, h, l, c, tick, slip)
+            mex, mxi, mst, _, _ = _sim(i0 + 1, False, -d, entry, mstop, mtgt, flat_i, o, h, l, c, tick, slip)
+        else:
+            sx = c[flat_i]; sst = 0; mex = c[flat_i]; mst = 0
+    else:
+        sx = ex; sst = st
+        mex, mxi, mst, _, _ = _sim(i0, intrabar, -d, entry, mstop, mtgt, flat_i, o, h, l, c, tick, slip)
     r = out[k]
     r[0] = si; r[1] = i0; r[2] = d; r[3] = entry; r[4] = stop; r[5] = ex; r[6] = xi; r[7] = st
-    r[8] = mex; r[9] = mst; r[10] = mae; r[11] = mfe; r[12] = tgt
+    r[8] = mex; r[9] = mst; r[10] = mae; r[11] = mfe; r[12] = tgt; r[13] = sx; r[14] = sst
+    return xi
+
+
+@njit(cache=True)
+def record_lim(out, k, si, i0, d, entry, stop, tgt, flat_i, et, o, h, l, c, tick, slip, place_i, exp_i, lim):
+    """Limit-order trade. The random-direction mirror is a limit order on the OTHER side of the placement price
+    (c[place_i]) at the same distance, same expiry, mirrored stop/target distances, simulated with the same
+    conservative fill rules. Mirror exit px is nan when the mirror order would not have filled."""
+    xi = record(out, k, si, i0, True, d, entry, stop, tgt, flat_i, o, h, l, c, tick, slip)
+    if xi < 0:
+        return xi
+    r = out[k]
+    stop = r[4]; tgt = r[12]
+    risk = abs(entry - stop)
+    td = (tgt - entry) * d if tgt == tgt else np.nan
+    P0 = c[place_i]
+    mlim = 2 * P0 - lim
+    md = -d
+    r[8] = np.nan; r[9] = 0.0
+    for m in range(place_i + 1, min(exp_i, flat_i) + 1):
+        if et[m] >= 930 and et[m] < 1080:
+            break
+        if (md > 0 and l[m] <= mlim - tick) or (md < 0 and h[m] >= mlim + tick):
+            me = min(o[m], mlim) if md > 0 else max(o[m], mlim)
+            ms = me - md * risk
+            mt = me + md * td if td == td else np.nan
+            ex, _, st, _, _ = _sim(m, True, md, me, ms, mt, flat_i, o, h, l, c, tick, slip)
+            # stored so that trade_frame's -d*(mex-entry) equals the mirror's own P&L md*(ex-me)
+            r[8] = entry + (ex - me)
+            r[9] = st
+            break
+    r[13] = r[5]; r[14] = r[7]
     return xi
 
 
@@ -177,8 +220,8 @@ def g_orb(et, o, h, l, c, vwap, s0, s1, ok, datr, pclose, relvol, lo, hi, L, mod
                             entry = min(o[m], edge) if d > 0 else max(o[m], edge)
                             if _filters_ok(filt, d, ordir, gapdir, entry, vwap[m - 1]):
                                 stop = _orb_stop(stopm, d, entry, orh, orl, mid, da, tick)
-                                record(out, k, si, m, True, d, entry, stop, tgt_price(d, entry, stop, tgtR), fi,
-                                       o, h, l, c, tick, slip)
+                                record_lim(out, k, si, m, d, entry, stop, tgt_price(d, entry, stop, tgtR), fi,
+                                           et, o, h, l, c, tick, slip, j, j + 60, edge)
                                 if out[k, 1] == m and out[k, 0] == si:
                                     k += 1
                             break
@@ -313,6 +356,7 @@ def g_sweep_mss(et, o, h, l, c, s0, s1, ok, pdh, pdl, onh, onl, ash, asl, loh, l
                             if d < 0 and h[q] < l[q - 2]:
                                 fv = h[q]
                         if fv == fv:
+                            plc = j
                             for m in range(j + 1, min(j + 31, fi + 1)):
                                 if et[m] >= 930:
                                     break
@@ -332,7 +376,11 @@ def g_sweep_mss(et, o, h, l, c, s0, s1, ok, pdh, pdl, onh, onl, ash, asl, loh, l
                                                 lol[si] if is24 else np.nan, 2.0)
                         else:
                             tg = tgt_price(d, entry, stop, 2.0 if tmode == 0 else 3.0)
-                        xi = record(out, k, si, i0, intrab, d, entry, stop, tg, fi, o, h, l, c, tick, slip)
+                        if intrab:
+                            xi = record_lim(out, k, si, i0, d, entry, stop, tg, fi, et, o, h, l, c, tick, slip,
+                                            j, j + 30, fv)
+                        else:
+                            xi = record(out, k, si, i0, intrab, d, entry, stop, tg, fi, o, h, l, c, tick, slip)
                         if xi >= 0:
                             k += 1; ntr += 1; nfree = xi + 1
                             j = max(j, xi)
@@ -400,7 +448,8 @@ def g_silver_bullet(et, o, h, l, c, atr, s0, s1, ok, pdh, pdl, onh, onl, ash, as
                                 tg = liq_target(d, entry, stop, pdl[si], onl[si], slo, np.nan, 2.0)
                         else:
                             tg = tgt_price(d, entry, stop, 2.0)
-                        xi = record(out, k, si, m, True, d, entry, stop, tg, fi, o, h, l, c, tick, slip)
+                        xi = record_lim(out, k, si, m, d, entry, stop, tg, fi, et, o, h, l, c, tick, slip,
+                                        j, j + (w1 - et[j]), fv)
                         if xi >= 0:
                             k += 1; nfree = xi + 1
                         break
@@ -448,9 +497,9 @@ def g_ob(et, o, h, l, c, atr, s0, s1, ok, is24, lo, hi, kz, tmode, tick, slip, o
                                 break
                             if (d > 0 and l[m] <= lim - tick) or (d < 0 and h[m] >= lim + tick):
                                 entry = min(o[m], lim) if d > 0 else max(o[m], lim)
-                                xi = record(out, k, si, m, True, d, entry, stop,
-                                            tgt_price(d, entry, stop, 2.0 if tmode == 0 else 3.0), fi,
-                                            o, h, l, c, tick, slip)
+                                xi = record_lim(out, k, si, m, d, entry, stop,
+                                                tgt_price(d, entry, stop, 2.0 if tmode == 0 else 3.0), fi,
+                                                et, o, h, l, c, tick, slip, j, j + 60, lim)
                                 if xi >= 0:
                                     k += 1; ntr += 1; j = xi
                                 break
@@ -488,9 +537,9 @@ def g_fvg(et, o, h, l, c, atr, vwap, s0, s1, ok, is24, lo, hi, kz, tmode, vwapf,
                             break
                         if (d > 0 and l[m] <= fv - tick) or (d < 0 and h[m] >= fv + tick):
                             entry = min(o[m], fv) if d > 0 else max(o[m], fv)
-                            xi = record(out, k, si, m, True, d, entry, stop,
-                                        tgt_price(d, entry, stop, 2.0 if tmode == 0 else 3.0), fi,
-                                        o, h, l, c, tick, slip)
+                            xi = record_lim(out, k, si, m, d, entry, stop,
+                                            tgt_price(d, entry, stop, 2.0 if tmode == 0 else 3.0), fi,
+                                            et, o, h, l, c, tick, slip, j, j + 30, fv)
                             if xi >= 0:
                                 k += 1; ntr += 1; j = xi
                             break
@@ -527,8 +576,10 @@ def g_ote(et, o, h, l, c, s0, s1, ok, is24, lo, hi, kz, tmode, tick, slip, out):
                 if d != 0:
                     if d > 0:
                         lo_, hi_ = lsl, h[j]
+                        lv0 = hi_ - 0.705 * (hi_ - lo_)
                     else:
                         lo_, hi_ = l[j], lsh
+                        lv0 = lo_ + 0.705 * (hi_ - lo_)
                     for m in range(j + 1, min(j + 61, fi + 1)):
                         if et[m] >= 930:
                             break
@@ -540,7 +591,8 @@ def g_ote(et, o, h, l, c, s0, s1, ok, is24, lo, hi, kz, tmode, tick, slip, out):
                             if l[m] <= lvl - tick:
                                 entry = min(o[m], lvl); stop = lo_ - tick
                                 tg = hi_ + 0.27 * rng if tmode == 0 else tgt_price(1, entry, stop, 2.0)
-                                xi = record(out, k, si, m, True, 1, entry, stop, tg, fi, o, h, l, c, tick, slip)
+                                xi = record_lim(out, k, si, m, 1, entry, stop, tg, fi, et, o, h, l, c, tick, slip,
+                                                j, j + 60, lv0)
                                 if xi >= 0:
                                     k += 1; ntr += 1; j = xi
                                 break
@@ -552,7 +604,8 @@ def g_ote(et, o, h, l, c, s0, s1, ok, is24, lo, hi, kz, tmode, tick, slip, out):
                             if h[m] >= lvl + tick:
                                 entry = max(o[m], lvl); stop = hi_ + tick
                                 tg = lo_ - 0.27 * rng if tmode == 0 else tgt_price(-1, entry, stop, 2.0)
-                                xi = record(out, k, si, m, True, -1, entry, stop, tg, fi, o, h, l, c, tick, slip)
+                                xi = record_lim(out, k, si, m, -1, entry, stop, tg, fi, et, o, h, l, c, tick, slip,
+                                                j, j + 60, lv0)
                                 if xi >= 0:
                                     k += 1; ntr += 1; j = xi
                                 break
@@ -847,7 +900,7 @@ def g_smc(et, o, h, l, c, s0, s1, ok, is24, lo, hi, tf, mode, tmode, tick, slip,
         if fi < 0:
             continue
         n = 0; key = -1; lsh = np.nan; lsl = np.nan; trend = 0
-        pend = 0; p_until = 0; lim = 0.0; pstop = 0.0; legx = 0.0; mid = 0.0; disc = False; pext = 0.0
+        pend = 0; p_until = 0; lim = 0.0; pstop = 0.0; legx = 0.0; mid = 0.0; disc = False; pext = 0.0; plc = a0
         ntr = 0; nfree = a0
         for j in range(a0, fi + 1):
             # ---- manage a pending setup on 1-min bars
@@ -859,7 +912,8 @@ def g_smc(et, o, h, l, c, s0, s1, ok, is24, lo, hi, tf, mode, tmode, tick, slip,
                     if (d > 0 and l[j] <= lim - tick) or (d < 0 and h[j] >= lim + tick):
                         entry = min(o[j], lim) if d > 0 else max(o[j], lim)
                         tg = tgt_price(d, entry, pstop, 2.0 if tmode == 0 else 3.0)
-                        xi = record(out, k, si, j, True, d, entry, pstop, tg, fi, o, h, l, c, tick, slip)
+                        xi = record_lim(out, k, si, j, d, entry, pstop, tg, fi, et, o, h, l, c, tick, slip,
+                                        plc, p_until, lim)
                         if xi >= 0:
                             k += 1; ntr += 1; nfree = xi + 1
                         pend = 0
@@ -927,7 +981,7 @@ def g_smc(et, o, h, l, c, s0, s1, ok, is24, lo, hi, tf, mode, tmode, tick, slip,
                         lim = TL[ob]; pstop = lsh + tick; mid = lsh - 0.5 * (lsh - TL[b])
                         okp = lim >= mid
                     if okp:
-                        pend = ev; p_until = j + 12 * tf
+                        pend = ev; p_until = j + 12 * tf; plc = j
             elif mode == 1 and not choch and trend != 0:
                 if ev > 0:
                     legx = TH[b]; pstop = lsl; mid = lsl + 0.5 * (TH[b] - lsl)

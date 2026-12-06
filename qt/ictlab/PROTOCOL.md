@@ -145,3 +145,9 @@ survival > 60% at 120 days, positive payout EV after fees. Otherwise NO-GO; live
   * Random-baseline p-values on DEV use the exact normal approximation of the 2,000-draw coin-flip distribution
     (mean and variance of the per-trade coin flip are known in closed form); holdout candidates get the full
     2,000 simulated draws.
+- 2026-12-06 ~04:05 UTC (found in the DEV smoke test on IWM, before any full DEV run or any holdout number):
+  the coin-flip mirror is biased for LIMIT entries (selling at the very print where a limit buy filled inherits
+  the 1-min bounce). For limit-entry rules (FVG / OB / OTE / Silver Bullet / SMC_CHOCH / SWEEP_MSS-FVG /
+  ORB RETEST) the random-direction baseline is now a mirrored limit order on the other side of the placement price
+  at the same distance, same expiry, same stop/target distances and the same conservative fill rules; the test is
+  a one-sided Welch test of real-trade R vs filled-mirror R. Market/stop-entry rules keep the paired coin flip.
