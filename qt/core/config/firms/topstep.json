@@ -13,7 +13,11 @@
   "hours": "https://help.topstep.com/en/articles/8284206-when-and-what-products-can-i-trade",
   "prohibited": "https://help.topstep.com/en/articles/10305426-prohibited-trading-strategies-at-topstep",
   "live_call_up": "https://help.topstep.com/en/articles/13747178-live-funded-account-call-up-and-call-down-process",
-  "labs_static": "https://help.topstep.com/en/articles/15520357-topstep-labs"
+  "labs_static": "https://help.topstep.com/en/articles/15520357-topstep-labs",
+  "challenges": "https://help.topstep.com/en/articles/18466040-topstep-challenges (read 2026-12-06, 'updated this week')",
+  "starter": "https://help.topstep.com/en/articles/18482122-starter-challenge",
+  "limited_500k": "https://help.topstep.com/en/articles/18515544-topstep-limited-products",
+  "marketing": "https://www.topstep.com/challenges, https://www.topstep.com/topstep-prop/ (read 2026-12-06; '$85' and '14-day' not explained on any page read)"
  },
  "execution": {
   "automation": {
@@ -72,14 +76,45 @@
    "plan": "Trading Combine (Standard path) + XFA Standard payouts",
    "size": 150000,
    "verified": true,
-   "eval": {"target": 9000, "mdd": 4500, "drawdown": "eod_trailing", "lock": 0, "dll": null,
-            "consistency": 0.55, "min_days": 2, "max_micros": 150},
-   "funded": {"mdd": 4500, "lock": 0, "dll": null, "consistency": null, "win_days": 5, "win_usd": 150,
-              "pct_of": "profit", "pct": 0.5, "caps": [5000], "min_payout": 125, "split": 0.9,
-              "post_payout_floor": 0, "max_payouts": 0,
-              "after_max_payouts": "no payout limit on the XFA; call-up to Live is at Topstep's discretion and Live accounts cannot use the API",
-              "scaling": [[0, 30]], "scaling_note": "150K XFA scaling chart is an image (unread); the first tier is at least 3 minis / 30 micros in every published version, so 1 MNQ never binds"},
-   "price_usd": 0, "monthly_usd": 199, "activation_usd": 149, "platform_monthly_usd": 14.5,
+   "eval": {
+    "target": 9000,
+    "mdd": 4500,
+    "drawdown": "eod_trailing",
+    "lock": 0,
+    "dll": null,
+    "consistency": 0.55,
+    "min_days": 2,
+    "max_micros": 150
+   },
+   "funded": {
+    "mdd": 4500,
+    "lock": 0,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 150,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     5000
+    ],
+    "min_payout": 125,
+    "split": 0.9,
+    "post_payout_floor": 0,
+    "max_payouts": 0,
+    "after_max_payouts": "no payout limit on the XFA; call-up to Live is at Topstep's discretion and Live accounts cannot use the API",
+    "scaling": [
+     [
+      0,
+      30
+     ]
+    ],
+    "scaling_note": "150K XFA scaling chart is an image (unread); the first tier is at least 3 minis / 30 micros in every published version, so 1 MNQ never binds"
+   },
+   "price_usd": 0,
+   "monthly_usd": 199,
+   "activation_usd": 149,
+   "platform_monthly_usd": 14.5,
    "price_verified": true,
    "price_note": "Standard path $199/month until passed (or reset $199), $149 activation per XFA, API $14.50/month for the whole life of the bot. No-activation-fee path is $229/month, $0 activation."
   },
@@ -87,63 +122,665 @@
    "plan": "Trading Combine (No Activation Fee path) + XFA Standard payouts",
    "size": 150000,
    "verified": true,
-   "eval": {"target": 9000, "mdd": 4500, "drawdown": "eod_trailing", "lock": 0, "dll": null,
-            "consistency": 0.55, "min_days": 2, "max_micros": 150},
-   "funded": {"mdd": 4500, "lock": 0, "dll": null, "consistency": null, "win_days": 5, "win_usd": 150,
-              "pct_of": "profit", "pct": 0.5, "caps": [5000], "min_payout": 125, "split": 0.9,
-              "post_payout_floor": 0, "max_payouts": 0, "scaling": [[0, 30]]},
-   "price_usd": 0, "monthly_usd": 229, "activation_usd": 0, "platform_monthly_usd": 14.5,
+   "eval": {
+    "target": 9000,
+    "mdd": 4500,
+    "drawdown": "eod_trailing",
+    "lock": 0,
+    "dll": null,
+    "consistency": 0.55,
+    "min_days": 2,
+    "max_micros": 150
+   },
+   "funded": {
+    "mdd": 4500,
+    "lock": 0,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 150,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     5000
+    ],
+    "min_payout": 125,
+    "split": 0.9,
+    "post_payout_floor": 0,
+    "max_payouts": 0,
+    "scaling": [
+     [
+      0,
+      30
+     ]
+    ]
+   },
+   "price_usd": 0,
+   "monthly_usd": 229,
+   "activation_usd": 0,
+   "platform_monthly_usd": 14.5,
    "price_verified": true
   },
   "combine_150k_consistency": {
    "plan": "Trading Combine (Standard path) + XFA Consistency payouts",
    "size": 150000,
    "verified": true,
-   "eval": {"target": 9000, "mdd": 4500, "drawdown": "eod_trailing", "lock": 0, "dll": null,
-            "consistency": 0.55, "min_days": 2, "max_micros": 150},
-   "funded": {"mdd": 4500, "lock": 0, "dll": null, "consistency": 0.4, "win_days": 3, "win_usd": -1000000000,
-              "win_note": "3 trading days with at least one trade (any P&L) per payout",
-              "pct_of": "profit", "pct": 0.5, "caps": [6000], "min_payout": 125, "split": 0.9,
-              "post_payout_floor": 0, "max_payouts": 0, "scaling": [[0, 30]]},
-   "price_usd": 0, "monthly_usd": 199, "activation_usd": 149, "platform_monthly_usd": 14.5,
+   "eval": {
+    "target": 9000,
+    "mdd": 4500,
+    "drawdown": "eod_trailing",
+    "lock": 0,
+    "dll": null,
+    "consistency": 0.55,
+    "min_days": 2,
+    "max_micros": 150
+   },
+   "funded": {
+    "mdd": 4500,
+    "lock": 0,
+    "dll": null,
+    "consistency": 0.4,
+    "win_days": 3,
+    "win_usd": -1000000000,
+    "win_note": "3 trading days with at least one trade (any P&L) per payout",
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     6000
+    ],
+    "min_payout": 125,
+    "split": 0.9,
+    "post_payout_floor": 0,
+    "max_payouts": 0,
+    "scaling": [
+     [
+      0,
+      30
+     ]
+    ]
+   },
+   "price_usd": 0,
+   "monthly_usd": 199,
+   "activation_usd": 149,
+   "platform_monthly_usd": 14.5,
    "price_verified": true
   },
   "combine_100k": {
    "plan": "Trading Combine (Standard path) + XFA Standard payouts",
    "size": 100000,
    "verified": true,
-   "eval": {"target": 6000, "mdd": 3000, "drawdown": "eod_trailing", "lock": 0, "dll": null,
-            "consistency": 0.55, "min_days": 2, "max_micros": 100},
-   "funded": {"mdd": 3000, "lock": 0, "dll": null, "consistency": null, "win_days": 5, "win_usd": 150,
-              "pct_of": "profit", "pct": 0.5, "caps": [3000], "min_payout": 125, "split": 0.9,
-              "post_payout_floor": 0, "max_payouts": 0, "scaling": [[0, 20]]},
-   "price_usd": 0, "monthly_usd": 99, "activation_usd": 149, "platform_monthly_usd": 14.5,
+   "eval": {
+    "target": 6000,
+    "mdd": 3000,
+    "drawdown": "eod_trailing",
+    "lock": 0,
+    "dll": null,
+    "consistency": 0.55,
+    "min_days": 2,
+    "max_micros": 100
+   },
+   "funded": {
+    "mdd": 3000,
+    "lock": 0,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 150,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     3000
+    ],
+    "min_payout": 125,
+    "split": 0.9,
+    "post_payout_floor": 0,
+    "max_payouts": 0,
+    "scaling": [
+     [
+      0,
+      20
+     ]
+    ]
+   },
+   "price_usd": 0,
+   "monthly_usd": 99,
+   "activation_usd": 149,
+   "platform_monthly_usd": 14.5,
    "price_verified": true
   },
   "combine_50k": {
    "plan": "Trading Combine (Standard path) + XFA Standard payouts",
    "size": 50000,
    "verified": true,
-   "eval": {"target": 3000, "mdd": 2000, "drawdown": "eod_trailing", "lock": 0, "dll": null,
-            "consistency": 0.55, "min_days": 2, "max_micros": 50},
-   "funded": {"mdd": 2000, "lock": 0, "dll": null, "consistency": null, "win_days": 5, "win_usd": 150,
-              "pct_of": "profit", "pct": 0.5, "caps": [2000], "min_payout": 125, "split": 0.9,
-              "post_payout_floor": 0, "max_payouts": 0, "scaling": [[0, 20]]},
-   "price_usd": 0, "monthly_usd": 49, "activation_usd": 149, "platform_monthly_usd": 14.5,
+   "eval": {
+    "target": 3000,
+    "mdd": 2000,
+    "drawdown": "eod_trailing",
+    "lock": 0,
+    "dll": null,
+    "consistency": 0.55,
+    "min_days": 2,
+    "max_micros": 50
+   },
+   "funded": {
+    "mdd": 2000,
+    "lock": 0,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 150,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     2000
+    ],
+    "min_payout": 125,
+    "split": 0.9,
+    "post_payout_floor": 0,
+    "max_payouts": 0,
+    "scaling": [
+     [
+      0,
+      20
+     ]
+    ]
+   },
+   "price_usd": 0,
+   "monthly_usd": 49,
+   "activation_usd": 149,
+   "platform_monthly_usd": 14.5,
    "price_verified": true
   },
   "static_150k": {
    "plan": "Topstep Labs $150K Static Combine",
    "size": 150000,
    "verified": "rules from the Topstep Labs help article (read 2026-12-06); min trading days and XFA winning-day rule are not stated (assumed 2 days and 5 x $150); DLL treated as soft (day ends, account stays)",
-   "eval": {"target": 12000, "mdd": 6000, "drawdown": "static", "lock": -6000, "dll": 3000,
-            "consistency": 0.55, "min_days": 2, "max_micros": 150, "horizon_days": 63,
-            "horizon_note": "product expires 90 calendar days after purchase (~63 sessions)"},
-   "funded": {"mdd": 6000, "lock": -6000, "dll": 3000, "consistency": null, "win_days": 5, "win_usd": 150,
-              "pct_of": "profit", "pct": 0.5, "caps": [12000], "min_payout": 125, "split": 0.9,
-              "post_payout_floor": 0, "max_payouts": 0, "scaling": [[0, 30]]},
-   "price_usd": 279, "monthly_usd": 0, "activation_usd": 0, "platform_monthly_usd": 14.5,
+   "eval": {
+    "target": 12000,
+    "mdd": 6000,
+    "drawdown": "static",
+    "lock": -6000,
+    "dll": 3000,
+    "consistency": 0.55,
+    "min_days": 2,
+    "max_micros": 150,
+    "horizon_days": 63,
+    "horizon_note": "product expires 90 calendar days after purchase (~63 sessions)"
+   },
+   "funded": {
+    "mdd": 6000,
+    "lock": -6000,
+    "dll": 3000,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 150,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     12000
+    ],
+    "min_payout": 125,
+    "split": 0.9,
+    "post_payout_floor": 0,
+    "max_payouts": 0,
+    "scaling": [
+     [
+      0,
+      30
+     ]
+    ]
+   },
+   "price_usd": 279,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 14.5,
    "price_verified": true
+  },
+  "challenge_starter": {
+   "type": "two_round",
+   "plan": "Topstep Challenge $100 (two rounds, fixed payout)",
+   "size": 100,
+   "verified": true,
+   "eval": {
+    "target": 100,
+    "mdd": 100,
+    "drawdown": "static",
+    "lock": -100,
+    "dll": null,
+    "consistency": null,
+    "min_days": 0,
+    "max_micros": 1,
+    "horizon_days": 63,
+    "free_resets": 2,
+    "horizon_note": "each round lasts 90 calendar days (~63 sessions)"
+   },
+   "funded": {
+    "fixed_payout": 100,
+    "split": 1.0,
+    "mdd": 100,
+    "lock": -100,
+    "dll": null,
+    "consistency": null,
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     100
+    ],
+    "min_payout": 0,
+    "post_payout_floor": 0,
+    "max_payouts": 1,
+    "scaling": null
+   },
+   "price_usd": 10,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "rules_note": "max loss static from $0, no DLL, no consistency, same target in the Payout Round, payout fixed and paid once (100%), account closes. Intraday breach assumed real-time like every Topstep MLL; min days not stated. New traders only, one per person; MNQ set to 0 during Tier 1 news."
+  },
+  "challenge_500": {
+   "type": "two_round",
+   "plan": "Topstep Challenge $500 (two rounds, fixed payout)",
+   "size": 500,
+   "verified": true,
+   "eval": {
+    "target": 500,
+    "mdd": 200,
+    "drawdown": "static",
+    "lock": -200,
+    "dll": null,
+    "consistency": null,
+    "min_days": 0,
+    "max_micros": 10,
+    "horizon_days": 63,
+    "free_resets": 0,
+    "horizon_note": "each round lasts 90 calendar days (~63 sessions)"
+   },
+   "funded": {
+    "fixed_payout": 500,
+    "split": 1.0,
+    "mdd": 200,
+    "lock": -200,
+    "dll": null,
+    "consistency": null,
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     500
+    ],
+    "min_payout": 0,
+    "post_payout_floor": 0,
+    "max_payouts": 1,
+    "scaling": null
+   },
+   "price_usd": 49,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "rules_note": "max loss static from $0, no DLL, no consistency, same target in the Payout Round, payout fixed and paid once (100%), account closes. Intraday breach assumed real-time like every Topstep MLL; min days not stated."
+  },
+  "challenge_1_5k": {
+   "type": "two_round",
+   "plan": "Topstep Challenge $1,500 (two rounds, fixed payout)",
+   "size": 1500,
+   "verified": true,
+   "eval": {
+    "target": 1500,
+    "mdd": 500,
+    "drawdown": "static",
+    "lock": -500,
+    "dll": null,
+    "consistency": null,
+    "min_days": 0,
+    "max_micros": 20,
+    "horizon_days": 63,
+    "free_resets": 0,
+    "horizon_note": "each round lasts 90 calendar days (~63 sessions)"
+   },
+   "funded": {
+    "fixed_payout": 1500,
+    "split": 1.0,
+    "mdd": 500,
+    "lock": -500,
+    "dll": null,
+    "consistency": null,
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     1500
+    ],
+    "min_payout": 0,
+    "post_payout_floor": 0,
+    "max_payouts": 1,
+    "scaling": null
+   },
+   "price_usd": 99,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "rules_note": "max loss static from $0, no DLL, no consistency, same target in the Payout Round, payout fixed and paid once (100%), account closes. Intraday breach assumed real-time like every Topstep MLL; min days not stated."
+  },
+  "challenge_3k": {
+   "type": "two_round",
+   "plan": "Topstep Challenge $3,000 (two rounds, fixed payout)",
+   "size": 3000,
+   "verified": true,
+   "eval": {
+    "target": 3000,
+    "mdd": 1000,
+    "drawdown": "static",
+    "lock": -1000,
+    "dll": null,
+    "consistency": null,
+    "min_days": 0,
+    "max_micros": 50,
+    "horizon_days": 63,
+    "free_resets": 0,
+    "horizon_note": "each round lasts 90 calendar days (~63 sessions)"
+   },
+   "funded": {
+    "fixed_payout": 3000,
+    "split": 1.0,
+    "mdd": 1000,
+    "lock": -1000,
+    "dll": null,
+    "consistency": null,
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     3000
+    ],
+    "min_payout": 0,
+    "post_payout_floor": 0,
+    "max_payouts": 1,
+    "scaling": null
+   },
+   "price_usd": 199,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "rules_note": "max loss static from $0, no DLL, no consistency, same target in the Payout Round, payout fixed and paid once (100%), account closes. Intraday breach assumed real-time like every Topstep MLL; min days not stated."
+  },
+  "challenge_6k": {
+   "type": "two_round",
+   "plan": "Topstep Challenge $6,000 (two rounds, fixed payout)",
+   "size": 6000,
+   "verified": true,
+   "eval": {
+    "target": 6000,
+    "mdd": 2000,
+    "drawdown": "static",
+    "lock": -2000,
+    "dll": null,
+    "consistency": null,
+    "min_days": 0,
+    "max_micros": 100,
+    "horizon_days": 63,
+    "free_resets": 0,
+    "horizon_note": "each round lasts 90 calendar days (~63 sessions)"
+   },
+   "funded": {
+    "fixed_payout": 6000,
+    "split": 1.0,
+    "mdd": 2000,
+    "lock": -2000,
+    "dll": null,
+    "consistency": null,
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     6000
+    ],
+    "min_payout": 0,
+    "post_payout_floor": 0,
+    "max_payouts": 1,
+    "scaling": null
+   },
+   "price_usd": 399,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "rules_note": "max loss static from $0, no DLL, no consistency, same target in the Payout Round, payout fixed and paid once (100%), account closes. Intraday breach assumed real-time like every Topstep MLL; min days not stated. help centre price $399; topstep.com/challenges showed $149 for the $6K tier (promotion?)"
+  },
+  "challenge_9k": {
+   "type": "two_round",
+   "plan": "Topstep Challenge $9,000 (two rounds, fixed payout)",
+   "size": 9000,
+   "verified": true,
+   "eval": {
+    "target": 9000,
+    "mdd": 3000,
+    "drawdown": "static",
+    "lock": -3000,
+    "dll": null,
+    "consistency": null,
+    "min_days": 0,
+    "max_micros": 150,
+    "horizon_days": 63,
+    "free_resets": 0,
+    "horizon_note": "each round lasts 90 calendar days (~63 sessions)"
+   },
+   "funded": {
+    "fixed_payout": 9000,
+    "split": 1.0,
+    "mdd": 3000,
+    "lock": -3000,
+    "dll": null,
+    "consistency": null,
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     9000
+    ],
+    "min_payout": 0,
+    "post_payout_floor": 0,
+    "max_payouts": 1,
+    "scaling": null
+   },
+   "price_usd": 599,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "rules_note": "max loss static from $0, no DLL, no consistency, same target in the Payout Round, payout fixed and paid once (100%), account closes. Intraday breach assumed real-time like every Topstep MLL; min days not stated."
+  },
+  "combine_150k_dll": {
+   "plan": "Trading Combine 150K + DLL (doubled XFA caps promo)",
+   "size": 150000,
+   "verified": true,
+   "eval": {
+    "target": 9000,
+    "mdd": 4500,
+    "drawdown": "eod_trailing",
+    "lock": 0,
+    "dll": 3000,
+    "consistency": 0.55,
+    "min_days": 2,
+    "max_micros": 150
+   },
+   "funded": {
+    "mdd": 4500,
+    "lock": 0,
+    "dll": 3000,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 150,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     10000
+    ],
+    "min_payout": 125,
+    "split": 0.9,
+    "post_payout_floor": 0,
+    "max_payouts": 0,
+    "after_max_payouts": "no payout limit on the XFA; call-up to Live is at Topstep's discretion and Live accounts cannot use the API",
+    "scaling": [
+     [
+      0,
+      30
+     ]
+    ],
+    "scaling_note": "150K XFA scaling chart is an image (unread); the first tier is at least 3 minis / 30 micros in every published version, so 1 MNQ never binds"
+   },
+   "price_usd": 0,
+   "monthly_usd": 199,
+   "activation_usd": 149,
+   "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "price_note": "Standard path $199/month until passed (or reset $199), $149 activation per XFA, API $14.50/month for the whole life of the bot. No-activation-fee path is $229/month, $0 activation.",
+   "promo_note": "Limited-time: caps double when a DLL is added at purchase (payout article, read 2026-12-06). DLL modelled soft (positions closed for the day, account stays)."
+  },
+  "combine_150k_consistency_dll": {
+   "plan": "Trading Combine 150K + DLL, Consistency payouts (the 'up to $12,000' offer)",
+   "size": 150000,
+   "verified": true,
+   "eval": {
+    "target": 9000,
+    "mdd": 4500,
+    "drawdown": "eod_trailing",
+    "lock": 0,
+    "dll": 3000,
+    "consistency": 0.55,
+    "min_days": 2,
+    "max_micros": 150
+   },
+   "funded": {
+    "mdd": 4500,
+    "lock": 0,
+    "dll": 3000,
+    "consistency": 0.4,
+    "win_days": 3,
+    "win_usd": -1000000000,
+    "win_note": "3 trading days with at least one trade (any P&L) per payout",
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     12000
+    ],
+    "min_payout": 125,
+    "split": 0.9,
+    "post_payout_floor": 0,
+    "max_payouts": 0,
+    "scaling": [
+     [
+      0,
+      30
+     ]
+    ]
+   },
+   "price_usd": 0,
+   "monthly_usd": 199,
+   "activation_usd": 149,
+   "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "promo_note": "Limited-time: caps double when a DLL is added at purchase (payout article, read 2026-12-06). DLL modelled soft (positions closed for the day, account stays)."
+  },
+  "combine_50k_nofee_dll": {
+   "plan": "Trading Combine 50K, No-Activation-Fee path + DLL ($95 - $10 = $85/month: likely the '$85' button)",
+   "size": 50000,
+   "verified": true,
+   "eval": {
+    "target": 3000,
+    "mdd": 2000,
+    "drawdown": "eod_trailing",
+    "lock": 0,
+    "dll": 1000,
+    "consistency": 0.55,
+    "min_days": 2,
+    "max_micros": 50
+   },
+   "funded": {
+    "mdd": 2000,
+    "lock": 0,
+    "dll": 1000,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 150,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     4000
+    ],
+    "min_payout": 125,
+    "split": 0.9,
+    "post_payout_floor": 0,
+    "max_payouts": 0,
+    "scaling": [
+     [
+      0,
+      20
+     ]
+    ]
+   },
+   "price_usd": 0,
+   "monthly_usd": 85,
+   "activation_usd": 0,
+   "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "price_note": "$85 = $95 No-Activation-Fee 50K minus the $10 DLL discount: my inference; the page does not say what $85 buys"
+  },
+  "limited_500k": {
+   "plan": "Limited $500K Trading Combine (Dec 2026, via marketing partner only)",
+   "size": 500000,
+   "verified": true,
+   "eval": {
+    "target": 50000,
+    "mdd": 20000,
+    "drawdown": "static",
+    "lock": -20000,
+    "dll": 10000,
+    "consistency": 0.55,
+    "min_days": 2,
+    "max_micros": 250,
+    "horizon_days": 63
+   },
+   "funded": {
+    "mdd": 20000,
+    "lock": -20000,
+    "dll": 10000,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 2000,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     50000
+    ],
+    "min_payout": 125,
+    "split": 0.9,
+    "post_payout_floor": 0,
+    "max_payouts": 0,
+    "scaling": [
+     [
+      0,
+      30
+     ]
+    ],
+    "lifetime_cap_note": "$150,000 lifetime payout cap then the account closes (not modelled; never reached here)"
+   },
+   "price_usd": 1499,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 14.5,
+   "price_verified": true,
+   "rules_note": "min days not stated (assumed 2); DLL soft"
   }
  }
 }

@@ -83,3 +83,52 @@ matches the Dec 2 comparison (65% / 106 days).
 - Topstep Labs Static Combine: minimum days and XFA winning-day rule not stated (assumed 2 days and 5 x $150).
 - Lucid prices and VPS policy (unchanged from Dec 5).
 - All results use the QQQ-proxy trade log, not real MNQ fills.
+
+
+## Every Topstep product (added 2026-12-06, from Kelvin's screenshots)
+
+Same simulator, same frozen trade log and the same frozen sizing rule (contracts = 0.15 x max loss / daily sigma, at least
+1 MNQ: 1 MNQ everywhere except 5 MNQ on the $500K). Sorted by profit per attempt after all fees (incl. API $14.50/month).
+
+| Product | MNQ contracts | Pass | Pass 90% band | Funded alive at 120 days | Paid per pass | Fees per attempt | Profit per attempt |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Topstep Combine 150K + daily loss limit (caps doubled promo) | 1 | 65.2% | 42-72% | 76% | $7,145 | $1,325 | +$3,337 |
+| Topstep Combine 150K, Standard | 1 | 65.2% | 42-72% | 76% | $7,128 | $1,325 | +$3,326 |
+| Topstep Combine 150K, no activation fee | 1 | 65.2% | 42-72% | 76% | $7,128 | $1,389 | +$3,262 |
+| Lucid Flex 150K | 1 | 63.7% | 36-68% | 69% | $4,580 | $379 | +$2,537 |
+| Topstep Combine 150K + DLL, Consistency payouts ("up to $12,000") | 1 | 65.2% | 42-72% | 77% | $5,436 | $1,330 | +$2,217 |
+| Topstep Combine 150K, Consistency payouts | 1 | 65.2% | 42-72% | 77% | $5,273 | $1,330 | +$2,110 |
+| Lucid Pro 150K | 1 | 65.1% | 42-72% | 76% | $3,556 | $365 | +$1,949 |
+| Topstep Combine 100K | 1 | 51.7% | 33-56% | 53% | $4,721 | $501 | +$1,941 |
+| Lucid Flex 100K | 1 | 50.3% | 30-53% | 56% | $3,684 | $215 | +$1,637 |
+| Topstep Limited $500K Combine ($1,499) | 5 | 5.7% | 3-13% | 86% | $42,670 | $1,549 | +$886 |
+| Topstep Combine 50K, no activation fee + DLL ($85/month) | 1 | 41.2% | 29-44% | 18% | $2,584 | $218 | +$848 |
+| Topstep Combine 50K, Standard ($49/month) | 1 | 41.3% | 27-46% | 21% | $2,498 | $196 | +$835 |
+| Lucid Flex 50K | 1 | 36.9% | 23-40% | 24% | $2,202 | $115 | +$698 |
+| Topstep Challenge $3K ($199) | 1 | 9.9% | 4-13% | n/a (one payout) | $3,000 | $222 | +$75 |
+| Topstep Labs 150K Static ($279) | 1 | 4.5% | 1-9% | 89% | $8,576 | $329 | +$57 |
+| Topstep Starter Challenge ($10) | 1 | 2.7% | 2-5% | n/a (one payout) | $100 | $24 | -$22 |
+| Topstep Challenge $1.5K ($99) | 1 | 5.8% | 3-7% | n/a (one payout) | $1,500 | $115 | -$27 |
+| Topstep Challenge $500 ($49) | 1 | 3.1% | 2-4% | n/a (one payout) | $500 | $64 | -$48 |
+| Topstep Challenge $6K ($399) | 1 | 5.7% | 2-13% | n/a (one payout) | $6,000 | $441 | -$101 |
+| Topstep Challenge $9K ($599) | 1 | 0.0% | 0-5% | n/a (one payout) | $0 | $641 | -$641 |
+
+Why the newer products lose: the bot makes about $54 a day per MNQ with $630 daily swings. The small Challenges ($10 to
+$1.5K) have loss limits of $100-$500, smaller than one normal bad day, so 94-97% of attempts bust. The large Challenges
+($6K, $9K), the Labs Static 150K and the $500K Combine have 90-day expiries, and 48-93% of attempts simply run out of
+time. Only the monthly Trading Combines (no time limit, trailing loss) suit a slow, steady strategy.
+
+Product notes (official help centre, read 2026-12-06):
+- Topstep Challenges: two rounds with the same target and a static loss limit from $0, no daily limit, no consistency,
+  90 days per round; passing both pays the target once (keep 100%) and the account closes. Prices from the help centre
+  ($6K is $399 there; topstep.com showed $149, maybe a promotion). Bot/API use on Challenges is not stated.
+- Starter Challenge $10: $100 target twice, $100 loss limit, 1 micro, 2 free resets, new customers only; MNQ is blocked
+  during Tier 1 news.
+- "$85, payouts up to $12,000": no page says what $85 buys. $85 matches the 50K No-Activation-Fee Combine ($95) minus
+  the $10 daily-loss-limit discount (my inference). "Up to $12,000" matches the 150K Consistency payout cap ($6,000),
+  doubled by the current offer for accounts that add a daily loss limit. Both are modelled above.
+- 14-day product: not found on any Topstep page read; not modelled.
+- Limited $500K Combine ($1,499, Dec 2026, only via a marketing partner): $50K target, $20K static loss, $10K daily
+  limit, 90 days; funded payouts need 5 days of $2,000+.
+- The TikTok challenge-sizing idea is being tested in the ICT/ORB thread; its sizing rule and any surviving strategies
+  will be run through these same plans when that thread hands them over.

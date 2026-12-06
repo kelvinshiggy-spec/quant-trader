@@ -89,3 +89,18 @@ def test_evaluate_runs_end_to_end_and_gate_is_strict():
     assert o["gate"]["verdict"] in ("GO (paper only)", "NO-GO")
     assert set(o["gate"]["checks"]) >= {"pass_rate_gt_50pct", "beats_random_p_lt_0_05", "funded_survival_120d_gt_60pct",
                                         "payout_ev_positive"}
+
+
+def test_two_round_challenge_and_frozen_sizing():
+    import datetime as dt
+    import pandas as pd
+    from qt.core.propsim import contracts_for, load_plan, replay
+    plan = load_plan("topstep", "challenge_3k")
+    days = pd.bdate_range("2024-01-01", periods=40).date
+    S = pd.DataFrame(dict(date=days, P=[400.0] * 40, W=[0.0] * 40, n=[1] * 40))
+    r = replay(S, plan, starts_from=dt.date(2024, 1, 1))
+    first = r["pass_rate_by_start_year"][2024]
+    assert first > 0 and r["round1_pass_rate"] >= r["pass_rate"]
+    assert r["expected_payout_per_funded_usd"] == 3000.0          # fixed payout, keep 100%
+    assert contracts_for(load_plan("topstep", "limited_500k"), 646) == 5
+    assert contracts_for(load_plan("topstep", "combine_150k"), 646) == 1
