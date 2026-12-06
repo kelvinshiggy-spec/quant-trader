@@ -9,7 +9,8 @@ same as the frozen backup). ORB stays research/shadow only. Choices use attempts
 - **GO** for Practice: connect, run the safeguard self-test, then forward sessions on the Practice account.
 - **NO-GO** today for the paid Combine. It becomes a conditional GO only after all of these:
     1. The Practice self-test passes on TopstepX.
-    2. The real-MNQ check passes its pre-registered rule.
+    2. The real-MNQ check passes its pre-registered rule. *Status 6 Dec:* thresholds met on 26 sessions
+    (77.6% of proxy, PF 1.47), but that is informational only (fewer than 120 sessions); see section 2.
     3. 3-5 clean Practice sessions are logged.
     4. You run `authorize`.
 
@@ -46,8 +47,28 @@ The cloud has no route to free MNQ minute data, and paid data is out of budget, 
 - **Backtest:** `python -m qt.topstep real-backtest` runs the frozen champion on **MNQ's own bars** (signals, stops,
     targets and fills all from MNQ), then the Topstep simulators. When fed QQQ bars, the same pipeline reproduces the
     frozen QQQ trade log exactly (61/61 trades, P&L r = 0.99999).
-- **Status:** no real-MNQ result yet. The only real-MNQ evidence so far is the Dec 6 Yahoo check (49 trades, real $
-    = 0.875 x proxy), which is why the haircut sensitivity is kept.
+- **Result (run on Kelvin's Mac, 6 Dec 19:36 UTC):** TopstepX served 1-minute MNQ only back to 7 Oct 2026, giving
+    26 sessions (7 Oct to 4 Dec). Yahoo gave 1m from 8 Nov and 5m from 8 Oct. The IBKR download timed out on the
+    weekend and was stopped.
+
+    | Same 26 sessions | Real MNQ bars | QQQ proxy |
+    |---|---|---|
+    | Trades | 31 | 31 |
+    | Days traded | 18 | 18 |
+    | Same first direction | 100% | |
+    | Total $ (1 MNQ) | +$2,027 | +$2,613 (today's $) |
+    | Per session | $77.9 | $100.5 |
+    | Win rate / profit factor | 48.4% / 1.47 | |
+    | Worst / best day | -$704 / +$1,963 | |
+
+- **Judged against the pre-registered rule:** real per-session $ is 77.6% of the proxy (rule: at least 50%), and the
+    profit factor is 1.47 (rule: above 1.0). Both thresholds are met. But only 26 sessions exist, below the 120 the
+    rule requires, so the result is **informational only, not a formal pass**. It agrees with the earlier Yahoo check
+    (49 trades, real $ = 0.875 x proxy). With 26 sessions the 77.6% ratio is too noisy to replace the 0.875 haircut.
+    Nothing was tuned on it, and the Topstep simulators were not run because there are fewer than 60 sessions.
+- **Why a formal pass isn't possible right now:** free real-MNQ minute history reachable today covers about 2 months.
+    Longer history needs IBKR permissions for expired futures, which may need a paid data subscription (outside
+    the $0 budget).
 
 ## 3. Why 1 MNQ passes ~80% and 3 MNQ ~40%
 Topstep's barriers are fixed dollars: +$3,000 to pass and a $2,000 trailing loss limit. With n contracts, the daily
