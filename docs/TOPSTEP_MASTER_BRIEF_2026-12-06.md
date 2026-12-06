@@ -30,8 +30,18 @@ Kinds of evidence, kept apart throughout:
 - **Verified from the bot's own output:** 31 trades, +$2,027 at 1 MNQ after $1.24/trade, PF 1.47, win rate 48.4%,
     worst day -$704, best day +$1,963.
 - **Proxy on the same sessions:** 31 trades, same first direction on all 18 traded days, $2,613 in today's dollars.
-- **Why real is lower (-$586):** see section 4. The trade-by-trade decomposition prints on your Mac
-    (`python -m qt.topstep replay`). REAL_VS_PROXY_PENDING
+- **Why real is lower (-$586):** the trade-by-trade match on Kelvin's Mac (`replay`, 6 Dec 21:52 UTC) splits it
+    into three parts. Commissions are not the cause: $38 on both sides.
+
+    | Group | Trades | Real MNQ | Proxy | Difference |
+    |---|---|---|---|---|
+    | Same entry and exit minute | 22 | $816 | $914 | -$98 (price path and fill prices: MNQ vs scaled QQQ) |
+    | Different entry or exit minute | 8 | $853 | $1,690 | -$837 (MNQ's own bars hit a stop, target or signal at another time) |
+    | Trade on one side only | 1 + 1 | $358 | $9 | +$349 |
+
+    The main cause is the data, not execution assumptions or costs. MNQ futures and QQQ do not follow exactly the same
+    intraday path, so 8 of 31 trades left at a different minute. The real-MNQ run uses MNQ's own bars, so it is the
+    better estimate. Slippage is modelled identically in both and cannot be measured until forward fills exist.
 
 ## 2. Rules verified today (help.topstep.com)
 The rule engines (`qt/topstep/config/topstep_rules.json`, `compliance.py`) are per account kind: Combine, Express
@@ -64,7 +74,44 @@ Re-read today:
 - The DLL ends the day without failing the account.
 - The target is max($3,000, best day / 0.55), with at least 2 trading days.
 
-**Real MNQ, from 7 Oct 2026:** REAL_REPLAY_PENDING
+**Real MNQ, first start 7 Oct 2026** (output on Kelvin's Mac, `data-local/topstep/replay_real.json`):
+
+| Size | Result | When | Trading days | Net $ | Worst day | Reason |
+|---|---|---|---|---|---|---|
+| 1 MNQ | not finished | - | 18 | +2,027 | -704 | data ended at 68% of the target; never near the MLL |
+| 2 MNQ | not finished | - | - | about +4,050 | -1,000 (DLL) | the +$3,926 best day raised the target to about $7,140 (consistency) |
+| 3 MNQ | FAILED | 4 Nov 10:00 ET | 6 | -1,377 | -1,000 | MLL touched intraday (open loss -$626 on top of earlier losses) |
+| 4 MNQ | FAILED | 2 Nov 10:30 ET | 3 | -1,169 | -1,000 | MLL touched intraday |
+| 5 MNQ | FAILED | 2 Nov 10:30 ET | 3 | -961 | -1,000 | MLL touched intraday |
+| 6 MNQ | FAILED | 2 Nov 10:30 ET | 3 | -753 | -1,000 | MLL touched intraday |
+| 7-10 MNQ | FAILED | 30 Oct 10:30 ET | 2 | -546 to 0 | -2,000 to -2,078 | MLL touched intraday |
+| Adaptive plan | FAILED | 17 Nov 11:00 ET | 12 | -785 | -1,000 | MLL touched intraday (3 MNQ, open loss -$1,084) |
+
+Rows are from a photo of the Terminal. The 1 and 2 MNQ rows were partly cut off, so their "not finished" outcome
+comes from the summary and totals.
+
+**Every start date inside these 43 business days:**
+- No size passed; the window is too short.
+- 1 MNQ never failed.
+- 2 MNQ failed 2% of starts.
+- 3-10 MNQ failed 72-98% of starts.
+- The adaptive plan failed 16% of starts; the rest were still open when the data ended.
+
+**Reading:** late October to mid-November 2026 was a losing stretch for the champion. On real MNQ it would have ended
+any Combine started on 7 Oct at 3 MNQ or more, including the adaptive plan. 1 MNQ would have survived and been
+68% of the way to the target. This is one draw from the roughly 50% of adaptive attempts that fail. It does not
+change the pre-registered plan (no tuning on this data).
+
+**Chained attempts:** fail, reset, start again, on proxy starts. This is what decides the plan:
+
+| Plan | Funded within about 2 years | Median sessions to funded | Mean attempts | Mean Combine fees |
+|---|---|---|---|---|
+| 1 MNQ, DEV / CONF | 97% / 88% | 97 / 93 | 1.1 | $476 / $571 |
+| Adaptive, DEV / CONF | 100% / 99% | 47 / 46 | 1.8-2.0 | $298 / $358 |
+
+The adaptive plan fails more single attempts, but it reaches a funded account about twice as fast and more cheaply,
+even after resets. That is why it stays the plan. 1 MNQ remains the choice if you would rather avoid individual
+failures than save time and fees.
 
 **Proxy, every start date 2016-2026 (about 2,700 attempts per size):**
 
@@ -205,7 +252,10 @@ Accounts multiply both profit and loss, because the trades are identical. Expans
 - maximum 5.
 
 ## 8. Answers to the 20 questions
-1. **Did the $2,027 strategy pass at any size?** REAL_Q1_PENDING
+1. **Did the $2,027 strategy pass at any size?** No, not in 26 sessions.
+    - 1 MNQ reached 68% of the target without risk to the account.
+    - 2 MNQ's big day triggered the consistency rule.
+    - 3-10 MNQ and the adaptive plan all touched the MLL (30 Oct-17 Nov).
 2. **Rule breaches:** none in compliant sizes; MLL touches at larger sizes are listed in the replay.
 3. **What prevented passing:** see section 4. Mainly the barrier-to-size problem, plus too little time in a
     26-session sample.
