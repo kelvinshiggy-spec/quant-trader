@@ -38,6 +38,7 @@ class AccountState:
     suspended: bool = False
     suspend_reason: str = ""
     payouts: int = 0
+    last_payout_date: str | None = None
     eod: list = field(default_factory=list)          # [(date, balance)]
     log: list = field(default_factory=list)          # last 200 compliance decisions / events
 

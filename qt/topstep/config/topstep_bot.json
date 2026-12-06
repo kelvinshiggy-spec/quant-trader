@@ -52,7 +52,7 @@
  "mll_buffer_usd": 150,
  "min_room_risk_multiple": 1.25,
  "dll_buffer_usd": 50,
- "aggregate_risk_usd": 3000,
+ "aggregate_risk_usd": 6000,
  "contracts": {
   "practice": 1,
   "combine": 3,
@@ -64,5 +64,13 @@
   "_note": "evaluation pick (DEV-chosen): after 2 losing days in a row trade floor(3 x 0.5) = 1 MNQ until a winning day"
  },
  "funded_payout_cushion_usd": 2500,
- "funded_payout_path": "standard"
+ "funded_payout_path": "standard",
+ "fleet_max_total_contracts": 15,
+ "mll_room_policy": "liquidation_floor",
+ "near_target_taper": {
+  "combine": {
+   "within_usd": 1000,
+   "contracts": 1
+  }
+ }
 }

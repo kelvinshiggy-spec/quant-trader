@@ -53,6 +53,7 @@ class Account:
     balance_at: dt.datetime | None = None
     position: int = 0                # signed contracts held now (broker)
     avg_px: float | None = None
+    fresh: bool = True               # peers only: False when the peer's published snapshot is missing or stale
 
 
 @dataclass
@@ -123,8 +124,9 @@ class ComplianceEngine:
         if kind == "practice":
             return 150
         if kind == "xfa":
-            cap = 0
-            for lvl, n in p["xfa"]["scaling_micros"]:
+            tiers = p["xfa"]["scaling_micros"]
+            cap = tiers[0][1]                 # the first tier applies from the start, also below it (account in loss)
+            for lvl, n in tiers:
                 if balance >= lvl:
                     cap = n
             return int(cap)
@@ -195,6 +197,9 @@ class ComplianceEngine:
         if acct.kind == "practice":
             return True, "practice account allowlisted"
         auth = Path(self.bot.get("authorization_file", "data-local/topstep/AUTHORIZATION.json"))
+        per = auth.with_name(f"AUTHORIZATION_{acct.id}.json")
+        if per.exists():
+            auth = per
         try:
             a = json.loads(auth.read_text())
         except (OSError, ValueError):
@@ -206,11 +211,14 @@ class ComplianceEngine:
         st_path = Path(self.bot.get("selftest_report", "data-local/topstep/selftest_report.json"))
         try:
             r = json.loads(st_path.read_text())
-            age = ((now or dt.datetime.now(dt.timezone.utc)).date() - dt.date.fromisoformat(r["date"])).days
-        except (OSError, ValueError, KeyError):
+            # the self-test must have passed within N days before the owner's authorization (the authorization then
+            # stands until revoked; re-run the self-test and re-authorize after any code or rules change)
+            age = (dt.date.fromisoformat(a.get("date")) - dt.date.fromisoformat(r["date"])).days
+        except (OSError, ValueError, KeyError, TypeError):
             return False, "no Practice safeguard self-test report"
         if not r.get("all_critical_passed") or age > int(self.bot.get("selftest_max_age_days", 7)):
-            return False, f"Practice self-test not passed in the last {self.bot.get('selftest_max_age_days', 7)} days"
+            return False, (f"Practice self-test not passed within {self.bot.get('selftest_max_age_days', 7)} days "
+                           "before the authorization")
         return True, f"owner authorized {acct.kind} {acct.id} on {a.get('date')}"
 
     # ---------------------------------------------------------------- main check
@@ -321,9 +329,15 @@ class ComplianceEngine:
         need(mll is not None, "mll_known", "MLL level unknown (no EOD history): confirm it with `qt.topstep.connect set-mll`")
         if mll is not None and acct.balance is not None:
             room = acct.balance - mll - float(self.bot.get("mll_buffer_usd", 150))
-            need(eff <= room, "mll_room", f"worst loss ${eff:.0f} > room to MLL ${room:.0f}")
-            need(room >= float(self.bot.get("min_room_risk_multiple", 1.25)) * eff, "mll_room_multiple",
-                 f"room ${room:.0f} < {self.bot.get('min_room_risk_multiple', 1.25)}x worst loss ${eff:.0f}")
+            if self.bot.get("mll_room_policy", "liquidation_floor") == "strict":
+                need(eff <= room, "mll_room", f"worst loss ${eff:.0f} > room to MLL ${room:.0f}")
+                need(room >= float(self.bot.get("min_room_risk_multiple", 1.25)) * eff, "mll_room_multiple",
+                     f"room ${room:.0f} < {self.bot.get('min_room_risk_multiple', 1.25)}x worst loss ${eff:.0f}")
+            else:
+                # Topstep liquidates at the MLL, which caps any loss at the room left; a trade whose stop lies beyond
+                # the MLL is allowed (freezing the account instead ends it just the same, see the Dec 6 follow-up
+                # study), but never within mll_buffer_usd of the MLL
+                need(room > 0, "mll_room", f"balance within ${self.bot.get('mll_buffer_usd', 150)} of the MLL")
         dps = self.bot.get("daily_profit_stop_usd", {}).get(acct.kind)
         need(not dps or day < dps, "daily_profit_stop", f"day already +${day:.0f}")
         if acct.kind == "combine":
@@ -341,6 +355,8 @@ class ComplianceEngine:
         for a2, s2 in others:
             if a2.id == acct.id:
                 continue
+            need(a2.fresh, f"peer_fresh_{a2.id}", f"no fresh position report from account {a2.id}: cannot rule out "
+                 "hedging / aggregate risk")
             need(not (a2.position and (a2.position > 0) != (o.side > 0)), f"no_hedge_vs_{a2.id}",
                  f"opposite position in account {a2.id} (cross-account hedging is prohibited)")
             agg += s2.open_risk_usd

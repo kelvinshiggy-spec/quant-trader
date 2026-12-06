@@ -11,6 +11,9 @@
                                     data-local/topstep/KILL)
   python -m qt.topstep unkill       clear the kill switch (owner only)
   python -m qt.topstep mnq-check [topstep|ibkr] [START]   real MNQ bars vs the QQQ-proxy champion trades
+  python -m qt.topstep mnq-history [topstep yahoo ibkr]   download free real MNQ minute history (Mac only)
+  python -m qt.topstep real-backtest [FILE]               frozen champion on MNQ's own bars + Topstep sims
+  python -m qt.topstep fleet status|run|kill|unkill       five-account launcher (one process per account + monitor)
   python -m qt.topstep set-mll ID LEVEL   owner confirms the current MLL level shown in TopstepX (blocks until set)
   python -m qt.topstep authorize ID KIND  owner authorizes a Combine/XFA account (after a passed self-test)
 """
@@ -69,7 +72,9 @@ def broker(env=None, account=None, kind=None):
     loc = _local()
     return TopstepBroker(user=env.get("TOPSTEPX_USER", ""), api_key=env.get("TOPSTEPX_API_KEY", ""),
                          account=str(account or env.get("TOPSTEPX_ACCOUNT") or loc.get("active_account", "")),
-                         declared_kind=kind or loc.get("active_kind", "practice"), env=env)
+                         declared_kind=kind or env.get("TOPSTEPX_KIND") or loc.get("kinds", {}).get(
+                             str(account or env.get("TOPSTEPX_ACCOUNT") or "")) or loc.get("active_kind", "practice"),
+                         env=env)
 
 
 def setup():
@@ -185,9 +190,10 @@ def authorize(aid, kind):
     if input('Type exactly "I authorize the bot to trade this account": ').strip() != "I authorize the bot to trade this account":
         sys.exit("not authorized")
     who = input("Your name: ").strip()
-    (ROOT / "AUTHORIZATION.json").write_text(json.dumps({
-        "account_id": str(aid), "kind": kind, "by": who, "date": dt.date.today().isoformat(),
-        "statement": "I authorize the bot to trade this account"}, indent=1))
+    doc = json.dumps({"account_id": str(aid), "kind": kind, "by": who, "date": dt.date.today().isoformat(),
+                      "statement": "I authorize the bot to trade this account"}, indent=1)
+    (ROOT / "AUTHORIZATION.json").write_text(doc)
+    (ROOT / f"AUTHORIZATION_{aid}.json").write_text(doc)          # one file per account (five-account fleet)
     loc = _local()
     loc.update(active_account=str(aid), active_kind=kind,
                allowed_kinds=sorted(set(loc.get("allowed_kinds", ["practice"]) + [kind])),
@@ -215,12 +221,18 @@ def run():
     st.kind = b.declared_kind
     contracts = int(e.bot["max_contracts"].get(st.kind, 1))
     contracts = int(loc.get("contracts", {}).get(st.kind, e.bot.get("contracts", {}).get(st.kind, contracts)))
+    from . import fleet
     from .runner import build
-    r = build(env, b, e, st, ROOT, contracts)
+    r = build(env, b, e, st, ROOT, contracts, others=lambda: fleet.peers(ROOT, str(b.account_id)))
+    last_pub = 0.0
     log.info("Topstep bot on %s (%s), %d MNQ, orders %s", b.account, st.kind, contracts, r.cfg.orders)
     while True:
         try:
             res = r.step()
+            if time.time() - last_pub > 15:
+                A, _ = b.snapshot()
+                fleet.publish(ROOT, A, st)
+                last_pub = time.time()
         except Exception as ex:  # noqa: BLE001 - connection loss etc.: log, back off, keep the stop at the broker
             log.exception("step failed: %s", ex)
             res = "error"
@@ -234,6 +246,15 @@ def main():
     if cmd == "mnq-check":
         from .mnq_check import main as mc
         return mc(a[1:])
+    if cmd == "mnq-history":
+        from .realmnq import history
+        return history(a[1:])
+    if cmd == "real-backtest":
+        from .realmnq import backtest
+        return backtest(a[1:])
+    if cmd == "fleet":
+        from .fleet import main as fleet_main
+        return fleet_main(a[1:])
     if cmd == "selftest":
         from .selftest import main as st_main
         return st_main()

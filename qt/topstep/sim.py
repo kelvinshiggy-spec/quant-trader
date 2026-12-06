@@ -23,22 +23,23 @@ import pandas as pd
 from numba import njit
 
 # policy parameter vector indexes
-(P_N, P_MODE, P_R, P_F, P_D, P_MAXN, P_SKIP0, P_DPS, P_DLC, P_FDLL, P_CL, P_CM, P_NX, P_NN, P_CC, P_HC, P_MINR) = range(17)
-NPAR = 17
+(P_N, P_MODE, P_R, P_F, P_D, P_MAXN, P_SKIP0, P_DPS, P_DLC, P_FDLL, P_CL, P_CM, P_NX, P_NN, P_CC, P_HC, P_MINR, P_RF) = range(18)
+NPAR = 18
 MODES = {"fixed": 0, "risk": 1, "dd": 2, "target": 3}
 
 
 def policy(n=1, mode="fixed", R=0.0, f=0.0, D=0.0, max_n=50, skip0=False, dps=0.0, dlc=0.0, firm_dll=0.0,
-           consec_L=0, consec_mult=1.0, near_x=0.0, near_n=1, cons_c=0.0, haircut=1.0, min_room_r=0.0):
+           consec_L=0, consec_mult=1.0, near_x=0.0, near_n=1, cons_c=0.0, haircut=1.0, min_room_r=0.0, room_floor1=False):
     """dps: stop new entries once the day is up >= dps $; dlc: personal intraday loss cap $ (flatten + stop);
     firm_dll: firm Daily Loss Limit $ (same mechanics); consec_L/consec_mult: after L losing days in a row multiply size
     until a winning day; near_x/near_n: when the remaining profit needed <= near_x, cap size at near_n; cons_c: stop new
     entries once the day is up >= cons_c x current target (consistency guard); haircut: multiply all trade $ (scaling
-    sensitivity); min_room_r: skip a trade when room to the MLL < min_room_r x the trade's stop risk."""
+    sensitivity); min_room_r: size down while room to the MLL < min_room_r x the trade's worst loss (compliance
+    engine rule); room_floor1: never below 1 MNQ (else the account freezes = counted as its end)."""
     v = np.zeros(NPAR)
     v[P_N], v[P_MODE], v[P_R], v[P_F], v[P_D], v[P_MAXN], v[P_SKIP0] = n, MODES[mode], R, f, D, max_n, float(skip0)
     v[P_DPS], v[P_DLC], v[P_FDLL], v[P_CL], v[P_CM], v[P_NX], v[P_NN] = dps, dlc, firm_dll, consec_L, consec_mult, near_x, near_n
-    v[P_CC], v[P_HC], v[P_MINR] = cons_c, haircut, min_room_r
+    v[P_CC], v[P_HC], v[P_MINR], v[P_RF] = cons_c, haircut, min_room_r, float(room_floor1)
     return v
 
 
@@ -53,7 +54,7 @@ def prepare(T: pd.DataFrame, sessions) -> dict:
     for d in T["date"]:
         cnt[idx[d] + 1] += 1
     return dict(dates=S, ptr=np.cumsum(cnt), pnl=T["pnl"].to_numpy(float), mae=np.minimum(T["mae"].to_numpy(float), 0.0),
-                risk=T["risk"].to_numpy(float))
+                risk=T["risk"].to_numpy(float), ncap=np.full(len(S), -1.0))
 
 
 @njit(cache=True)
@@ -79,8 +80,9 @@ def _size(p, bal, mll, remaining, risk, consec):
 
 
 @njit(cache=True)
-def _day(p, s, ptr, pnl, mae, risk, bal, mll, target, consec, cap_firm):
-    """One session. Returns (day_pnl, breached, traded, contracts_max)."""
+def _day(p, s, ptr, pnl, mae, risk, bal, mll, target, consec, cap_firm, ncap):
+    """One session. ncap[s] >= 0 caps the contracts that session (0 = stand aside), < 0 = no cap.
+    Returns (day_pnl, breached, traded, contracts_max)."""
     hc = p[P_HC]
     day = 0.0
     traded = False
@@ -92,10 +94,27 @@ def _day(p, s, ptr, pnl, mae, risk, bal, mll, target, consec, cap_firm):
             break
         r = risk[j] * hc
         n = _size(p, bal + day, mll, target - (bal + day), r, consec)
+        if ncap[s] >= 0:
+            n = min(n, int(ncap[s]))
         if n == 0:
             continue
-        if p[P_MINR] > 0 and bal + day - mll < p[P_MINR] * n * r:
-            continue
+        if p[P_MINR] > 0:
+            # the compliance engine's MLL-room rule (qt/topstep/compliance.py): size down until room to the MLL
+            # (less a $150 buffer) covers min_room_r x the worst loss, the worst loss being bounded by the firm DLL
+            room = bal + day - mll - 150.0
+            while n > 0:
+                eff = n * (r + 5.5)
+                if cap_firm > 0:
+                    eff = min(eff, cap_firm + day + n * 4.0)
+                if room >= p[P_MINR] * eff and room >= eff:
+                    break
+                n -= 1
+            if n == 0 and p[P_RF] > 0:
+                n = 1                    # room_floor1: never freeze; trade 1 MNQ (Topstep's MLL liquidation caps the loss)
+            if n == 0:
+                # not even 1 MNQ fits: the bot freezes the account (no trade can respect the MLL-room rule). A frozen
+                # Combine can only be reset and a frozen XFA cannot recover -> counted as the end of the account.
+                return day, True, traded, nmax
         traded = True
         nmax = max(nmax, n)
         worst = n * mae[j] * hc
@@ -115,7 +134,7 @@ def _day(p, s, ptr, pnl, mae, risk, bal, mll, target, consec, cap_firm):
 
 
 @njit(cache=True)
-def eval_run(p, s0, horizon, ptr, pnl, mae, risk, target0, mdd, cons, min_days):
+def eval_run(p, s0, horizon, ptr, pnl, mae, risk, target0, mdd, cons, min_days, ncap):
     """Combine from session s0. Returns (status 1 pass / 0 fail / 2 open, sessions used, trading days, max contracts)."""
     N = len(ptr) - 1
     bal, peak, best, days, consec, nmax = 0.0, 0.0, 0.0, 0, 0, 0
@@ -125,7 +144,7 @@ def eval_run(p, s0, horizon, ptr, pnl, mae, risk, target0, mdd, cons, min_days):
         if s >= N:
             return 2, k, days, nmax
         mll = min(peak - mdd, 0.0)
-        d, br, tr, nm = _day(p, s, ptr, pnl, mae, risk, bal, mll, target, consec, p[P_FDLL])
+        d, br, tr, nm = _day(p, s, ptr, pnl, mae, risk, bal, mll, target, consec, p[P_FDLL], ncap)
         nmax = max(nmax, nm)
         if br:
             return 0, k + 1, days + 1, nmax
@@ -143,7 +162,7 @@ def eval_run(p, s0, horizon, ptr, pnl, mae, risk, target0, mdd, cons, min_days):
 
 
 @njit(cache=True)
-def funded_run(p, s0, horizon, ptr, pnl, mae, risk, mdd, path, cap, cushion, out_pay):
+def funded_run(p, s0, horizon, ptr, pnl, mae, risk, mdd, path, cap, cushion, out_pay, ncap):
     """XFA from session s0. path 0 = Standard, 1 = Consistency. Writes payouts (net of split) at their session offsets
     into out_pay[0:horizon]. Returns (breach offset or -1, balance at end)."""
     N = len(ptr) - 1
@@ -155,7 +174,7 @@ def funded_run(p, s0, horizon, ptr, pnl, mae, risk, mdd, path, cap, cushion, out
         if s >= N:
             return -2, bal
         mll = 0.0 if paid_any else min(peak - mdd, 0.0)
-        d, br, tr, nm = _day(p, s, ptr, pnl, mae, risk, bal, mll, 1e18, consec, p[P_FDLL])
+        d, br, tr, nm = _day(p, s, ptr, pnl, mae, risk, bal, mll, 1e18, consec, p[P_FDLL], ncap)
         if br:
             return k, 0.0
         bal += d

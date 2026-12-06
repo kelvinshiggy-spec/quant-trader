@@ -49,11 +49,16 @@ Part B places **one** 1-MNQ trade on Practice with a stop and target, checks the
 simulates a restart, refuses a duplicate and a second entry, then uses the kill switch to cancel and flatten.
 Part C checks broker rejections and reconnection. Report: `data-local/topstep/selftest_report.json`.
 
-## 6. Real MNQ check (fixes the QQQ-proxy question)
+## 6. Real MNQ data and backtest (replaces the QQQ proxy; can run any time, market open or not)
 ```
-~/quant-trader/.venv/bin/python -m qt.topstep mnq-check topstep 2025-01-01
-~/quant-trader/.venv/bin/python -m qt.topstep mnq-check ibkr 2025-01-01      # with IB Gateway running
+~/quant-trader/.venv/bin/python -m qt.topstep mnq-history
+~/quant-trader/.venv/bin/python -m qt.topstep real-backtest
 ```
+The first command downloads free real MNQ minute bars: TopstepX (as far back as the API allows), IBKR paper (only if
+IB Gateway is running) and Yahoo. Each source that fails is just noted. The second runs the frozen champion on MNQ's own
+bars and the Topstep simulators. Results: `data-local/topstep/mnq_history_report.json` and `realmnq_*.json`. I read
+them from your Downloads folder. The older check still works:
+`~/quant-trader/.venv/bin/python -m qt.topstep mnq-check topstep 2025-01-01`.
 
 ## 7. Practice forward run (NY session)
 ```
@@ -68,8 +73,19 @@ creating the file `data-local/topstep/KILL`). Clear with `... unkill`. If the Ma
 TopstepX by hand: the broker-side stop protects the open trade meanwhile, and Topstep flattens everything at 3:10 PM CT.
 
 ## 9. Trading the paid Combine: ONLY after you decide
-Requires all three: the self-test passed in the last 7 days, you run
-`~/quant-trader/.venv/bin/python -m qt.topstep authorize <COMBINE_ID> combine` and type the authorization sentence, and
-you start the bot on that account (`TOPSTEPX_ACCOUNT=<COMBINE_ID> TOPSTEP_ORDERS=true ... run`).
+Requires: a passed Practice self-test within 7 days before you authorize, then
+`~/quant-trader/.venv/bin/python -m qt.topstep authorize <COMBINE_ID> combine` (type the authorization sentence), then
+start the bot on that account (`TOPSTEPX_ACCOUNT=<COMBINE_ID> TOPSTEPX_KIND=combine TOPSTEP_ORDERS=true ... run`).
 Evaluation settings: 3 MNQ, Topstep's $1,000 Daily Loss Limit, no new trades after +$1,350 in a day, 1 MNQ after
-two losing days in a row until a winning day, NY session only, no entries 5 minutes around CPI/NFP/PPI/FOMC.
+two losing days in a row until a winning day, 1 MNQ once within $1,000 of the profit target, NY session only, no
+entries 5 minutes around CPI/NFP/PPI/FOMC. The bot sizes down (never up) when a rule would refuse the full size.
+
+## 10. More than one account (later, one at a time, your approval)
+```
+~/quant-trader/.venv/bin/python -m qt.topstep fleet add <ID> practice|combine     # combine needs authorize first
+~/quant-trader/.venv/bin/python -m qt.topstep fleet run                            # all bots + the monitor
+~/quant-trader/.venv/bin/python -m qt.topstep fleet status
+~/quant-trader/.venv/bin/python -m qt.topstep fleet kill                           # every account: cancel, flatten, stop
+```
+The monitor logs in separately and stops any account that breaks a limit (no hedging across accounts, contract
+limits, 15 MNQ fleet cap, loss-limit buffer, silent bot holding a position).

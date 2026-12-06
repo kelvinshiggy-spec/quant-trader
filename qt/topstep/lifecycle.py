@@ -15,7 +15,7 @@ from . import sim
 from .study import OUT, PLAN, load
 
 MONTHLY, API = 85.0, 14.5
-EVAL = dict(n=3, dps=1350, firm_dll=1000, consec_L=2, consec_mult=0.5)
+EVAL = dict(n=3, dps=1350, firm_dll=1000, consec_L=2, consec_mult=0.5, near_x=1000, near_n=1)
 FUND = dict(n=1, firm_dll=1000)
 CUSHION, CAP = 2500.0, 4000.0
 
@@ -29,10 +29,10 @@ def precompute(H, ev, fu, hz=260, haircut=1.0):
     pay = np.zeros(hz)
     for s in range(N):
         st, u, _, _ = sim.eval_run(pe, s, hz, H["ptr"], H["pnl"], H["mae"], H["risk"], PLAN["target"], PLAN["mdd"],
-                                   PLAN["cons"], PLAN["min_days"])
+                                   PLAN["cons"], PLAN["min_days"], H["ncap"])
         E[s] = st, u
         pay[:] = 0
-        b, _ = sim.funded_run(pf, s, hz, H["ptr"], H["pnl"], H["mae"], H["risk"], PLAN["mdd"], 0, CAP, CUSHION, pay)
+        b, _ = sim.funded_run(pf, s, hz, H["ptr"], H["pnl"], H["mae"], H["risk"], PLAN["mdd"], 0, CAP, CUSHION, pay, H["ncap"])
         Fb[s] = b
         nz = np.nonzero(pay)[0]
         Fp[s] = list(zip(nz.tolist(), pay[nz].tolist()))

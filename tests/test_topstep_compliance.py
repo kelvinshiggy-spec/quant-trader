@@ -91,7 +91,13 @@ def test_position_and_risk_limits():
 
 def test_mll_room_and_unknown_mll():
     s = state("practice", 150000.0, peak=150000.0)
-    blocked(engine().check(entry(qty=3, stop_off=250), acct(bal=146000.0), mkt(), s, NOW), "mll_room")
+    blocked(engine().check(entry(qty=3, stop_off=250), acct(bal=145600.0), mkt(), s, NOW), "mll_room")
+    # default policy: a stop beyond the MLL is allowed (Topstep's liquidation caps the loss) ...
+    s.expected_balance = 145900.0
+    ok(engine().check(entry(qty=1, stop_off=200), acct(bal=145900.0), mkt(), s, NOW))
+    # ... the strict policy refuses it
+    blocked(engine(mll_room_policy="strict").check(entry(qty=1, stop_off=200), acct(bal=145900.0), mkt(), s, NOW),
+            "mll_room")
     s.peak_eod = None
     blocked(engine().check(entry(), acct(), mkt(), s, NOW), "mll_known")
 
@@ -208,7 +214,7 @@ def test_hedging_and_aggregate_risk():
     e = engine()
     other = (acct(pos=-1, id_="333"), state(open_risk_usd=500.0))
     blocked(e.check(entry(), acct(), mkt(), state(), NOW, [other]), "no_hedge_vs_333")
-    big = (acct(pos=1, id_="333"), state(open_risk_usd=2900.0))
+    big = (acct(pos=1, id_="333"), state(open_risk_usd=5900.0))
     blocked(e.check(entry(), acct(), mkt(), state(), NOW, [big]), "aggregate_risk")
 
 
@@ -278,3 +284,11 @@ def test_guard_never_sends_blocked_orders(tmp_path):
     g.flatten()
     assert fb.sent[-1] == ("FLATTEN",)
     assert AccountState.load("111", tmp_path).used_cids == ["e2"]
+
+
+def test_xfa_in_loss_still_allows_first_scaling_tier():
+    e = engine()
+    s = state("xfa", 50000.0, peak=50000.0)
+    s.account_id = "111"
+    b = bot(allowed_kinds=["practice", "xfa"])
+    assert ComplianceEngine(bot=b, env={}).max_micros("xfa", -300.0) == 20

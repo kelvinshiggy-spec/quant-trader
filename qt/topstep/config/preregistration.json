@@ -1,0 +1,62 @@
+{
+ "_what": "Pre-registration. Written 2026-12-06 ~19:30 UTC and revised ~20:45 UTC, both BEFORE any real-MNQ history was downloaded and before any forward Practice session. Fixes what is tested on genuinely unseen data and how it is judged. Editing this file after the data is seen voids the test.",
+ "frozen_strategy": {
+  "qt/master/champion.py": "24b597a90e84d3039c2bfaf101421dd61cc692710b5af1e2429e63de68bdc9d4",
+  "qt/core/noise_area.py": "e69de00ed5686941beee4cb00630694e75bd4ed60db9b12e87c7eaf9a1500f07",
+  "note": "Noise champion entries/exits; same hash as masterbot-2026-12-06/frozen_champion_backup"
+ },
+ "configurations": {
+  "primary": {
+   "eval": {
+    "n": 3,
+    "dps": 1350,
+    "firm_dll": 1000,
+    "consec_L": 2,
+    "consec_mult": 0.5,
+    "near_x": 1000,
+    "near_n": 1
+   },
+   "why": "profit-target taper: 3 MNQ, 1 MNQ after 2 losing days, no entries after +$1,350/day, 1 MNQ once within $1,000 of the target"
+  },
+  "reference_1mnq": {
+   "eval": {
+    "n": 1,
+    "firm_dll": 1000
+   },
+   "why": "slow/high-pass reference"
+  },
+  "challenger_dec6": {
+   "eval": {
+    "n": 3,
+    "dps": 1350,
+    "firm_dll": 1000,
+    "consec_L": 2,
+    "consec_mult": 0.5
+   },
+   "why": "the Dec 6 pick (no taper)"
+  }
+ },
+ "funded": {
+  "n": 1,
+  "firm_dll": 1000,
+  "payout_path": "standard",
+  "cushion_usd": 2500,
+  "cap_usd": 4000
+ },
+ "unseen_data": {
+  "real_mnq_backtest": "qt/topstep/realmnq.py on MNQ's own 1-minute bars (TopstepX first, IBKR or Yahoo otherwise). Never used for any choice.",
+  "forward_practice": "TopstepX Practice sessions from the first clean self-test onward; Combine sessions once authorized."
+ },
+ "decision_rules": {
+  "real_mnq_strategy_check": "PASS if per-session $ on real MNQ >= 50% of the QQQ-proxy per-session $ (today's value) on the same sessions and the profit factor > 1.0. If fewer than 120 full sessions are available the check is INFORMATIONAL only.",
+  "real_mnq_config_choice": "Keep primary unless, on real MNQ with >= 100 resolved attempts, challenger_dec6's pass rate is >= primary + 5 points. Otherwise keep primary.",
+  "forward_fidelity": "After every 10 forward sessions: >= 90% of live entries match the replay of the same session (direction and minute), mean slippage <= 2 ticks per side, zero compliance-engine breaches.",
+  "forward_performance_stop": "Stop and review (no parameter change) if the forward P&L per MNQ after 20/40/60 sessions is below the historical 5th percentile of rolling sums: -$926 / -$1,225 / -$1,363 per MNQ.",
+  "no_tuning": "No parameter of the strategy or the sizing may be changed on the basis of forward or real-MNQ results; a failed check means NO-GO and a new pre-registration."
+ },
+ "revision_2026_12_06": "The lifecycle drill showed the compliance engine's strict MLL-room rule freezes accounts near the MLL (simulated Combine pass 2023-26 would fall from 44% to 24%, funded alive-120 from 80% to 30%). Engine switched to mll_room_policy=liquidation_floor (Topstep's MLL liquidation caps the loss; no entries within $150 of the MLL). Primary switched to the profit-target taper by a survival-first tie-break on 2017-22 data only: among sizing rules within $300/yr of the best 2017-22 one-slot net, take the highest 2017-22 pass rate (taper 55.7% vs Dec 6 pick 51.1%).",
+ "engine": {
+  "mll_room_policy": "liquidation_floor",
+  "mll_buffer_usd": 150
+ }
+}

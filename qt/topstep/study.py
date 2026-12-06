@@ -51,7 +51,7 @@ def run_eval(H, p, horizon=250):
     rows = []
     for s in range(s0, len(D)):
         st, u, days, nm = sim.eval_run(p, s, horizon, H["ptr"], H["pnl"], H["mae"], H["risk"], PLAN["target"],
-                                       PLAN["mdd"], PLAN["cons"], PLAN["min_days"])
+                                       PLAN["mdd"], PLAN["cons"], PLAN["min_days"], H["ncap"])
         if st == 2 and s + u >= len(D):
             continue                         # ran out of data: not counted
         rows.append((D[s], st, u, nm))
@@ -96,7 +96,7 @@ def funded(H, p, path, cap, cushion, horizon=250, start_from=None):
     pay = np.zeros(horizon)
     for s in range(s0, len(D)):
         pay[:] = 0.0
-        b, bal = sim.funded_run(p, s, horizon, H["ptr"], H["pnl"], H["mae"], H["risk"], PLAN["mdd"], path, cap, cushion, pay)
+        b, bal = sim.funded_run(p, s, horizon, H["ptr"], H["pnl"], H["mae"], H["risk"], PLAN["mdd"], path, cap, cushion, pay, H["ncap"])
         if b == -2:
             continue
         nz = np.nonzero(pay)[0]

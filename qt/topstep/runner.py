@@ -67,7 +67,7 @@ class TopstepRunner(NoiseRunner):
         cut = self.ad.e.bot.get("loss_days_size_cut") or {}
         if cut.get("after_losing_days") and self.ad.st.consec_loss_days >= int(cut["after_losing_days"]):
             qty = max(1, int(qty * float(cut.get("multiplier", 0.5))))
-        D.update(sigma=h["sigma"], prev_close=h["prev_close"], qty=qty,
+        D.update(sigma=h["sigma"], prev_close=h["prev_close"], qty=qty, qty_plan=qty,
                  contract=self.ad.label() if self.ad.front(today) else None, account=str(self.ad.account))
         self.event("info", f"ready {today}: {qty} x {D['contract']} on {self.ad.account} "
                            f"(signal: TopstepX MNQ bars; orders {'ON' if self.cfg.orders else 'OFF (dry run)'})")
@@ -81,10 +81,45 @@ class TopstepRunner(NoiseRunner):
                 s = 1 if side.upper() == "BUY" else -1
                 stop, _ = na.brackets(s, px, sig, na.CHAMPION["stop_k"], na.CHAMPION["tgt_k"])
                 self.ad.intent[cid] = {"stop_px": float(stop), "ref_px": float(self._sig_px or px)}
+                # size DOWN (never up) to the largest size the compliance rules allow right now (MLL room, DLL, risk
+                # per trade, aggregate risk); the position record and its stop/target use the same size
+                D = self._st["day"]
+                plan = int(D.get("qty_plan", qty))
+                plan = min(plan, self._taper_cap(plan))
+                fit = 0
+                for q in range(plan, 0, -1):
+                    try:
+                        if self.ad.preview(s, q, float(stop), float(self._sig_px or px)).allow:
+                            fit = q
+                            break
+                    except Exception:  # noqa: BLE001 - no preview -> the guarded order below decides
+                        fit = q
+                        break
+                if fit and fit != qty:
+                    self.event("info", f"size {qty} -> {fit} MNQ to stay inside the compliance limits")
+                    qty = fit
+                D["qty"] = qty
         o = super()._send(cid, side, qty, why)
         if why.startswith("entry") and o.get("status") == "rejected":
             self.event("warning", f"entry refused by compliance: {'; '.join(o.get('blocked', []))[:400]}")
         return o
+
+    def _taper_cap(self, plan: int) -> int:
+        """Combine: 1 MNQ once the profit still needed is <= near_target_taper.within_usd (Dec 6 follow-up pick)."""
+        st, e = self.ad.st, self.ad.e
+        t = (e.bot.get("near_target_taper") or {}).get(st.kind)
+        if not t or st.start_balance is None:
+            return plan
+        try:
+            bal = self.ad.snapshot()[0].balance
+        except Exception:  # noqa: BLE001
+            return plan
+        if bal is None:
+            return plan
+        c = e.plan["combine"]
+        target = max(c["profit_target"], max(st.best_day, st.day_pnl) / c["consistency_max_best_day_share"])
+        need = target - (bal - st.start_balance)
+        return min(plan, int(t["contracts"])) if need <= float(t["within_usd"]) else plan
 
     def _wait(self, cid, sec=15.0):
         o = super()._wait(cid, sec)
@@ -112,7 +147,8 @@ class TopstepRunner(NoiseRunner):
 
     def step(self):
         s = self.ad.st
-        if s.kill_switch or Path(self.data_dir or "data-local/topstep", "KILL").exists():
+        root = Path(self.data_dir or "data-local/topstep")
+        if s.kill_switch or (root / "KILL").exists() or (root / f"KILL_{s.account_id}").exists():
             if not s.kill_switch:
                 s.kill_switch = True
                 s.note(self.clock(), "KILL switch file found")
@@ -136,9 +172,9 @@ class TopstepRunner(NoiseRunner):
         return r
 
 
-def build(env, broker, engine, state, root, contracts: int, notify=None):
+def build(env, broker, engine, state, root, contracts: int, notify=None, others=lambda: ()):
     from .guard import GuardedBroker
-    g = GuardedBroker(broker, engine, state, notify=notify, root=root)
+    g = GuardedBroker(broker, engine, state, others=others, notify=notify, root=root)
     cfg = RunnerCfg(orders=str(env.get("TOPSTEP_ORDERS", "false")).lower() == "true", signal="mnq",
                     account="topstep", max_contracts=contracts, max_entries=int(engine.bot.get("max_entries_per_day", 6)),
                     day_loss_cap=float((engine.bot.get("daily_loss_cap_usd") or {}).get(state.kind) or 1000), prefix="topstep")

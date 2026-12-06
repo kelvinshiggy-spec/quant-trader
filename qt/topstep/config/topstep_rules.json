@@ -31,44 +31,150 @@
   "50K": {
    "verified": true,
    "start_balance": 50000,
-   "combine": {"profit_target": 3000, "mll": 2000, "mll_type": "eod_trailing_locks_at_start", "mll_realtime_incl_unrealized": true,
-               "consistency_max_best_day_share": 0.55, "min_trading_days": 2, "max_minis": 5, "max_micros": 50,
-               "time_limit": null, "dll_optional": 1000},
-   "xfa": {"start_balance": 0, "mll": 2000, "mll_type": "eod_trailing_locks_at_zero_then_zero_after_payout",
-           "dll_optional": 1000,
-           "scaling_micros": [[0, 20], [1500, 30], [2000, 50]],
-           "scaling_verified": false,
-           "scaling_note": "Official article shows the XFA chart as an image; the tiers here are the widely published 50K table (2 lots < $1,500, 3 lots $1,500-$2,000, 5 lots > $2,000). The engine caps the bot far below any tier (1-2 MNQ funded), so the unverified tiers never bind.",
-           "max_active_xfas": 5, "copier_max_buying_power": 750000, "inactivity_close_days": 30,
-           "back2funded": {"price": 599, "price_with_dll": 549, "max": 2, "only_before_first_payout": true, "decide_within_days": 30}},
-   "payouts": {"min": 125, "split": 0.9,
-               "standard": {"win_days": 5, "win_day_min": 150, "pct_balance": 0.5, "cap": 2000, "cap_with_checkout_dll": 4000, "needs_net_positive_since_last": true},
-               "consistency": {"min_days": 3, "max_best_day_share": 0.40, "pct_balance": 0.5, "cap": 3000, "cap_with_checkout_dll": 6000},
-               "after_payout_mll": 0,
-               "request_hours": "Sunday 5 PM CT to Friday 5 PM CT, not holidays"},
-   "news_caps_micros": {"combine": 3, "xfa_below_1500": 1, "xfa_above_2000": 3},
-   "pricing": {"standard": {"monthly": 49, "reset": 49, "activation": 149},
-               "no_activation_fee": {"monthly": 95, "reset": 95, "activation": 0},
-               "no_activation_fee_dll": {"monthly": 85, "activation": 0},
-               "api_monthly_with_code_topstep": 14.5, "paths_changeable_after_purchase": false}
+   "combine": {
+    "profit_target": 3000,
+    "mll": 2000,
+    "mll_type": "eod_trailing_locks_at_start",
+    "mll_realtime_incl_unrealized": true,
+    "consistency_max_best_day_share": 0.55,
+    "min_trading_days": 2,
+    "max_minis": 5,
+    "max_micros": 50,
+    "time_limit": null,
+    "dll_optional": 1000
+   },
+   "xfa": {
+    "start_balance": 0,
+    "mll": 2000,
+    "mll_type": "eod_trailing_locks_at_zero_then_zero_after_payout",
+    "dll_optional": 1000,
+    "scaling_micros": [
+     [
+      0,
+      20
+     ],
+     [
+      1500,
+      30
+     ],
+     [
+      2000,
+      50
+     ]
+    ],
+    "scaling_verified": false,
+    "scaling_note": "Official scaling article (re-read 2026-12-06 evening): a 50K XFA starts on the '2-lot' plan = 2 minis / 20 micros; limits are mini-equivalent (10 micros = 1 mini); more contracts only from the next session; an excess corrected within 10 seconds is ignored. Higher tiers are an image we cannot read: the table here is the widely published one. The bot trades 1 MNQ funded, far below any tier.",
+    "max_active_xfas": 5,
+    "copier_max_buying_power": 750000,
+    "inactivity_close_days": 30,
+    "back2funded": {
+     "price": 599,
+     "price_with_dll": 549,
+     "max": 2,
+     "only_before_first_payout": true,
+     "decide_within_days": 30
+    }
+   },
+   "payouts": {
+    "min": 125,
+    "split": 0.9,
+    "standard": {
+     "win_days": 5,
+     "win_day_min": 150,
+     "pct_balance": 0.5,
+     "cap": 2000,
+     "cap_with_checkout_dll": 4000,
+     "needs_net_positive_since_last": true
+    },
+    "consistency": {
+     "min_days": 3,
+     "max_best_day_share": 0.4,
+     "pct_balance": 0.5,
+     "cap": 3000,
+     "cap_with_checkout_dll": 6000
+    },
+    "after_payout_mll": 0,
+    "request_hours": "Sunday 5 PM CT to Friday 5 PM CT, not holidays"
+   },
+   "news_caps_micros": {
+    "combine": 3,
+    "xfa_below_1500": 1,
+    "xfa_above_2000": 3
+   },
+   "pricing": {
+    "standard": {
+     "monthly": 49,
+     "reset": 49,
+     "activation": 149
+    },
+    "no_activation_fee": {
+     "monthly": 95,
+     "reset": 95,
+     "activation": 0
+    },
+    "no_activation_fee_dll": {
+     "monthly": 85,
+     "activation": 0
+    },
+    "api_monthly_with_code_topstep": 14.5,
+    "paths_changeable_after_purchase": false
+   }
   }
  },
- "session": {"timezone": "America/Chicago", "day_starts": "17:00", "flat_by": "15:10", "risk_flatten_from": "15:08",
-             "friday_close": "15:10", "sunday_open": "17:00"},
+ "session": {
+  "timezone": "America/Chicago",
+  "day_starts": "17:00",
+  "flat_by": "15:10",
+  "risk_flatten_from": "15:08",
+  "friday_close": "15:10",
+  "sunday_open": "17:00"
+ },
  "holidays_2026_2027": {
-  "2026-12-24": {"flat_by_ct": "12:00"},
-  "2026-12-25": {"closed": true},
-  "2027-01-01": {"closed": true},
+  "2026-12-24": {
+   "flat_by_ct": "12:00"
+  },
+  "2026-12-25": {
+   "closed": true
+  },
+  "2027-01-01": {
+   "closed": true
+  },
   "_note": "Topstep holiday article (2026 list). 2027 early closes beyond Jan 1 not published yet: the engine also requires a full NYSE session (no early close) for the strategy's own entries."
  },
  "news_windows_ct": {
   "_note": "Tier 1: 5 minutes before to 5 minutes after. Minis: no new opens; MNQ new opens capped (50K Combine 3 micros). Pending orders do not fill in the window; reducing brackets still accepted.",
-  "CPI": ["07:25", "07:35"], "NFP": ["07:25", "07:35"], "PPI": ["07:25", "07:35"],
-  "FOMC": [["12:55", "13:05"], ["13:25", "13:35"]]
+  "CPI": [
+   "07:25",
+   "07:35"
+  ],
+  "NFP": [
+   "07:25",
+   "07:35"
+  ],
+  "PPI": [
+   "07:25",
+   "07:35"
+  ],
+  "FOMC": [
+   [
+    "12:55",
+    "13:05"
+   ],
+   [
+    "13:25",
+    "13:35"
+   ]
+  ]
  },
  "automation": {
-  "api_allowed_accounts": ["practice", "combine", "xfa"],
-  "api_banned_accounts": ["live"],
+  "api_allowed_accounts": [
+   "practice",
+   "combine",
+   "xfa"
+  ],
+  "api_banned_accounts": [
+   "live"
+  ],
   "own_device_only": true,
   "vps_vpn_remote_server_orders": false,
   "hft": false,
@@ -79,6 +185,12 @@
   "account_stacking": false,
   "sim_fill_exploits": false
  },
- "live": {"api": false, "all_xfas_close_on_call_up": true, "can_decline": false, "start_balance_share_of_xfa": 0.20,
-          "min_start_balance": 10000, "dll_50k": 2000}
+ "live": {
+  "api": false,
+  "all_xfas_close_on_call_up": true,
+  "can_decline": false,
+  "start_balance_share_of_xfa": 0.2,
+  "min_start_balance": 10000,
+  "dll_50k": 2000
+ }
 }

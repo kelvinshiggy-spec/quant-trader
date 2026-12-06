@@ -36,6 +36,13 @@ class GuardedBroker:
     def _now(self):
         return self.b.clock()
 
+    def preview(self, side: int, qty: int, stop_px: float, ref_px: float | None):
+        """Dry engine check of an entry (no logging, no state change): used to size down to what the rules allow."""
+        acct, mkt = self.b.snapshot()
+        o = Order(account_id=acct.id, cid=f"preview-{qty}", side=side, qty=int(qty), kind="MKT", purpose="entry",
+                  stop_px=stop_px, ref_px=ref_px)
+        return self.e.check(o, acct, mkt, self.st, self._now(), list(self.others()))
+
     def _check(self, cid, side, qty, kind, purpose, **kw):
         acct, mkt = self.b.snapshot()
         o = Order(account_id=acct.id, cid=cid, side=side, qty=int(qty), kind=kind, purpose=purpose, **kw)
