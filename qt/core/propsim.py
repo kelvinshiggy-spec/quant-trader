@@ -33,6 +33,8 @@ import numpy as np
 import pandas as pd
 
 from ..propcmp.daily import nyse_full_days
+from numba import njit
+
 from ..propcmp.engine import challenge, funded
 
 FIRMS = Path(__file__).resolve().parent / "config" / "firms"
@@ -149,12 +151,17 @@ def daily(T: pd.DataFrame, calendar=None, sigma_now: float | None = None) -> pd.
 
 
 # ----------------------------------------------------------------------------------------------- replay
+def _lock(v) -> float:
+    """None = the drawdown never locks (e.g. Tradeify evaluations): an unreachable lock level."""
+    return 1e18 if v is None else float(v)
+
+
 def _args(plan, cushion):
     e, f = plan["eval"], plan["funded"]
-    ce = (float(e["target"]), float(e["mdd"]), float(e["lock"]), float(e["dll"] or 0.0), False,
+    ce = (float(e["target"]), float(e["mdd"]), _lock(e["lock"]), float(e["dll"] or 0.0), False,
           float(e["consistency"] or 0.0), max(1, int(e["min_days"] or 0)))
     caps = np.array(f["caps"], dtype=np.float64)
-    cf = (float(f["mdd"]), float(f["lock"]), float(f["dll"] or 0.0), False, int(f["win_days"]), float(f["win_usd"]),
+    cf = (float(f["mdd"]), _lock(f["lock"]), float(f["dll"] or 0.0), False, int(f["win_days"]), float(f["win_usd"]),
           0 if f["pct_of"] == "profit" else 1, float(f["pct"]), float(caps[0]), float(f["min_payout"]), float(f["split"]),
           float(f["post_payout_floor"]), float(f.get("consistency") or 0.0), 0, float(cushion), int(f["max_payouts"]),
           float(f.get("buffer") or 0.0), float(f.get("min_cycle_profit") or 1.0), caps)
@@ -173,6 +180,8 @@ def replay(S: pd.DataFrame, plan: dict, cushion: float | None = None, step: int 
     s0 = 0 if starts_from is None else int(np.searchsorted(np.array(S["date"]), starts_from))
     if plan.get("type") == "two_round":
         return _two_round(P, W, S, plan, s0, n, step, hz)
+    if plan.get("type") == "instant":
+        return _instant(P, W, S, plan, s0, n, step, cushion)
     for s in range(s0, n, step):
         st, used = challenge(P, W, s, n, hz, *ce, True)
         r = {"start": S["date"][s], "status": {1: "pass", 0: "fail", 2: "open"}[int(st)], "days": int(used)}
@@ -230,6 +239,99 @@ def _two_round(P, W, S, plan, s0, n, step, hz) -> dict:
     out["round1_pass_rate"] = round(float((R["round1"] == "pass").mean()), 3) if len(R) else None
     out["funded_survival_120d"] = None
     out["note"] = "two-round Challenge: pass = both rounds; payout is fixed and paid once; no funded account"
+    return out
+
+
+@njit(cache=True)
+def funded_sched(P, W, s, end, hz, mdd, lock, dll, pct, minp, split, post_floor, cushion, max_pay, buffer_req,
+                 caps, cons, goals):
+    """Funded account whose payout rules change with the payout number (Tradeify Lightning): caps[k], cons[k] and
+    goals[k] apply to the (k+1)-th payout, the last entry repeats. goals = profit since the last payout needed to
+    request; cons = best day / profit since the last payout must be <= cons (0 = no rule). Soft daily loss limit
+    (the day stops at -dll). Same frozen payout policy as qt/propcmp/engine.funded: request as soon as eligible, take
+    min(pct x balance, cap, balance - post_floor - cushion). Returns (status 0 failed / 1 alive / 2 data ended, paid,
+    n_pay, day of first payout (-1), day failed (-1))."""
+    bal = 0.0; peak = 0.0; floor = -mdd; locked = False
+    paid = 0.0; npay = 0; first = -1; cyc_best = 0.0; cyc_prof = 0.0
+    for k in range(hz):
+        i = s + k
+        if i >= end:
+            return 2, paid, npay, first, -1
+        p = P[i]; w = W[i]
+        if p == 0.0 and w == 0.0:
+            continue
+        if dll > 0 and w <= -dll:
+            p = -dll; w = -dll
+        if bal + w <= floor or bal + p <= floor:
+            return 0, paid, npay, first, k + 1
+        bal += p
+        cyc_prof += p; cyc_best = max(cyc_best, p)
+        peak = max(peak, bal)
+        if not locked:
+            floor = min(max(floor, peak - mdd), lock)
+        j = min(npay, goals.shape[0] - 1); jc = min(npay, cons.shape[0] - 1); jk = min(npay, caps.shape[0] - 1)
+        ok = cyc_prof >= goals[j] and cyc_prof > 0 and bal > buffer_req and (max_pay == 0 or npay < max_pay)
+        if ok and cons[jc] > 0:
+            ok = cyc_best <= cons[jc] * cyc_prof
+        if ok:
+            amt = min(pct * bal, caps[jk], bal - post_floor - cushion)
+            if amt >= minp:
+                bal -= amt; paid += split * amt; npay += 1
+                cyc_best = 0.0; cyc_prof = 0.0
+                if first < 0:
+                    first = k + 1
+                floor = post_floor; locked = True
+    return 1, paid, npay, first, -1
+
+
+def _instant(P, W, S, plan, s0, n, step, cushion) -> dict:
+    """Instant-funded account (Tradeify Lightning): no evaluation, the funded account starts on the start day.
+    'pass' here = the account reached its FIRST payout (the comparable milestone to passing a Combine), 'fail' = it
+    breached before any payout, 'open' = still waiting at the horizon. Survival is counted from the start day."""
+    f = plan["funded"]
+    caps = np.array(f["caps"], dtype=np.float64)
+    cons = np.array(f.get("consistency_by_payout") or [f.get("consistency") or 0.0], dtype=np.float64)
+    goals = np.array(f.get("profit_goal_by_payout") or [1.0], dtype=np.float64)
+    H = GATE["survival_days"]
+    fhz = int(f.get("horizon_days") or 250)      # Lightning: 500 = the same 250 + 250 sessions a Combine path gets
+    res = []
+    for s in range(s0, n, step):
+        fs, paid, npay, first, fail = funded_sched(
+            P, W, s, n, fhz, float(f["mdd"]), _lock(f["lock"]), float(f["dll"] or 0.0), float(f["pct"]),
+            float(f["min_payout"]), float(f["split"]), float(f["post_payout_floor"]), float(cushion), int(f["max_payouts"]),
+            float(f.get("buffer") or 0.0), caps, cons, goals)
+        r = {"start": S["date"][s], "paid": float(paid), "payouts": int(npay), "first_payout_day": int(first),
+             "f_fail_day": int(fail), "f_status": int(fs)}
+        if npay > 0:
+            r["status"], r["days"] = "pass", int(first)
+        elif fail > 0:
+            r["status"], r["days"] = "fail", int(fail)
+        else:
+            r["status"], r["days"] = ("data_end" if fs == 2 else "open"), int(min(fhz, n - s))
+        r["survived_120"] = (fail > H) if fail > 0 else (True if s + H <= n else None)
+        r["fees"] = float(plan.get("price_usd") or 0.0) + float(plan.get("platform_monthly_usd") or 0.0) * math.ceil(
+            max(int(fail) if fail > 0 else min(fhz, n - s), 1) / 21)
+        res.append(r)
+    R = pd.DataFrame(res)
+    out = summarise([{**r, "status": "pass" if r["status"] != "data_end" else "data_end"} for r in res], plan, cushion)
+    done = R[R["status"] != "data_end"]
+    k = int((done["status"] == "pass").sum()); m = len(done)
+    surv = done["survived_120"].dropna().astype(float)
+    out.update(
+        pass_rate=round(k / m, 3) if m else None, pass_ci90_naive=_wilson(k, m),
+        fail_rate=round(float((done["status"] == "fail").mean()), 3) if m else None,
+        timeout_rate=round(float((done["status"] == "open").mean()), 3) if m else None,
+        median_days_to_pass=float(done.loc[done["status"] == "pass", "days"].median()) if k else None,
+        funded_survival_120d=round(float(surv.mean()), 3) if len(surv) else None, funded_scored=int(len(surv)),
+        expected_payout_per_funded_usd=round(float(done["paid"].mean()), 2) if m else 0.0,
+        payout_count_mean=round(float(done["payouts"].mean()), 2) if m else 0.0,
+        share_funded_with_payout=round(k / m, 3) if m else 0.0,
+        expected_fees_per_attempt_usd=round(float(done["fees"].mean()), 2) if m else None,
+        ev_per_attempt_usd=round(float((done["paid"] - done["fees"]).mean()), 2) if m else None,
+        ev_buy_until_pass_usd=None,
+        note="instant funded: no evaluation; pass = reached the first payout; survival and payouts counted from the start day")
+    by = done.assign(y=[d.year for d in done["start"]]).groupby("y")["status"].apply(lambda x: round(float((x == "pass").mean()), 3))
+    out["pass_rate_by_start_year"] = {int(a): b for a, b in by.items()}
     return out
 
 
