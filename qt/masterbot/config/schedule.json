@@ -1,0 +1,46 @@
+{
+ "_note": "Only validated strategy/instrument/session combinations may trade (paper). Written from the Dec 6 2026 study; changing a mode to 'active' needs a passed validation AND Kelvin's approval. Live trading is not enabled anywhere.",
+ "live_trading": false,
+ "strategies": {
+  "noise": {
+   "mode": "active",
+   "status": "frozen champion (2026-12-02), paper only",
+   "validated": [
+    {
+     "symbol": "MNQ",
+     "session": "ny_rth_full",
+     "signal_data": "QQQ 1-minute",
+     "evidence": "TRACK A"
+    }
+   ]
+  },
+  "orb": {
+   "mode": "shadow",
+   "status": "passed the 2016-22 DEV gate (BH q 0.012, 2x costs, neighbours); 2023-26 previously examined: +0.082R t1.31 (consistent, not significant). Frozen challenger: forward shadow + virtual books only, no orders. Activation needs forward evidence AND Kelvin approval.",
+   "validated": [],
+   "shadow_config": {
+    "sym": "QQQ",
+    "trade": "MNQ",
+    "m": 60,
+    "entry": "break",
+    "filter": "gap+vwap",
+    "stop": "atr_0.25",
+    "rr": 3.0,
+    "first_only": 0,
+    "last_entry": 150,
+    "frozen": "2026-12-06"
+   }
+  }
+ },
+ "monitored_sessions": [
+  "ny_premarket",
+  "ny_open_hour",
+  "ny_morning",
+  "ny_midday",
+  "ny_afternoon",
+  "ny_close_hour",
+  "london",
+  "tokyo",
+  "cme_overnight"
+ ]
+}

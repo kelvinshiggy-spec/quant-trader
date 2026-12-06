@@ -288,6 +288,18 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
                 "flags": db.kv_get("flags") or {}, "mnq_check": db.kv_get("mnq_check") or {}, "reports": reports,
                 "market": market_status()}
 
+    @app.get("/api/masterbot")
+    def masterbot(user=Depends(auth)):
+        """Master bot (Noise champion + ORB shadow): forward virtual portfolios since 2026-12-07, validated schedule,
+        historical study headline numbers. Historical, forward and live are labelled separately; nothing here trades."""
+        import json as _json
+        base = Path(__file__).resolve().parent.parent / "masterbot"
+        sched = _json.loads((base / "config" / "schedule.json").read_text())
+        hist = base / "study_summary.json"
+        return {"forward": db.kv_get("mb_forward") or {}, "schedule": sched,
+                "historical": _json.loads(hist.read_text()) if hist.exists() else {},
+                "live_trading": False, "market": market_status()}
+
     @app.post("/api/noise/control")
     async def noise_control(request: Request, user=Depends(auth), _=Depends(csrf)):
         """Suspend (immediate, no new entries; open trades keep their stops and still close by the close) or resume."""
