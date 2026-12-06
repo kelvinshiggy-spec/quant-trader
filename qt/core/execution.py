@@ -11,13 +11,17 @@ PLATFORMS = {
                "checks": {"automation": "allowed (own API)", "instrument": "QQQ ok (proxy for MNQ); no futures",
                           "costs": "measured"}},
     # Topstep facts from the official help centre, read 2026-12-02 (/mnt/project-files/quant-trader/prop-firms-2026-12-02.md):
-    "projectx": {"instruments": ["MNQ", "NQ"], "status": "NOT IMPLEMENTED", "local_only": True,
+    "projectx": {"instruments": ["MNQ", "NQ"], "local_only": True,
+                 "status": "DRAFT adapter built 2026-12-06 (qt/projectx) from the official docs; never run against a "
+                           "TopstepX account; Practice account only by default",
                  "checks": {"automation": "Topstep API FAQ (2026-09-17): custom bots allowed via TopstepX/ProjectX API; "
                                           "no HFT. Still get written confirmation for THIS bot before paying",
                             "where": "orders must originate from the trader's own computer: VPS, VPN and remote "
                                      "servers prohibited -> this adapter refuses to run on the cloud server",
                             "accounts": "Combine + Express Funded only; Live Funded accounts cannot use the API",
                             "cost": "API $29/month ($14.50 with code) on top of the Combine fee: NOT approved ($0 budget)",
+                            "practice": "free Practice account (simulated 150K) only while a Combine subscription is "
+                                        "active (help.topstep.com 8284134, read 2026-12-06)",
                             "instrument": "MNQ allowed (up to 150 micros on 150K)", "costs": "unmeasured"}},
     "tradovate": {"instruments": ["MNQ", "NQ"], "status": "NOT IMPLEMENTED", "local_only": False,
                   "checks": {"automation": "firm-dependent (FundedNext, MFFU allow bots via platform integrations)",
@@ -224,6 +228,9 @@ def adapter_for(platform: str, broker=None, env=None, firm: str | None = None, *
     if platform == "ibkr":
         from ..ibkr.adapter import IBKRAdapter
         return IBKRAdapter(**kw)
+    if platform == "projectx":
+        from ..projectx.adapter import ProjectXAdapter
+        return ProjectXAdapter(env=env, **kw)
     if platform == "sim":
         return SimFuturesAdapter(**kw)
     return NotImplementedAdapter(platform)

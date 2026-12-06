@@ -40,7 +40,7 @@ def test_accounts_and_sizing():
     assert size(1.0, t) == t.max_contracts
     assert size(float("nan"), t) == 0
     assert load_instruments()["QQQ"]["verified"] is True
-    assert PLATFORMS["projectx"]["status"] == "NOT IMPLEMENTED"
+    assert PLATFORMS["projectx"]["status"].startswith("DRAFT")
     with pytest.raises(NotImplementedError):
         adapter_for("tradovate").market("x", "MNQ", "buy", 1)
 

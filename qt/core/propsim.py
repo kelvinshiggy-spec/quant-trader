@@ -166,10 +166,13 @@ def replay(S: pd.DataFrame, plan: dict, cushion: float | None = None, step: int 
     P = S["P"].to_numpy(np.float64); W = S["W"].to_numpy(np.float64); n = len(P)
     cushion = plan["funded"]["mdd"] if cushion is None else cushion
     ce, cf = _args(plan, cushion)
-    hz = plan["common"].get("challenge_horizon_days", 250)
+    hz = int(plan["eval"].get("horizon_days") or plan["common"].get("challenge_horizon_days", 250))
     H = GATE["survival_days"]
+    fhz = 250                                                 # engine FUND_HZ
     res = []
     s0 = 0 if starts_from is None else int(np.searchsorted(np.array(S["date"]), starts_from))
+    if plan.get("type") == "two_round":
+        return _two_round(P, W, S, plan, s0, n, step, hz)
     for s in range(s0, n, step):
         st, used = challenge(P, W, s, n, hz, *ce, True)
         r = {"start": S["date"][s], "status": {1: "pass", 0: "fail", 2: "open"}[int(st)], "days": int(used)}
@@ -185,8 +188,69 @@ def replay(S: pd.DataFrame, plan: dict, cushion: float | None = None, step: int 
                 r["survived_120"] = True
             else:
                 r["survived_120"] = None                     # data ended before day 120 without a failure
+        r["fees"] = fees(plan, r, n - (s + r["days"]) if st == 1 else 0, fhz)
         res.append(r)
     return summarise(res, plan, cushion)
+
+
+def _two_round(P, W, S, plan, s0, n, step, hz) -> dict:
+    """Topstep Challenges: a Challenge Round, then a Payout Round from the next session with the same target and the
+    same static max loss (each round starts at $0 and has its own time limit). Passing both pays a fixed amount once,
+    then the account closes. No funded account, so no survival figure."""
+    e = plan["eval"]
+    ce = (float(e["target"]), float(e["mdd"]), -float(e["mdd"]), float(e["dll"] or 0.0), False,
+          float(e["consistency"] or 0.0), max(1, int(e["min_days"] or 0)))
+    resets = int(e.get("free_resets") or 0)
+    res = []
+    for s in range(s0, n, step):
+        i, st1, used1 = s, 0, 0
+        for _ in range(resets + 1):                    # free resets in the Challenge Round only
+            st1, u = challenge(P, W, i, n, hz, *ce, True)
+            used1 += int(u); i = s + used1
+            if st1 != 0:
+                break
+        r = {"start": S["date"][s], "days": used1, "round1": {1: "pass", 0: "fail", 2: "open"}[int(st1)]}
+        if st1 == 2 and i >= n:
+            r["status"] = "data_end"
+        elif st1 != 1:
+            r["status"] = r["round1"] if st1 == 0 else "open"
+        else:
+            st2, used2 = challenge(P, W, i, n, hz, *ce, True)
+            r["days"] = used1 + int(used2)
+            if st2 == 2 and i + used2 >= n:
+                r["status"] = "data_end"
+            else:
+                r["status"] = {1: "pass", 0: "fail", 2: "open"}[int(st2)]
+        r["paid"] = float(plan["funded"]["fixed_payout"]) * float(plan["funded"]["split"]) if r["status"] == "pass" else 0.0
+        r["payouts"] = int(r["status"] == "pass")
+        r["fees"] = fees(plan, r, 0)
+        res.append(r)
+    out = summarise(res, plan, 0.0)
+    R = pd.DataFrame(res); R = R[R["status"] != "data_end"]
+    out["round1_pass_rate"] = round(float((R["round1"] == "pass").mean()), 3) if len(R) else None
+    out["funded_survival_120d"] = None
+    out["note"] = "two-round Challenge: pass = both rounds; payout is fixed and paid once; no funded account"
+    return out
+
+
+def contracts_for(plan: dict, sigma_now: float | None, risk_frac: float = 0.15) -> int:
+    """Frozen risk layer (FINAL_BOT_CONFIG): contracts = max(1, round(0.15 x max loss / daily sigma per contract))."""
+    if not sigma_now or plan.get("fixed_contracts"):
+        return int(plan.get("fixed_contracts") or 1)
+    return max(1, int(round(risk_frac * float(plan["eval"]["mdd"]) / float(sigma_now))))
+
+
+def fees(plan: dict, r: dict, sessions_left: int, fund_hz: int = 250) -> float:
+    """All fees one attempt costs: one-time price, monthly subscription while the evaluation runs, activation when
+    passed, and a platform/API subscription for every month the bot trades (evaluation + funded until it fails or the
+    funded horizon ends). 21 sessions = 1 month."""
+    months = lambda d: math.ceil(max(int(d), 1) / 21)
+    f = float(plan.get("price_usd") or 0.0) + float(plan.get("monthly_usd") or 0.0) * months(r["days"])
+    live = r["days"]
+    if r["status"] == "pass":
+        f += float(plan.get("activation_usd") or 0.0)
+        live += r["f_fail_day"] if r.get("f_fail_day", -1) > 0 else min(fund_hz, max(sessions_left, 0))
+    return f + float(plan.get("platform_monthly_usd") or 0.0) * months(live)
 
 
 def _wilson(k, n, z=1.645):
@@ -202,13 +266,12 @@ def summarise(res, plan, cushion) -> dict:
     n = len(done); k = int((done["status"] == "pass").sum())
     p = k / n if n else float("nan")
     F = done[done["status"] == "pass"]
-    surv = F["survived_120"].dropna() if "survived_120" in F else pd.Series(dtype=float)
+    surv = F["survived_120"].dropna().astype(float) if "survived_120" in F else pd.Series(dtype=float)
     paid = F["paid"] if "paid" in F else pd.Series(dtype=float)
-    fee = float(plan.get("price_usd") or 0.0)
     e_paid = float(paid.mean()) if len(paid) else 0.0
     out = {
         "plan": f"{plan['firm']} {plan['plan']} {plan['size'] // 1000}K", "key": plan["key"], "rules_read_on": plan["read_on"],
-        "price_usd": fee, "price_verified": plan.get("price_verified", False), "payout_cushion": cushion,
+        "price_usd": float(plan.get("price_usd") or 0.0), "price_verified": plan.get("price_verified", False), "payout_cushion": cushion,
         "starts": int(len(R)), "starts_scored": n, "starts_dropped_data_end": int((R["status"] == "data_end").sum()),
         "pass_rate": round(p, 3) if n else None,
         "pass_ci90_naive": _wilson(k, n),
@@ -220,8 +283,10 @@ def summarise(res, plan, cushion) -> dict:
         "expected_payout_per_funded_usd": round(e_paid, 2),
         "payout_count_mean": round(float(F["payouts"].mean()), 2) if len(F) else 0.0,
         "share_funded_with_payout": round(float((F["payouts"] > 0).mean()), 3) if len(F) else 0.0,
-        "ev_per_attempt_usd": round(p * e_paid - fee, 2) if n else None,
-        "ev_buy_until_pass_usd": round(e_paid - fee / p, 2) if n and p > 0 else None,
+        "expected_fees_per_attempt_usd": round(float(done["fees"].mean()), 2) if n else None,
+        "ev_per_attempt_usd": round(p * e_paid - float(done["fees"].mean()), 2) if n else None,
+        "ev_buy_until_pass_usd": round(e_paid - float(done["fees"].mean()) / p, 2) if n and p > 0 else None,
+        "fee_model": {k: plan.get(k) for k in ("price_usd", "monthly_usd", "activation_usd", "platform_monthly_usd")},
     }
     yrs = pd.Series([r["start"].year for r in res])
     by = (R.assign(y=yrs.values)[R["status"].isin(["pass", "fail", "open"])]
@@ -252,18 +317,28 @@ def block_bootstrap(S: pd.DataFrame, rng, block: int = 20) -> pd.DataFrame:
     return B
 
 
+def _scale(S: pd.DataFrame, k: int) -> pd.DataFrame:
+    if k == 1:
+        return S
+    S = S.copy(); S["P"] *= k; S["W"] *= k
+    return S
+
+
 def evaluate(T, plan, calendar=None, sigma_now=None, cushion=None, n_random=100, n_boot=100, step=1, seed=7,
              starts_from=None) -> dict:
-    S = daily(T, calendar, sigma_now)
+    k = contracts_for(plan, sigma_now)
+    mk = lambda TT: _scale(daily(TT, calendar, sigma_now), k)  # noqa: E731
+    S = mk(T)
     base = replay(S, plan, cushion, step, starts_from)
+    base["contracts"] = k
     rng = np.random.default_rng(seed)
-    out = {"result": base, "compliance": compliance(T, plan),
+    out = {"result": base, "compliance": compliance(T.assign(contracts=T["contracts"] * k), plan),
            "data": {"first": str(S["date"].iloc[0]), "last": str(S["date"].iloc[-1]), "sessions": int(len(S)),
                     "trade_days": int((S["n"] > 0).sum()) if "n" in S else None, "trades": int(len(T)),
                     "sigma_now": sigma_now, "mean_day_usd": round(float(S["P"].mean()), 2),
                     "sd_day_usd": round(float(S["P"].std()), 2), "net_usd": round(float(S["P"].sum()), 2)}}
     if n_random and T["mfe"].notna().all():
-        rp = [replay(daily(random_direction(T, rng), calendar, sigma_now), plan, cushion, max(step, 5), starts_from)["pass_rate"]
+        rp = [replay(mk(random_direction(T, rng)), plan, cushion, max(step, 5), starts_from)["pass_rate"]
               for _ in range(n_random)]
         rp = np.array(rp, dtype=float)
         out["random_baseline"] = {"n": n_random, "mean_pass": round(float(rp.mean()), 3),
@@ -292,7 +367,8 @@ def gate(o) -> dict:
         "pass_rate_gt_50pct": bool(r["pass_rate"] is not None and r["pass_rate"] > GATE["pass_min"]),
         "pass_rate_lower90_gt_50pct": bool(bs.get("pass_ci90") and bs["pass_ci90"][0] > GATE["pass_min"]),
         "beats_random_p_lt_0_05": bool(rb.get("p_value") is not None and rb["p_value"] < 0.05),
-        "funded_survival_120d_gt_60pct": bool(r["funded_survival_120d"] is not None and r["funded_survival_120d"] > GATE["survival_min"]),
+        "funded_survival_120d_gt_60pct": bool(r.get("note", "").startswith("two-round") or (
+            r["funded_survival_120d"] is not None and r["funded_survival_120d"] > GATE["survival_min"])),
         "payout_ev_positive": bool(r["ev_per_attempt_usd"] is not None and r["ev_per_attempt_usd"] > 0),
         "rules_compliant": bool(c["exits_after_flat_cutoff"] == 0 and c["microscalp_ok"] and c["contracts_ok"]),
         "intraday_drawdown_modelled": bool(c["mae_known"]),
