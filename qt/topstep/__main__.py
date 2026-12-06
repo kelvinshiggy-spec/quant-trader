@@ -87,7 +87,11 @@ def setup():
     os.chmod(p, 0o600)
     from .broker import TopstepBroker, name_kind
     b = TopstepBroker(user=user, api_key=key, env=_env())
-    accts = b._post("Account/search", {"onlyActiveAccounts": True}).get("accounts") or []
+    try:
+        accts = b._post("Account/search", {"onlyActiveAccounts": True}).get("accounts") or []
+    except Exception as e:  # noqa: BLE001 - explain instead of a traceback
+        p.unlink(missing_ok=True)
+        sys.exit(f"\nLogin to TopstepX failed: {e}\nNothing was saved. Fix the username / key and run setup again.")
     print("\nActive accounts on this login:")
     for a in accts:
         print(f"  id {a.get('id')}  {a.get('name')}  balance {a.get('balance')}  canTrade {a.get('canTrade')}"

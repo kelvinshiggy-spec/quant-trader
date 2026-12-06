@@ -47,6 +47,23 @@ class ProjectXError(RuntimeError):
     pass
 
 
+# Auth/loginKey error codes (gateway.docs.projectx.com, "Authenticate (with API key)", read 2026-12-06)
+LOGIN_HELP = {
+    "3": "InvalidCredentials: the username + API key pair does not match an active key. Use your TopstepX sign-in "
+         "username (not your email, not an account name/ID), paste the key exactly, and make sure the key was not "
+         "deleted/regenerated.",
+    "7": "AgreementsNotSigned: log into the ProjectX/TopstepX platform and accept the pending agreements, then retry.",
+    "9": "ApiSubscriptionNotFound: no active API subscription on this login (dashboard.projectx.com > Subscriptions).",
+    "10": "ApiKeyAuthenticationDisabled: the firm has disabled API-key login; contact Topstep.",
+}
+
+
+def _code(e) -> str:
+    import re
+    m = re.search(r"error (\d+)", str(e))
+    return m.group(1) if m else ""
+
+
 def account_kind(a: dict) -> str:
     """'practice', 'combine', 'funded' or 'unknown' from an Account/search row. UNVERIFIED naming: the help centre says
     the Practice account is labelled PRACTICE in the account list; Combine and XFA names are not documented."""
@@ -106,7 +123,10 @@ class ProjectXAdapter:
     def _login(self):
         if not self.user or not self.api_key:
             raise AccountRefused("TOPSTEPX_USER and TOPSTEPX_API_KEY are not set")
-        j = self._post("Auth/loginKey", {"userName": self.user, "apiKey": self.api_key}, auth=False)
+        try:
+            j = self._post("Auth/loginKey", {"userName": self.user.strip(), "apiKey": self.api_key.strip()}, auth=False)
+        except ProjectXError as e:
+            raise ProjectXError(f"{e}. {LOGIN_HELP.get(_code(e), '')}".strip()) from None
         self.token, self.token_at = j["token"], self.clock()
 
     # ---------------------------------------------------------------- connection + safety
