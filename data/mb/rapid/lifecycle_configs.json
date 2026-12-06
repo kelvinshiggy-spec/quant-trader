@@ -1,0 +1,102 @@
+[
+ {
+  "label": "Topstep 50K eval 1 MNQ +$450 stop",
+  "firm": "topstep",
+  "plan": "combine_50k",
+  "eval_n": 1,
+  "stop": 450,
+  "fund_n": 1,
+  "strategy": "NOISE champion (QQQ->MNQ)",
+  "fund_strategy": "NOISE champion (QQQ->MNQ)"
+ },
+ {
+  "label": "Topstep 50K eval 2 MNQ +$450 stop (prior rec)",
+  "firm": "topstep",
+  "plan": "combine_50k",
+  "eval_n": 2,
+  "stop": 450,
+  "fund_n": 1,
+  "strategy": "NOISE champion (QQQ->MNQ)",
+  "fund_strategy": "NOISE champion (QQQ->MNQ)"
+ },
+ {
+  "label": "Topstep 50K eval 3 MNQ +$450 stop",
+  "firm": "topstep",
+  "plan": "combine_50k",
+  "eval_n": 3,
+  "stop": 450,
+  "fund_n": 1,
+  "strategy": "NOISE champion (QQQ->MNQ)",
+  "fund_strategy": "NOISE champion (QQQ->MNQ)"
+ },
+ {
+  "label": "Topstep 50K eval 6 MNQ +$450 stop (rapid)",
+  "firm": "topstep",
+  "plan": "combine_50k",
+  "eval_n": 6,
+  "stop": 450,
+  "fund_n": 1,
+  "strategy": "NOISE champion (QQQ->MNQ)",
+  "fund_strategy": "NOISE champion (QQQ->MNQ)"
+ },
+ {
+  "label": "Lucid Flex 50K eval 2 MNQ +$450 stop",
+  "firm": "lucid",
+  "plan": "flex_50k",
+  "eval_n": 2,
+  "stop": 450,
+  "fund_n": 1,
+  "strategy": "NOISE champion (QQQ->MNQ)",
+  "fund_strategy": "NOISE champion (QQQ->MNQ)"
+ },
+ {
+  "label": "Lucid Flex 100K eval 3 MNQ +$450 stop",
+  "firm": "lucid",
+  "plan": "flex_100k",
+  "eval_n": 3,
+  "stop": 450,
+  "fund_n": 1,
+  "strategy": "NOISE champion (QQQ->MNQ)",
+  "fund_strategy": "NOISE champion (QQQ->MNQ)"
+ },
+ {
+  "label": "Tradeify Growth 50K eval 10 MNQ +$300 stop (rapid, DEV-best)",
+  "firm": "tradeify",
+  "plan": "growth_50k",
+  "eval_n": 10,
+  "stop": 300,
+  "fund_n": 1,
+  "strategy": "NOISE champion (QQQ->MNQ)",
+  "fund_strategy": "NOISE champion (QQQ->MNQ)"
+ },
+ {
+  "label": "Tradeify Select Flex 50K eval 2 MNQ +$450 stop",
+  "firm": "tradeify",
+  "plan": "select_flex_50k",
+  "eval_n": 2,
+  "stop": 450,
+  "fund_n": 1,
+  "strategy": "NOISE champion (QQQ->MNQ)",
+  "fund_strategy": "NOISE champion (QQQ->MNQ)"
+ },
+ {
+  "label": "CONTROL coin-flip eval on Topstep 50K (4 MNQ), champion funded",
+  "firm": "topstep",
+  "plan": "combine_50k",
+  "eval_n": 4,
+  "stop": null,
+  "fund_n": 1,
+  "strategy": "CONTROL coin-flip 5 MNQ $500 stop 2R",
+  "fund_strategy": "NOISE champion (QQQ->MNQ)"
+ },
+ {
+  "label": "CONTROL coin-flip eval on Tradeify Growth 50K (4), champion funded",
+  "firm": "tradeify",
+  "plan": "growth_50k",
+  "eval_n": 4,
+  "stop": null,
+  "fund_n": 1,
+  "strategy": "CONTROL coin-flip 5 MNQ $500 stop 2R",
+  "fund_strategy": "NOISE champion (QQQ->MNQ)"
+ }
+]
