@@ -78,6 +78,11 @@ def broker(env=None, account=None, kind=None):
 
 
 def setup():
+    from .setup_key import main as setup_key
+    return setup_key()
+
+
+def _setup_old():
     ROOT.mkdir(parents=True, exist_ok=True)
     print("TopstepX API setup (Practice account first). Nothing is traded by this step.")
     user = input("TopstepX / ProjectX username: ").strip()
