@@ -90,3 +90,40 @@ not pass rate.
 
 **Personal IBKR.** $1k, $2.5k, $5k, $10k, $25k, $50k; IBKR what-if margins from the paper account (Dec 6); integer
 contracts; daily/weekly/monthly P&L, drawdown, risk of ruin (bootstrap probability of losing 50%), minimum capital.
+
+---
+
+## Addendum 2026-12-06 05:45 UTC: funded-account research version (Kelvin's 05:32 UTC message)
+
+Written before any walk-forward number exists. The frozen champion (`qt/core/strategies/champion.py`,
+FINAL_BOT_CONFIG.json) stays the benchmark and is not changed. All research runs in a separate research version,
+`qt/masterbot/noise_research.py` + `config/noise_research.json`, which calls the shared engine with explicit parameters.
+
+**1. 2025 diagnosis (descriptive, no selection).** `qt/masterbot/diag2025.py`: per-year trade statistics, Topstep 50K
+attempts by start month, failure dates, regime mix and R by regime, hour, exit type, risk per trade vs the MLL.
+
+**2. Walk-forward (anchored, yearly).** For every test year Y = 2019 ... 2026 the choice uses only sessions before
+1 January of Y; Y itself is then traded with that choice. The chained out-of-sample years are the result.
+- Strategy menu (fixed now): the champion, the 42 challengers in `challengers.grid` (stops, R:R 1:0.5-1:5, targets,
+  trailing, break-even, partials, time exits, confirmations, event/abnormal/gap/trend skips), plus regime skips added
+  symmetrically now: skip each volatility tercile (low/mid/high) and each trend state (bull/bear/sideways). 49 items.
+- Strategy objective (primary, fixed now): highest daily Sharpe of $ per MNQ on prior years. Secondary (reported, not
+  used): highest prior Topstep 50K EV.
+- Risk/plan menu: Topstep 50K / 100K / 150K x sizing {fixed 1, 2, 3 MNQ; 15%, 25%, 35% of the remaining loss
+  allowance} x {no daily loss limit, DLL = half the MLL}. Objective: highest prior EV per attempt (after all fees)
+  among combinations whose prior 120-day funded survival is >= 60%; if none qualifies, highest survival.
+- Costs: as in the engine (half spread + 1 tick stop slippage + $1.22 round turn per MNQ); 2x costs reported.
+- Sessions: Noise outside the New York cash session already failed the 2016-22 screen on every instrument (section 22
+  reports); it is not part of the walk-forward menu.
+- Final holdout: there is no untouched historical data (2016-2026 has been examined). The final holdout is the forward
+  test from Monday 2026-12-07. Nothing in this addendum may be tuned on forward data.
+- Honest limit: the menu itself was written after seeing 2016-2026 results, so even walk-forward results are
+  optimistic at the menu level.
+
+**3. Firms.** Topstep and Tradeify plans replayed with the same trade log and the same contract-value scaling
+(`qt/core/propsim`, rules as data, official pages read 2026-12-06); Vest Markets is excluded on its verified rules
+(no API on any account, USDC perpetuals, not CME). Ranking by funded survival and payouts, then EV.
+
+**4. GO / NO-GO.** Kelvin's Dec 1 gate unchanged: challenge pass > 50% with a bootstrap 90% lower bound > 50% and
+beating random; 120-day funded survival > 60% (lower bound reported); positive payout EV after all fees. Applied to the
+walk-forward system (not the in-sample best). Any GO still needs forward evidence and Kelvin's approval before money.
