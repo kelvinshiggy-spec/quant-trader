@@ -127,16 +127,19 @@ def prepare(T: pd.DataFrame, days, pnl='usd_now', risk='risk_usd_now', mae='mae_
 
 
 def simulate(A: dict, size: str, sizing=('fixed', 1), start_from='2017-01-01', step=1, dll=None, cushion=None,
-             fund_hz=250) -> dict:
+             fund_hz=250, start_to=None, return_rows=False, fund_sizing=None):
     p = plan(size); e, f = p['eval'], p['funded']
     mode = {'fixed': 0, 'usd': 1, 'mll': 2}[sizing[0]]; x = float(sizing[1])
+    fs = fund_sizing or sizing
+    fmode = {'fixed': 0, 'usd': 1, 'mll': 2}[fs[0]]; fx = float(fs[1])
     cap = int(e['max_micros'])
     fcap = int(f['scaling'][0][1]) if f.get('scaling') else cap
     cushion = float(f['mdd']) if cushion is None else float(cushion)
     s0 = int(np.searchsorted(A['dates'], np.datetime64(start_from)))
     hz = int(p['eval'].get('horizon_days') or 250)
+    s1 = A['nd'] if start_to is None else int(np.searchsorted(A['dates'], np.datetime64(start_to)))
     rows = []
-    for s in range(s0, A['nd'], step):
+    for s in range(s0, s1, step):
         st, used, traded = _eval(s, A['nd'], A['tday'], A['pnl'], A['risk'], A['mae'], 0, mode, x, cap,
                                  float(e['target']), float(e['mdd']), float(dll or 0.0), float(e['consistency'] or 0),
                                  int(e['min_days']), hz)
@@ -145,7 +148,7 @@ def simulate(A: dict, size: str, sizing=('fixed', 1), start_from='2017-01-01', s
         r = dict(start=A['dates'][s], status=int(st), days=int(used))
         live = used
         if st == 1:
-            fd, obs, paid, npay, first = _funded(s + used, A['nd'], A['tday'], A['pnl'], A['risk'], A['mae'], mode, x,
+            fd, obs, paid, npay, first = _funded(s + used, A['nd'], A['tday'], A['pnl'], A['risk'], A['mae'], fmode, fx,
                                                  fcap, float(f['mdd']), float(dll or 0.0), int(f['win_days']),
                                                  float(f['win_usd']), float(f['pct']), float(f['caps'][0]),
                                                  float(f['min_payout']), float(f['split']), cushion, fund_hz)
@@ -155,6 +158,8 @@ def simulate(A: dict, size: str, sizing=('fixed', 1), start_from='2017-01-01', s
         r['fees'] = float(p.get('monthly_usd') or 0) * months(used) + (float(p.get('activation_usd') or 0) if st == 1 else 0.0) \
             + float(p.get('platform_monthly_usd') or 0) * months(live)
         rows.append(r)
+    if return_rows:
+        return pd.DataFrame(rows)
     return summarise(pd.DataFrame(rows), p, size, sizing, cushion)
 
 

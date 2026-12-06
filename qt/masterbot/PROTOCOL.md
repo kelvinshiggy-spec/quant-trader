@@ -95,7 +95,7 @@ contracts; daily/weekly/monthly P&L, drawdown, risk of ruin (bootstrap probabili
 
 ## Addendum 2026-12-06 05:45 UTC: funded-account research version (Kelvin's 05:32 UTC message)
 
-Written before any walk-forward number exists. The frozen champion (`qt/core/strategies/champion.py`,
+Written before any walk-forward number exists. The frozen champion (`qt/master/champion.py`,
 FINAL_BOT_CONFIG.json) stays the benchmark and is not changed. All research runs in a separate research version,
 `qt/masterbot/noise_research.py` + `config/noise_research.json`, which calls the shared engine with explicit parameters.
 
@@ -127,3 +127,23 @@ attempts by start month, failure dates, regime mix and R by regime, hour, exit t
 **4. GO / NO-GO.** Kelvin's Dec 1 gate unchanged: challenge pass > 50% with a bootstrap 90% lower bound > 50% and
 beating random; 120-day funded survival > 60% (lower bound reported); positive payout EV after all fees. Applied to the
 walk-forward system (not the in-sample best). Any GO still needs forward evidence and Kelvin's approval before money.
+
+## Addendum 2026-12-06 06:00 UTC: evaluation speed, funded settings, five accounts (Kelvin's 05:38 UTC message)
+
+Written before any number below exists. Champion untouched; all changes are research settings tested against the
+baseline (Topstep 50K, 1 MNQ, champion: pass 81.7% on starts 2017+).
+- **Speed grid** (`qt/masterbot/fastpass.py`): strategy = champion or one R:R variant from the existing challenger menu
+  (1:0.5 ... 1:5, no target); Topstep 50K / 100K / 150K; evaluation contracts fixed 1-6 MNQ. Funded account traded at the
+  plan's baseline size (50K 1, 100K 2, 150K 2 MNQ). Metrics: pass rate, P(pass within 3 / 5 / 10 / 15 / 20 trading
+  sessions), median sessions to pass, funded survival, EV per attempt after all fees.
+- **Choice rule**: on start days 2017-2022 only, pick the setting with the highest P(pass within 20 sessions) among
+  settings whose 2017-22 pass rate is at least the baseline's 2017-22 pass rate. Report it on 2023-2026 starts.
+- **Funded settings** (chosen plan): funded contracts 1-4 x payout cushion kept above the loss floor {0, $500, $1,000,
+  MLL, 1.5 x MLL}; same 2017-22 choose / 2023-26 report split; objective = mean paid in the first 250 funded sessions with
+  120-day survival >= 60%.
+- **Five accounts**: Topstep allows 5 Express Funded Accounts at once and trade copying across one's own accounts (help
+  centre, read 2026-12-06); the same bot gives identical trades on every account (correlation 1). Policies from every
+  start day 2017-2024: (a) five Combines at once, failed ones restarted next session; (b) one at a time, next started
+  when the previous passes; (c) staggered, one new Combine every 5 sessions up to five. Metrics: sessions to five
+  funded, fees spent, P(five funded within 60 / 120 / 250 sessions), payouts in the first 250 sessions, worst one-day
+  loss across all accounts, share of runs where all funded accounts fail on the same day.
