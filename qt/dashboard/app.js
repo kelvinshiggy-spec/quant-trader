@@ -323,6 +323,37 @@ async function renderDaytrade() {
     <div class="card"><h2>Still required before live trading</h2><p class="small">${esc(R.requirements || "")}</p></div>`;
 }
 
+async function renderMaster() {
+  const d = await api("/api/masterbot");
+  const F = d.forward || {}, B = F.books || {}, T = F.topstep || {}, H = d.historical || {}, S = (d.schedule || {}).strategies || {};
+  const books = Object.entries(B).map(([k, v]) => ({name: k, ...v}));
+  const ts = Object.values(T).map((t) => ({...t, cur: (t.attempts || []).slice(-1)[0] || {}}));
+  const eq = (B.combined || {}).equity || [];
+  $("#master").innerHTML = `
+    <div class="card"><h2>Master bot: Noise champion (primary) + ORB (shadow)</h2>
+      <p class="small"><b>PAPER / VIRTUAL ONLY.</b> Live trading: <b>${d.live_trading ? "ON" : "OFF"}</b>. Noise: ${esc((S.noise || {}).mode)} (${esc((S.noise || {}).status)}).
+      ORB: ${esc((S.orb || {}).mode)} (${esc((S.orb || {}).status)}).</p>
+      <p class="muted small">Forward = genuinely unseen data since ${esc(F.forward_start || "2026-12-07")} (${F.sessions || 0} sessions, updated ${esc(F.updated || "never")}).
+      Historical numbers below are backtests (2016-2026, 2023-26 already examined before), not forward results.</p></div>
+    <div class="card"><h2>Forward virtual portfolios (1 MNQ each, QQQ signal)</h2>
+      ${table([["Book", (r) => esc(r.name)], ["Trades", (r) => r.trades], ["Win", (r) => r.win_rate === null || r.win_rate === undefined ? "-" : pct(100 * r.win_rate)],
+        ["Net", (r) => `<span class="${sgn(r.net_usd)}">${money(r.net_usd)}</span>`], ["Max DD", (r) => money(r.max_dd_usd)], ["Avg R", (r) => num(r.mean_R, 3)]], books)}
+      ${lineChart(eq.map((v) => ({v})), "v", "Combined forward equity")}</div>
+    <div class="card"><h2>Virtual Topstep Combines (forward, simulated, nothing bought)</h2>
+      ${table([["Size", (r) => esc(r.size)], ["MNQ", (r) => r.contracts], ["Target", (r) => money(r.target)], ["Max loss", (r) => money(r.mll)],
+        ["Balance", (r) => `<span class="${sgn(r.cur.bal)}">${money(r.cur.bal)}</span>`], ["Status", (r) => esc(r.cur.status || "-")],
+        ["Passes", (r) => r.passes], ["Breaches", (r) => r.breaches], ["Fees (sim)", (r) => money(r.fees_usd)]], ts)}</div>
+    <div class="card"><h2>Virtual personal IBKR account</h2>
+      <p class="small">Start ${money((F.personal_ibkr || {}).start)} · equity ${money((F.personal_ibkr || {}).equity)} · net
+      <span class="${sgn((F.personal_ibkr || {}).net)}">${money((F.personal_ibkr || {}).net)}</span></p></div>
+    <div class="card"><h2>Latest forward trades</h2>
+      ${table([["Day", (r) => esc(r.date)], ["Strategy", (r) => esc(r.strategy)], ["Side", (r) => (r.side > 0 ? "long" : "short")],
+        ["R", (r) => `<span class="${sgn(r.R_net)}">${num(r.R_net, 2)}</span>`], ["$ / MNQ", (r) => `<span class="${sgn(r.usd)}">${money(r.usd)}</span>`]],
+        (F.trades || []).slice(-20).reverse())}</div>
+    <div class="card"><h2>Historical study (backtest, Dec 6 2026)</h2>
+      ${table([["Item", (r) => esc(r[0])], ["Result", (r) => esc(r[1])]], Object.entries(H.headline || {}))}</div>`;
+}
+
 function bar(pct, cls = "") { const p = Math.max(0, Math.min(100, pct || 0)); return `<div class="bar"><div class="${cls}" style="width:${p}%"></div></div>`; }
 function lineChart(rows, key, label) {
   if (!rows || rows.length < 2) return `<p class="muted small">${esc(label)} appears after two sessions.</p>`;
@@ -413,7 +444,7 @@ async function renderBot() {
   const bf = $("#noiseFlatten"); if (bf) bf.onclick = () => go("flatten");
 }
 
-const renderers = {bot: renderBot, overview: renderOverview, daytrade: renderDaytrade, books: renderBooks, scanner: renderScanner, positions: renderPositions, guardian: renderGuardian,
+const renderers = {bot: renderBot, master: renderMaster, overview: renderOverview, daytrade: renderDaytrade, books: renderBooks, scanner: renderScanner, positions: renderPositions, guardian: renderGuardian,
   tournament: renderTournament, research: renderResearch, trades: renderTrades, reports: renderReports, system: renderSystem, control: renderControl};
 // A tab that fails to load shows the reason instead of a blank page, and keeps retrying every 15 seconds.
 const reported = new Set();

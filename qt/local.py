@@ -106,6 +106,8 @@ def run() -> None:
         procs["bot"] = [sys.executable, "-m", "qt.daytrade.live"]
     if "ibkr" in bots:
         procs["ibkr"] = [sys.executable, "-m", "qt.ibkr"]
+    if "master" in bots:                     # master-bot forward virtual portfolios (no orders)
+        procs["master"] = [sys.executable, "-m", "qt.masterbot.forward", "loop"]
     running: dict[str, subprocess.Popen] = {}
     restarts = {k: 0 for k in procs}
     print(f"Bot and dashboard starting. Dashboard: http://127.0.0.1:{env.get('QT_API_PORT', '8080')} (user admin). Ctrl+C stops both.")

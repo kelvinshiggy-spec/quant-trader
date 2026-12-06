@@ -1,0 +1,74 @@
+{
+ "_note": "Central risk limits (qt/masterbot/risk_manager.py). The dashboard/owner may only tighten these; raising any limit needs Kelvin's approval. Values chosen from the Dec 6 2026 study (TOPSTEP_RISK_OPTIMIZATION.md, POSITION_SIZING_ANALYSIS.md).",
+ "default": {
+  "cost_per_contract_usd": 1.22,
+  "max_risk_per_trade_usd": 1500,
+  "max_risk_per_trade_pct": 0.02,
+  "prop_risk_frac_of_allowance": null,
+  "prop_floor_buffer_usd": 250,
+  "requested_is_cap": true,
+  "max_contracts_per_trade": 2,
+  "max_total_contracts": 2,
+  "max_correlated_contracts": 2,
+  "max_positions": 2,
+  "max_daily_loss_usd": 1000,
+  "max_weekly_drawdown_usd": 2500,
+  "loss_streak_reduce_at": 4,
+  "loss_streak_pause_at": 6,
+  "loss_streak_pause_minutes": 60,
+  "vol_pct_reduce_at": 0.95,
+  "abnormal_day_max_contracts": 1,
+  "skip_abnormal_days": false,
+  "max_spread_ticks": 4,
+  "max_avg_slippage_ticks": 4,
+  "slippage_window": 5,
+  "stale_data_seconds": 150,
+  "event_window_minutes": 2,
+  "event_max_contracts": 2,
+  "event_max_share_of_firm_max": 0.5,
+  "flat_by_et": "15:59",
+  "no_entry_minutes_before_flat": 1
+ },
+ "profiles": {
+  "ibkr_paper": {
+   "_note": "IBKR paper DUR417331, mirrors the frozen runner's caps ($1,000 daily stop, 2 contracts)"
+  },
+  "personal_ibkr": {
+   "max_risk_per_trade_pct": 0.02,
+   "max_daily_loss_usd": 1000,
+   "max_weekly_drawdown_usd": 2500
+  },
+  "topstep_50k": {
+   "prop_risk_frac_of_allowance": null,
+   "max_daily_loss_usd": 1000,
+   "max_weekly_drawdown_usd": 2000,
+   "max_contracts_per_trade": 1,
+   "max_total_contracts": 1,
+   "max_correlated_contracts": 1,
+   "flat_by_et": "16:10",
+   "no_entry_minutes_before_flat": 15,
+   "_note": "Study Dec 6: fixed 1 MNQ beat every $-risk and %-of-allowance sizing (TOPSTEP_RISK_OPTIMIZATION.md). The floor buffer still refuses a trade whose stop could breach the MLL."
+  },
+  "topstep_100k": {
+   "prop_risk_frac_of_allowance": null,
+   "max_daily_loss_usd": 1500,
+   "max_weekly_drawdown_usd": 3000,
+   "max_contracts_per_trade": 2,
+   "max_total_contracts": 2,
+   "flat_by_et": "16:10",
+   "no_entry_minutes_before_flat": 15,
+   "max_correlated_contracts": 2
+  },
+  "topstep_150k": {
+   "prop_risk_frac_of_allowance": null,
+   "max_daily_loss_usd": 2000,
+   "max_weekly_drawdown_usd": 4500,
+   "max_contracts_per_trade": 2,
+   "max_total_contracts": 2,
+   "flat_by_et": "16:10",
+   "no_entry_minutes_before_flat": 15,
+   "max_correlated_contracts": 2,
+   "_note": "2 MNQ (not 3): 3 MNQ has higher EV but 120-day funded survival 53% vs 74%; ranked by sustainability."
+  }
+ }
+}
