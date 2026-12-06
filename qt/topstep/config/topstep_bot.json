@@ -1,0 +1,68 @@
+{
+ "_note": "Bot limits for Topstep (ours, stricter than the firm). allowed_kinds starts as Practice only. Combine/XFA trading also needs data-local/topstep/AUTHORIZATION.json written by Kelvin AND a passed Practice self-test (qt.topstep.selftest) in the last 7 days. 'live' can never be added (Topstep bans the API on Live Funded). Evaluation profile (study 2026-12-06): 3 MNQ, firm DLL $1,000, no new entries after +$1,350 in a day, 1 MNQ after 2 losing days in a row. Funded: 1 MNQ, Standard payouts, keep $2,500 after each payout.",
+ "plan": "50K",
+ "required_platform": "darwin",
+ "allowed_kinds": [
+  "practice"
+ ],
+ "account_allowlist": [],
+ "authorization_file": "data-local/topstep/AUTHORIZATION.json",
+ "selftest_report": "data-local/topstep/selftest_report.json",
+ "selftest_max_age_days": 7,
+ "practice_mll": 4500,
+ "firm_dll_usd": 1000,
+ "max_contracts": {
+  "practice": 3,
+  "combine": 3,
+  "xfa": 1
+ },
+ "max_risk_per_trade_usd_by_kind": {
+  "practice": 1800,
+  "combine": 1200,
+  "xfa": 1100
+ },
+ "daily_loss_cap_usd": {
+  "practice": 1000,
+  "combine": 950,
+  "xfa": 950
+ },
+ "daily_profit_stop_usd": {
+  "practice": 1350,
+  "combine": 1350,
+  "xfa": null
+ },
+ "consistency_guard_share": 0.45,
+ "max_consecutive_losses": 3,
+ "max_entries_per_day": 6,
+ "min_seconds_between_entries": 60,
+ "entry_window_et": [
+  "09:59",
+  "15:31"
+ ],
+ "no_entry_before_flat_min": 30,
+ "news_buffer_min": 5,
+ "stale_data_s": 90,
+ "stale_account_s": 60,
+ "max_api_silence_s": 30,
+ "balance_tolerance_usd": 25,
+ "stop_slippage_ticks": 8,
+ "fees_per_contract_rt": 1.5,
+ "max_stop_points": 1200,
+ "max_signal_drift_frac": 0.0015,
+ "mll_buffer_usd": 150,
+ "min_room_risk_multiple": 1.25,
+ "dll_buffer_usd": 50,
+ "aggregate_risk_usd": 3000,
+ "contracts": {
+  "practice": 1,
+  "combine": 3,
+  "xfa": 1
+ },
+ "loss_days_size_cut": {
+  "after_losing_days": 2,
+  "multiplier": 0.5,
+  "_note": "evaluation pick (DEV-chosen): after 2 losing days in a row trade floor(3 x 0.5) = 1 MNQ until a winning day"
+ },
+ "funded_payout_cushion_usd": 2500,
+ "funded_payout_path": "standard"
+}
