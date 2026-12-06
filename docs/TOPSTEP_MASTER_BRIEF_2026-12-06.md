@@ -19,7 +19,7 @@ Kinds of evidence, kept apart throughout:
 | Area | Verdict | Evidence |
 |---|---|---|
 | Strategy | CONDITIONALLY READY | 10 years of proxy data: PF 1.46-1.52 at 1 MNQ. Real MNQ: 31 trades, same direction as the proxy, PF 1.47, but only 26 sessions. |
-| Technical | CONDITIONALLY READY | Connection check passed. The safety self-test runs tonight (needs the market open). |
+| Technical | CONDITIONALLY READY | Safety self-test PASSED 37/37 on TopstepX Practice (6 Dec, 3:03 PM PT). The bot has been running on Practice since then, with its heartbeat checked. Still missing: forward fills during New York hours (from Monday). |
 | Evaluation (paid Combine) | CONDITIONALLY READY | Needs a passed self-test, 3-5 clean Practice sessions and your `authorize`. Expected pass rate is about 50% per attempt, not 80-90%. |
 | Express Funded | CONDITIONALLY READY | Simulation only: 1 MNQ, Standard path, $2,500 cushion. CONF: 77% of accounts alive after 120 days. |
 | Payouts | INSUFFICIENT DATA | No funded account yet. Simulated first payout comes a median of 67-79 trading days after funding. |
@@ -293,9 +293,10 @@ Accounts multiply both profit and loss, because the trades are identical. Expans
     - reserve needed (p90): $939 for 1 account, $3,489 for 5.
 19. **Compliant with verified rules:** yes, for every rule we could read. Two items are flagged in section 2, and
     neither affects 1 MNQ funded trading.
-20. **Ready for real-time paper:** after tonight's self-test passes. See the steps sent in the thread.
+20. **Ready for real-time paper:** yes. The self-test passed 37/37 and the bot has been running on Practice since
+    6 Dec 3:03 PM PT. The first possible trade is Monday 7 Dec after 7 AM PT.
 21. **Before trading the paid Combine:**
-    - self-test passed;
+    - self-test passed (done 6 Dec);
     - 3-5 Practice sessions that meet the fidelity rule;
     - you run `authorize`.
 22. **Before real-money execution:** not possible on Topstep Live by API. Personal IBKR live has its own gate
