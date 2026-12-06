@@ -1,0 +1,44 @@
+{
+ "_note": "Five-account manager (qt/masterbot/accounts.py). Paper / simulated accounts only. No account is purchased or connected; 'enabled' stays false until Kelvin approves each one. Raising contracts needs Kelvin's approval.",
+ "live_trading": false,
+ "kill_switch": false,
+ "firms": {
+  "topstep": {
+   "automation": {"evaluation": true, "funded": true, "live_funded": false},
+   "automation_source": "help.topstep.com, read 2026-12-06: bots via TopstepX/ProjectX API on Combine and Express Funded; API not allowed on Live Funded; orders only from the trader's own device (no VPS/VPN/cloud)",
+   "max_funded_accounts": 5,
+   "copy_across_own_accounts": true,
+   "hedging_across_accounts": false,
+   "flat_by_et": "16:10",
+   "no_entry_minutes_before_flat": 15
+  },
+  "tradeify": {
+   "automation": {"evaluation": true, "funded": true, "live_funded": null},
+   "automation_source": "help.tradeify.co, read 2026-12-06: bots allowed if sole owner, used only at Tradeify (not at other firms), live video check; Elite Live bots not addressed (needs written confirmation)",
+   "max_funded_accounts": 5,
+   "copy_across_own_accounts": null,
+   "hedging_across_accounts": false,
+   "flat_by_et": "16:45",
+   "no_entry_minutes_before_flat": 15
+  }
+ },
+ "profiles": {
+  "evaluation": {"topstep_50k": {"contracts": 1, "daily_profit_stop_per_contract": null},
+                 "topstep_100k": {"contracts": 2, "daily_profit_stop_per_contract": null},
+                 "topstep_150k": {"contracts": 2, "daily_profit_stop_per_contract": null}},
+  "funded": {"topstep_50k": {"contracts": 1, "payout_cushion_usd": 2000},
+             "topstep_100k": {"contracts": 2, "payout_cushion_usd": 3000},
+             "topstep_150k": {"contracts": 2, "payout_cushion_usd": 4500}},
+  "live_funded": {"topstep_50k": {"contracts": 0, "_note": "API not allowed on Topstep Live Funded: bot stops, manual only"},
+                  "topstep_100k": {"contracts": 0}, "topstep_150k": {"contracts": 0}}
+ },
+ "suspend_when_allowance_below_risk_x": 1.25,
+ "stale_data_seconds": 150,
+ "accounts": [
+  {"id": "TS-1", "firm": "topstep", "plan": "topstep_50k", "mode": "evaluation", "enabled": false},
+  {"id": "TS-2", "firm": "topstep", "plan": "topstep_50k", "mode": "evaluation", "enabled": false},
+  {"id": "TS-3", "firm": "topstep", "plan": "topstep_50k", "mode": "evaluation", "enabled": false},
+  {"id": "TS-4", "firm": "topstep", "plan": "topstep_50k", "mode": "evaluation", "enabled": false},
+  {"id": "TS-5", "firm": "topstep", "plan": "topstep_50k", "mode": "evaluation", "enabled": false}
+ ]
+}
