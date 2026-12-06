@@ -7,6 +7,8 @@
                                     1-MNQ round trip with a stop; writes data-local/topstep/selftest_report.json
   python -m qt.topstep run          the bot (TOPSTEP_ORDERS=true to send orders; dry run otherwise)
   python -m qt.topstep status       state, MLL level, today's P&L, last decisions
+  python -m qt.topstep replay [proxy|FILE]  50K Combine replay of the real trade sequence at 1-10 MNQ + adaptive
+  python -m qt.topstep dashboard    local status page http://127.0.0.1:8765 (read-only; --once = text + html file)
   python -m qt.topstep kill         KILL switch: cancel all orders + flatten + block new entries (also: touch
                                     data-local/topstep/KILL)
   python -m qt.topstep unkill       clear the kill switch (owner only)
@@ -219,6 +221,24 @@ def authorize(aid, kind):
     print("authorized. If the account has already traded, also run set-mll with the MLL shown in TopstepX.")
 
 
+def _status(b, A, M, r, contracts, res):
+    """status_<id>.json for the local status page (python -m qt.topstep dashboard)."""
+    f = lambda x: x.isoformat() if hasattr(x, "isoformat") else x  # noqa: E731
+    try:
+        lab = r.ad.label()
+    except Exception:  # noqa: BLE001
+        lab = None
+    doc = {"at": dt.datetime.now(dt.timezone.utc).isoformat(), "pid": os.getpid(), "account": b.account,
+           "kind": A.kind, "connected": bool(M.connected) if M.connected is not None else None,
+           "last": M.last, "last_at": f(M.last_at), "bid": M.bid, "ask": M.ask, "position": A.position,
+           "balance": A.balance, "can_trade": A.can_trade, "orders": bool(r.cfg.orders), "contracts": contracts,
+           "contract": lab, "strategy": "Noise champion (frozen)", "step": res}
+    p = ROOT / f"status_{A.id}.json"
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(doc, default=str))
+    tmp.replace(p)
+
+
 def run():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     env = _env()
@@ -239,8 +259,9 @@ def run():
         try:
             res = r.step()
             if time.time() - last_pub > 15:
-                A, _ = b.snapshot()
+                A, M = b.snapshot()
                 fleet.publish(ROOT, A, st)
+                _status(b, A, M, r, contracts, res)
                 last_pub = time.time()
         except Exception as ex:  # noqa: BLE001 - connection loss etc.: log, back off, keep the stop at the broker
             log.exception("step failed: %s", ex)
@@ -261,6 +282,12 @@ def main():
     if cmd == "real-backtest":
         from .realmnq import backtest
         return backtest(a[1:])
+    if cmd == "replay":
+        from .replay import main as rm
+        return rm(sys.argv[2:])
+    if cmd == "dashboard":
+        from .dashboard import main as dm
+        return dm(sys.argv[2:])
     if cmd == "fleet":
         from .fleet import main as fleet_main
         return fleet_main(a[1:])
