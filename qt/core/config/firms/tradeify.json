@@ -1,0 +1,647 @@
+{
+ "_note": "Tradeify rules as data for qt/core/propsim.py. Read 2026-12-06 from the official help centre (help.tradeify.co, served via intercom.help/tradeify) unless 'verified' says otherwise. All $ are relative to the starting balance. Nothing here buys, opens or trades anything.",
+ "firm": "Tradeify",
+ "read_on": "2026-12-06",
+ "sources": {
+  "essential_rules": "https://help.tradeify.co/en/articles/12268167-essential-trading-rules-overview (dated Oct 17 2026)",
+  "growth_eval": "https://help.tradeify.co/en/articles/10495915-growth-evaluation-accounts (Oct 20 2026)",
+  "select_eval": "https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts ('updated over a week ago')",
+  "select_payouts": "https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies (Nov 4 2026)",
+  "growth_payouts": "https://help.tradeify.co/en/articles/11083796-advanced-and-growth-account-payout-policies (Oct 17 2026)",
+  "lightning": "https://help.tradeify.co/en/articles/10495938-lightning-funded-accounts + 10495932-lightning-funded-account-payout-policy (Oct 17 2026)",
+  "drawdown": "https://help.tradeify.co/en/articles/10495897-rules-trailing-max-drawdowns (Oct 15 2026)",
+  "consistency": "https://help.tradeify.co/en/articles/10468320-rules-consistency-rule (Oct 17 2026)",
+  "plans_prices": "https://help.tradeify.co/en/articles/10468265-which-plan-is-right-for-you (Nov 4 2026; price RANGES only)",
+  "select_vs_growth": "https://help.tradeify.co/en/articles/13252431-select-vs-growth-choosing-your-evaluation-type (Oct 16 2026)",
+  "bots": "https://help.tradeify.co/en/articles/10468318-guidelines-for-traders (Oct 17 2026)",
+  "platforms": "https://help.tradeify.co/en/articles/10468221-supported-platforms (Oct 17 2026)",
+  "elite_live": "https://help.tradeify.co/en/articles/12969284-tradeify-elite-program",
+  "per_size_prices": "third-party only: propfirmtp.com/guides/tradeify (verified Dec 3 2026), quantvps.com (Nov 12 2026); tradeify.co pricing cards are JS-rendered and unreadable from here"
+ },
+ "execution": {
+  "automation": {
+   "allowed": true,
+   "verified": true,
+   "quote": "We allow the use of bots and algorithms under certain conditions: sole owner of the bot or strategy, no one else has access or uses it; we scan for similar orders on other accounts; we will also require a live video of you enabling the code on your own PC. While you may use the bot on your personal accounts, using it across multiple firms is against Tradeify's policy. Not HFT.",
+   "conflict": "The same bot may NOT also run at Topstep (or any other firm). Personal accounts (IBKR) are fine. So Tradeify can REPLACE Topstep but cannot JOIN it with the same strategy."
+  },
+  "banned": [
+   "high-frequency trading bots",
+   "hedging (same or correlated product, across own accounts too)",
+   "exploiting platform/price errors",
+   "funded only: payout blocked unless >50% of trades AND >50% of profit come from trades held >10 s"
+  ],
+  "vps_or_cloud": {
+   "allowed": "login from VPS/VPN not allowed; trading from a VPS after a normal login 'at your own risk' (Common FAQ as quoted by pickmytrade/quantvps; official article not read)",
+   "verified": false,
+   "note": "The bot rule asks for a live video of the code being enabled on your own PC, so treat orders as local-only like Topstep."
+  },
+  "direct_api": {
+   "available": false,
+   "verified": true,
+   "note": "Supported platforms (Oct 17 2026) are Tradovate (Tradovate web, NinjaTrader, TradingView), Rithmic (Tradesea, Quantower, Sierra Chart, R|Trader) and WealthCharts. ProjectX is NOT listed; an older 'API' article about the ProjectX API remains in the help centre, but ProjectX ended third-party service on 2026-02-28 and is Topstep-exclusive. No official Tradeify API."
+  },
+  "practice_account": {
+   "available": false,
+   "verified": false,
+   "note": "no free practice account found; Tradovate personal demo accounts exist but are not a Tradeify account"
+  },
+  "mac_routes": [
+   {
+    "route": "NinjaTrader 8 strategy (NinjaScript bridge to the Python core) in a Windows VM on Kelvin's Mac, Tradovate login",
+    "automation": "allowed if Tradeify's bot conditions are met",
+    "cost": "Windows licence; NT8 licence status on a prop login unverified",
+    "status": "not built (same route as Lucid)"
+   },
+   {
+    "route": "TradingView alert -> paid webhook bridge (PickMyTrade, TradersPost) -> Tradovate",
+    "automation": "third-party tools at your own risk; the 'own PC' video requirement makes a cloud bridge doubtful",
+    "cost": "about $50/month",
+    "status": "not built; costs money (Kelvin's $0 rule)"
+   },
+   {
+    "route": "Rithmic R|Protocol API from Python on the Mac",
+    "automation": "needs Rithmic conformance + Tradeify consent",
+    "cost": "conformance process",
+    "status": "not available today"
+   }
+  ]
+ },
+ "common": {
+  "flat_by_et": "16:45",
+  "flat_note": "Positions must be closed by 4:45 PM ET (12:59 PM ET on early-close days); Tradeify auto-closes without penalty.",
+  "microscalp_max_profit_share_le_5s": 0.5,
+  "min_hold_seconds_flag": 10,
+  "challenge_horizon_days": 250,
+  "funded_horizon_days": 250,
+  "inactivity": "at least one trade per Monday-Friday week on every evaluation and funded account (email warning, then the account can be closed)",
+  "max_funded_accounts": 5,
+  "elite_live": "after 3 payouts on one account or 10 in total Tradeify MAY move the trader to Elite Live (mandatory once selected): all sim accounts close, live starts at $0 with a fixed EOD drawdown (150K $4,500), 80/20 split, daily payouts. Bots on Elite Live not addressed."
+ },
+ "plans": {
+  "select_flex_50k": {
+   "plan": "Select evaluation + Select Flex (5-day) payouts",
+   "size": 50000,
+   "verified": true,
+   "eval": {
+    "target": 3000,
+    "mdd": 2000,
+    "drawdown": "eod_trailing",
+    "lock": null,
+    "dll": null,
+    "consistency": 0.4,
+    "min_days": 3,
+    "max_micros": 40
+   },
+   "funded": {
+    "mdd": 2000,
+    "lock": 100,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 150,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     2500
+    ],
+    "min_payout": 250,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 0,
+    "scaling": null,
+    "after_max_payouts": "no payout limit; Elite Live eligibility after 3 payouts on one account (not guaranteed)",
+    "scaling_note": "Select funded 'scales up as the account grows' (table not published); 1 MNQ is far below every tier"
+   },
+   "price_usd": 174,
+   "reset_usd": 119,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "select_daily_50k": {
+   "plan": "Select evaluation + Select Daily payouts",
+   "size": 50000,
+   "verified": true,
+   "eval": {
+    "target": 3000,
+    "mdd": 2000,
+    "drawdown": "eod_trailing",
+    "lock": null,
+    "dll": null,
+    "consistency": 0.4,
+    "min_days": 3,
+    "max_micros": 40
+   },
+   "funded": {
+    "mdd": 2000,
+    "lock": 100,
+    "dll": 1000,
+    "consistency": null,
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "cycle",
+    "pct": 2.0,
+    "caps": [
+     1250
+    ],
+    "min_payout": 250,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 2100,
+    "scaling": null,
+    "buffer_note": "fixed buffer = drawdown + $100; payouts only from profit above it (the frozen cushion = drawdown gives exactly this)",
+    "after_max_payouts": "no payout limit; Elite Live eligibility after 3 payouts on one account"
+   },
+   "price_usd": 174,
+   "reset_usd": 119,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "growth_50k": {
+   "plan": "Growth evaluation + Growth funded payouts",
+   "size": 50000,
+   "verified": true,
+   "eval": {
+    "target": 3000,
+    "mdd": 2000,
+    "drawdown": "eod_trailing",
+    "lock": null,
+    "dll": 1250,
+    "dll_note": "soft: trading stops for the day, account not failed",
+    "consistency": null,
+    "min_days": 1,
+    "max_micros": 40
+   },
+   "funded": {
+    "mdd": 2000,
+    "lock": 100,
+    "dll": 1250,
+    "consistency": 0.35,
+    "win_days": 5,
+    "win_usd": 150,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     1500,
+     2000,
+     2500,
+     3000
+    ],
+    "min_payout": 500,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 3000,
+    "scaling": null,
+    "buffer_note": "balance must be >= start + buffer to request (156,500 on 150K); amount between the minimum and the per-payout cap"
+   },
+   "price_usd": 145,
+   "reset_usd": 95,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "lightning_50k": {
+   "type": "instant",
+   "plan": "Lightning Funded (instant, no evaluation)",
+   "size": 50000,
+   "verified": true,
+   "eval": {
+    "target": 0,
+    "mdd": 2000,
+    "drawdown": "eod_trailing",
+    "lock": 100,
+    "dll": 1250,
+    "consistency": null,
+    "min_days": 0,
+    "max_micros": 40
+   },
+   "funded": {
+    "mdd": 2000,
+    "lock": 100,
+    "dll": 1250,
+    "consistency": null,
+    "consistency_by_payout": [
+     0.2,
+     0.25,
+     0.3
+    ],
+    "profit_goal_by_payout": [
+     3000,
+     2000
+    ],
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     2000,
+     2000,
+     2000,
+     2500
+    ],
+    "min_payout": 1000,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 0,
+    "scaling": null,
+    "note": "profit goal (since last payout) unlocks a request; up to the per-payout cap; consistency 20% / 25% / 30%+; DLL soft; no resets",
+    "horizon_days": 500,
+    "horizon_note": "no evaluation, so the instant account gets the same 500 sessions (250 evaluation + 250 funded) that an evaluation path is given"
+   },
+   "price_usd": 492,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "select_flex_100k": {
+   "plan": "Select evaluation + Select Flex (5-day) payouts",
+   "size": 100000,
+   "verified": true,
+   "eval": {
+    "target": 6000,
+    "mdd": 3000,
+    "drawdown": "eod_trailing",
+    "lock": null,
+    "dll": null,
+    "consistency": 0.4,
+    "min_days": 3,
+    "max_micros": 80
+   },
+   "funded": {
+    "mdd": 3000,
+    "lock": 100,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 200,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     3500
+    ],
+    "min_payout": 250,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 0,
+    "scaling": null,
+    "after_max_payouts": "no payout limit; Elite Live eligibility after 3 payouts on one account (not guaranteed)",
+    "scaling_note": "Select funded 'scales up as the account grows' (table not published); 1 MNQ is far below every tier"
+   },
+   "price_usd": 265,
+   "reset_usd": 169,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "select_daily_100k": {
+   "plan": "Select evaluation + Select Daily payouts",
+   "size": 100000,
+   "verified": true,
+   "eval": {
+    "target": 6000,
+    "mdd": 3000,
+    "drawdown": "eod_trailing",
+    "lock": null,
+    "dll": null,
+    "consistency": 0.4,
+    "min_days": 3,
+    "max_micros": 80
+   },
+   "funded": {
+    "mdd": 2500,
+    "lock": 100,
+    "dll": 1250,
+    "consistency": null,
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "cycle",
+    "pct": 2.0,
+    "caps": [
+     1750
+    ],
+    "min_payout": 250,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 2600,
+    "scaling": null,
+    "buffer_note": "fixed buffer = drawdown + $100; payouts only from profit above it (the frozen cushion = drawdown gives exactly this)",
+    "after_max_payouts": "no payout limit; Elite Live eligibility after 3 payouts on one account"
+   },
+   "price_usd": 265,
+   "reset_usd": 169,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "growth_100k": {
+   "plan": "Growth evaluation + Growth funded payouts",
+   "size": 100000,
+   "verified": true,
+   "eval": {
+    "target": 6000,
+    "mdd": 3500,
+    "drawdown": "eod_trailing",
+    "lock": null,
+    "dll": 2500,
+    "dll_note": "soft: trading stops for the day, account not failed",
+    "consistency": null,
+    "min_days": 1,
+    "max_micros": 80
+   },
+   "funded": {
+    "mdd": 3500,
+    "lock": 100,
+    "dll": 2500,
+    "consistency": 0.35,
+    "win_days": 5,
+    "win_usd": 200,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     2000,
+     2500,
+     3000,
+     4000
+    ],
+    "min_payout": 1000,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 4500,
+    "scaling": null,
+    "buffer_note": "balance must be >= start + buffer to request (156,500 on 150K); amount between the minimum and the per-payout cap"
+   },
+   "price_usd": 255,
+   "reset_usd": 169,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "lightning_100k": {
+   "type": "instant",
+   "plan": "Lightning Funded (instant, no evaluation)",
+   "size": 100000,
+   "verified": true,
+   "eval": {
+    "target": 0,
+    "mdd": 3500,
+    "drawdown": "eod_trailing",
+    "lock": 100,
+    "dll": 2250,
+    "consistency": null,
+    "min_days": 0,
+    "max_micros": 80
+   },
+   "funded": {
+    "mdd": 3500,
+    "lock": 100,
+    "dll": 2250,
+    "consistency": null,
+    "consistency_by_payout": [
+     0.2,
+     0.25,
+     0.3
+    ],
+    "profit_goal_by_payout": [
+     6000,
+     3500
+    ],
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     2500,
+     2500,
+     2500,
+     3000
+    ],
+    "min_payout": 1000,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 0,
+    "scaling": null,
+    "note": "profit goal (since last payout) unlocks a request; up to the per-payout cap; consistency 20% / 25% / 30%+; DLL soft; no resets",
+    "horizon_days": 500,
+    "horizon_note": "no evaluation, so the instant account gets the same 500 sessions (250 evaluation + 250 funded) that an evaluation path is given"
+   },
+   "price_usd": 660,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "select_flex_150k": {
+   "plan": "Select evaluation + Select Flex (5-day) payouts",
+   "size": 150000,
+   "verified": true,
+   "eval": {
+    "target": 9000,
+    "mdd": 4500,
+    "drawdown": "eod_trailing",
+    "lock": null,
+    "dll": null,
+    "consistency": 0.4,
+    "min_days": 3,
+    "max_micros": 120
+   },
+   "funded": {
+    "mdd": 4500,
+    "lock": 100,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 250,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     4500
+    ],
+    "min_payout": 250,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 0,
+    "scaling": null,
+    "after_max_payouts": "no payout limit; Elite Live eligibility after 3 payouts on one account (not guaranteed)",
+    "scaling_note": "Select funded 'scales up as the account grows' (table not published); 1 MNQ is far below every tier"
+   },
+   "price_usd": 369,
+   "reset_usd": 239,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "select_daily_150k": {
+   "plan": "Select evaluation + Select Daily payouts",
+   "size": 150000,
+   "verified": true,
+   "eval": {
+    "target": 9000,
+    "mdd": 4500,
+    "drawdown": "eod_trailing",
+    "lock": null,
+    "dll": null,
+    "consistency": 0.4,
+    "min_days": 3,
+    "max_micros": 120
+   },
+   "funded": {
+    "mdd": 3500,
+    "lock": 100,
+    "dll": 1750,
+    "consistency": null,
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "cycle",
+    "pct": 2.0,
+    "caps": [
+     2500
+    ],
+    "min_payout": 250,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 3600,
+    "scaling": null,
+    "buffer_note": "fixed buffer = drawdown + $100; payouts only from profit above it (the frozen cushion = drawdown gives exactly this)",
+    "after_max_payouts": "no payout limit; Elite Live eligibility after 3 payouts on one account"
+   },
+   "price_usd": 369,
+   "reset_usd": 239,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "growth_150k": {
+   "plan": "Growth evaluation + Growth funded payouts",
+   "size": 150000,
+   "verified": true,
+   "eval": {
+    "target": 9000,
+    "mdd": 5000,
+    "drawdown": "eod_trailing",
+    "lock": null,
+    "dll": 3750,
+    "dll_note": "soft: trading stops for the day, account not failed",
+    "consistency": null,
+    "min_days": 1,
+    "max_micros": 120
+   },
+   "funded": {
+    "mdd": 5000,
+    "lock": 100,
+    "dll": 3750,
+    "consistency": 0.35,
+    "win_days": 5,
+    "win_usd": 250,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     2500,
+     3000,
+     4000,
+     5000
+    ],
+    "min_payout": 1500,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 6500,
+    "scaling": null,
+    "buffer_note": "balance must be >= start + buffer to request (156,500 on 150K); amount between the minimum and the per-payout cap"
+   },
+   "price_usd": 369,
+   "reset_usd": 229,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  },
+  "lightning_150k": {
+   "type": "instant",
+   "plan": "Lightning Funded (instant, no evaluation)",
+   "size": 150000,
+   "verified": true,
+   "eval": {
+    "target": 0,
+    "mdd": 5250,
+    "drawdown": "eod_trailing",
+    "lock": 100,
+    "dll": 3000,
+    "consistency": null,
+    "min_days": 0,
+    "max_micros": 120
+   },
+   "funded": {
+    "mdd": 5250,
+    "lock": 100,
+    "dll": 3000,
+    "consistency": null,
+    "consistency_by_payout": [
+     0.2,
+     0.25,
+     0.3
+    ],
+    "profit_goal_by_payout": [
+     9000,
+     4500
+    ],
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "profit",
+    "pct": 1.0,
+    "caps": [
+     3000,
+     3000,
+     3000,
+     3500
+    ],
+    "min_payout": 1000,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 0,
+    "buffer": 0,
+    "scaling": null,
+    "note": "profit goal (since last payout) unlocks a request; up to the per-payout cap; consistency 20% / 25% / 30%+; DLL soft; no resets",
+    "horizon_days": 500,
+    "horizon_note": "no evaluation, so the instant account gets the same 500 sessions (250 evaluation + 250 funded) that an evaluation path is given"
+   },
+   "price_usd": 796,
+   "price_verified": false,
+   "monthly_usd": 0,
+   "activation_usd": 0,
+   "platform_monthly_usd": 0,
+   "price_note": "one-time list price per size from propfirmtp.com (verified Dec 3 2026); official help centre gives only the range. Code DEC = 30% off until Dec 31 2026. No activation fee, no monthly fee (official). No API fee because there is no API; a paid bridge would add ~$50/month (see sensitivity)."
+  }
+ }
+}
