@@ -1,0 +1,36 @@
+{
+ "_note": "Inputs for the personal capital growth model (python -m qt.capital.run). All money figures USD. Change any value and rerun.",
+ "horizon_sessions": 1260,
+ "bootstrap_paths": 2000,
+ "block_sessions": 20,
+ "history_from": "2017-01-01",
+ "payout_tax_rate": 0.35,
+ "_payout_tax_why": "Topstep payouts treated as US contractor (1099) income: ~14.1% self-employment tax + ~16-20% effective federal (22% bracket, after the half-SE deduction) + ~4-5% state. Topstep fees are deducted first. Adjustable; sensitivity at 25% and 45% is in the report.",
+ "tax_sensitivity": [
+  0.25,
+  0.35,
+  0.45
+ ],
+ "reinvest_shares": [
+  0.25,
+  0.5,
+  0.75,
+  1.0
+ ],
+ "transfer_delay_sessions": 5,
+ "personal_live_earliest_session": 63,
+ "_personal_live_earliest_why": "nothing trades live in the model before 3 months of forward paper results; real go-live needs the gates + Kelvin",
+ "personal_starting_capital_usd": 0,
+ "edge_haircuts": [
+  0.0,
+  0.5
+ ],
+ "_edge_haircuts_why": "0 = backtest as is; 0.5 = every trading day loses half of the average day's edge (stress for live underperformance)",
+ "model_max_contracts": 5,
+ "_model_max_contracts_why": "the model assumes Kelvin approves each +1 MNQ step; the live config stays at 1 until he does",
+ "_horizon_why": "5 years (252 sessions each); results are reported at the end of every year",
+ "fill_first_then": [
+  0.5
+ ],
+ "_fill_first_why": "policy: send 100% until the personal account holds one contract's safe capital, then the given share"
+}

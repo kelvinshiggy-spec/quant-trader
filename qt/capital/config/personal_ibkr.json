@@ -1,0 +1,36 @@
+{
+ "_note": "Personal IBKR LIVE account profile. LIVE EXECUTION IS DISABLED. It stays disabled until every gate in qt/capital/gate.py passes AND Kelvin writes his authorization below. Even then the IBKR adapter (qt/ibkr/adapter.py) refuses any non-paper account in this build: going live also needs a reviewed code change. Two locks on purpose.",
+ "live_execution_enabled": false,
+ "authorization": {"authorized_by": null, "authorized_on": null, "max_contracts_authorized": 0},
+ "broker": "ibkr",
+ "account_type": "margin (futures enabled)",
+ "instrument": "MNQ",
+ "strategy": "Noise Area champion (frozen, FINAL_BOT_CONFIG.json), flat by 15:59 ET",
+ "sizing": {
+   "capital_per_contract_usd": 26000,
+   "_capital_per_contract_why": "qt/capital/margin.py safe figure $25,400 rounded up: max(IBKR overnight initial margin $6,406 + 99th pct 3-year drawdown, 95th pct 3-year drawdown / 0.30), drawdowns from a bootstrap with the backtest edge cut in half",
+   "min_equity_to_trade_usd": 26000,
+   "max_contracts": 1,
+   "max_contracts_note": "raise one contract at a time, only with Kelvin's approval and after the previous size has 60+ live trades",
+   "add_contract_after_sessions_above_threshold": 20
+ },
+ "risk": {
+   "max_daily_loss_usd": 1000,
+   "max_daily_loss_pct": 0.02,
+   "max_weekly_drawdown_usd": 2500,
+   "reduce_one_contract_at_drawdown_pct": 0.15,
+   "halt_at_drawdown_pct": 0.25,
+   "halt_requires_manual_review": true,
+   "flat_by_et": "15:59",
+   "margin_note": "IBKR intraday futures margin window ends 15:45 ET; the champion can hold to 15:59, so size against OVERNIGHT initial margin"
+ },
+ "taxes": {"personal_trading_rate": 0.23,
+           "_why": "Section 1256 60/40 blend at a 22% bracket (0.6x15% + 0.4x22% = 17.8%) + ~5% state; adjustable"},
+ "forward_gates": {
+   "min_forward_paper_trades": 60,
+   "min_forward_sessions": 63,
+   "forward_must_be_within_backtest_band": true,
+   "genuine_market_data_check": "IBKR real MNQ bars vs QQQ proxy signal: >=95% same-direction trades over the forward window",
+   "risk_tests": "pytest tests/test_capital.py tests/test_masterbot*.py + kill-switch, daily-loss, flatten-by-close and margin-refusal drills on IBKR paper"
+ }
+}

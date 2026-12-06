@@ -1,0 +1,18 @@
+{
+ "_note": "Topstep 50K Express Funded Account (XFA) profile. Mirrors qt/topstep/config/topstep_bot.json (branch claude/project-thread-xuav70). Bot trades XFAs only through the ProjectX API from Kelvin's own computer; Live Funded accounts cannot use the API, so a Live call-up ends the automated payout stream.",
+ "firm": "topstep",
+ "plan_key": "combine_50k_nofee_dll",
+ "contracts": 1,
+ "instrument": "MNQ",
+ "payout_path": "standard",
+ "payout_cushion_usd": 2500,
+ "request_payout_when_eligible": true,
+ "rules": {"max_loss_limit_usd": 2000, "mll_after_first_payout": "locks at start balance ($0 profit)", "daily_loss_limit_usd": 1000,
+           "payout_needs_winning_days": 5, "winning_day_min_usd": 150, "payout_share_of_balance": 0.5,
+           "payout_cap_usd": 4000, "min_payout_usd": 125, "profit_split_trader": 0.9, "max_xfa_accounts": 5},
+ "ladder": {"start_slots": 1, "max_slots": 5,
+            "add_slot_when_net_payouts_exceed_usd_per_open_slot": 1500,
+            "_why": "a new Combine is only bought once the payouts already received (after fees) pay for it several times over; no out-of-pocket scaling"},
+ "live_call_up": "Topstep closes ALL XFAs, cannot be declined, Live starts at 20% of combined XFA balances (min $10k), API not allowed on Live: the bot stops and the plan treats call-up as the end of the automated stream",
+ "enabled": false
+}
