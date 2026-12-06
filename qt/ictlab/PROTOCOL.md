@@ -130,3 +130,18 @@ survival > 60% at 120 days, positive payout EV after fees. Otherwise NO-GO; live
 ## 9. Amendments
 
 (none yet)
+
+- 2026-12-06 ~03:30 UTC (before any result; Kelvin added "ICC", "smc", "discretion as well"):
+  * ICC was already in section 3.
+  * SMC added (qt/ictlab/rules.py g_smc), on 5 and 15-minute structure executed on 1-min bars:
+    SMC_CHOCH (change of character against the prevailing tf trend; limit at the order block only if it lies in the
+    discount/premium half of the CHoCH leg; stop beyond the leg; 2R/3R) and SMC_BOS (with-trend break, wait for a
+    pullback into the discount/premium half, then a 1-min shift -> market entry; stop beyond the pullback; target
+    the leg extreme or 2R). Liquidity sweeps and order blocks are already covered by SWEEP_MSS / OB_RETEST.
+  * "Discretion": a discretionary trader cannot be backtested literally. It is approximated by one rule-based
+    ICT confluence model, CONFLUENCE = SWEEP_MSS with FVG entry inside a killzone AND the entry on the discount
+    side of the reference open (NY 09:30 open for equities, midnight open for 24h data). Labelled as a rule-based
+    stand-in, not a test of any person's discretion.
+  * Random-baseline p-values on DEV use the exact normal approximation of the 2,000-draw coin-flip distribution
+    (mean and variance of the per-trade coin flip are known in closed form); holdout candidates get the full
+    2,000 simulated draws.
