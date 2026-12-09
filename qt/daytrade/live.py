@@ -72,6 +72,9 @@ class Cfg:
     mnq_collect: bool = True             # daily free MNQ 1-min archive (Yahoo MNQ=F) + proxy agreement check
     close_exit_min: int = 3              # end-of-day exits/entries: plain market orders this many minutes before the close
     noise_resume: str = ""               # one-time owner/operator resume: clears the bot suspension whose 'at' equals this
+    test: bool = False                   # TEST sleeve (qt/daytrade/test_orb.py): labelled experimental ORB paper trades
+    test_risk: float = 100.0
+    test_notional: float = 25_000.0
 
     @classmethod
     def from_env(cls, env=None):
@@ -91,7 +94,9 @@ class Cfg:
                    noise_suspend_dd=float(env.get("DAYTRADE_NOISE_SUSPEND_DD", 6_000)),
                    mnq_collect=_b(env, "DAYTRADE_MNQ_COLLECT", "true"),
                    close_exit_min=int(env.get("DAYTRADE_CLOSE_EXIT_MIN", 3)),
-                   noise_resume=str(env.get("DAYTRADE_NOISE_RESUME", "")).strip())
+                   noise_resume=str(env.get("DAYTRADE_NOISE_RESUME", "")).strip(),
+                   test=_b(env, "DAYTRADE_TEST", "false"), test_risk=float(env.get("DAYTRADE_TEST_RISK", 100)),
+                   test_notional=float(env.get("DAYTRADE_TEST_NOTIONAL", 25_000)))
 
 
 def _utc(ts):
@@ -236,6 +241,12 @@ class DayTrader:
                        tgt_px=p.get("tgt_px"), instrument="QQQ (proxy for MNQ)")
             rec = enrich(rec, int(p.get("mnq_contracts") or 1))
             self._record_noise_trade(rec)
+        elif str(p["sleeve"]).startswith("test_"):
+            from .test_orb import record
+            rec.update(entry_time=p.get("entry_time"), exit_time=now.astimezone(ET).isoformat(timespec="seconds"),
+                       stop_px=p.get("stop_px"), tgt_px=p.get("tgt_px"), signal=p.get("signal"))
+            record(self.db, rec)
+            self.notify("trade_close", f"TEST (experimental) {p['sleeve']} {sym} closed ({why}): paper {pnl:+.2f}")
         st["trades"].append(rec)
         self.db.event("info", "daytrade", f"closed {p['sleeve']} {sym} pnl {pnl:+.2f} ({why})")
         if p["sleeve"] == "noise":
@@ -1029,11 +1040,35 @@ class DayTrader:
                     ok_today = str(mc.get("updated", "")).startswith(str(today)) and not mc.get("last_error_day")
                     if k == 0 or not ok_today:     # retry unless today's download already succeeded
                         self.mnq_collect(today)
+        if self.cfg.test:
+            from .test_orb import TestSleeve
+            ts = TestSleeve(self)
+            if "test_prep" not in done and open_ - dt.timedelta(minutes=40) <= now < exit_at:
+                done.append("test_prep")
+                try:
+                    ts.prep(st, today)
+                except Exception as e:  # noqa: BLE001
+                    self.db.event("warning", "daytrade", f"TEST sleeve prep failed: {e}")
+            if open_ <= now < exit_at:
+                try:
+                    ts.check(st, today, open_, now, new_ok)
+                except Exception as e:  # noqa: BLE001 - the test sleeve must never break the other sleeves
+                    self.db.event("warning", "daytrade", f"TEST sleeve check failed: {e}")
+                try:
+                    ts.watch(st, today)
+                except Exception as e:  # noqa: BLE001
+                    self.db.event("warning", "daytrade", f"TEST sleeve watch failed: {e}")
+            if "test_close" not in done and now >= exit_at:
+                done.append("test_close")
+                ts.close_all(st)
+            if "test_eod" not in done and now >= close_ + dt.timedelta(minutes=5):
+                done.append("test_eod")
+                ts.eod(st, today)
         # A closing exit the broker dropped (sync books any filled part and clears the order): send it again at market,
         # at most twice, while the market is still open.
         for sym, p in list(st["pos"].items()):
-            if (f"{p['sleeve']}_close" in done and exit_at <= now < close_ and p["status"] == "open"
-                    and not p.get("exit_cid") and p.get("exit_retries", 0) <= 2 and p["sleeve"] in ("noise", "bg5")):
+            if ((f"{p['sleeve']}_close" in done or (p["sleeve"].startswith("test_") and "test_close" in done)) and exit_at <= now < close_ and p["status"] == "open"
+                    and not p.get("exit_cid") and p.get("exit_retries", 0) <= 2 and (p["sleeve"] in ("noise", "bg5") or p["sleeve"].startswith("test_"))):
                 self._exit(st, sym, "close", moc=False, tag=f"-c{p.get('exit_retries', 0) + 1}")
         ibs_at = exit_at - dt.timedelta(minutes=1)
         if self.cfg.ibs and "ibs" not in done and ibs_at <= now < close_ - dt.timedelta(minutes=1):

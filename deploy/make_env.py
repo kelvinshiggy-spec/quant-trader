@@ -111,6 +111,9 @@ def build(env: dict, overnight: bool, auto_approve: bool, experimental: str = ""
         "DAYTRADE_IBS_SYMS": env.get("DAYTRADE_IBS_SYMS", "SPY,IWM,DIA"),
         "DAYTRADE_CLOSE_EXIT_MIN": env.get("DAYTRADE_CLOSE_EXIT_MIN", "3"),
         "DAYTRADE_NOISE_RESUME": env.get("DAYTRADE_NOISE_RESUME", ""),
+        "DAYTRADE_TEST": env.get("DAYTRADE_TEST", "false"),
+        "DAYTRADE_TEST_RISK": env.get("DAYTRADE_TEST_RISK", "100"),
+        "DAYTRADE_TEST_NOTIONAL": env.get("DAYTRADE_TEST_NOTIONAL", "25000"),
         "QT_DEPLOYMENT": "cloud",   # futures adapters for firms that forbid servers (Topstep) refuse to run here
         "TEST_TRADE": env.get("TEST_TRADE", ""),  # one-off owner test trade; placed once per value
         "MIN_DAILY_TRADES": str(min_daily_trades),  # paper only; ignored in live mode
