@@ -192,11 +192,11 @@ class TestSleeve:
     def _enter(self, st, today, name, c, b, r, sig_px, trd_px, new_ok):
         d = self.d
         s = r["side"]
+        if not sig_px or not trd_px:     # wide/missing IEX quote: try again next cycle while the break is fresh
+            b["why"] = "waiting for a usable quote"; return
         b["status"] = "no trade"
         if not new_ok:
             b["why"] = "entries paused (engine flags or day loss cap)"; return
-        if not sig_px or not trd_px:
-            b["why"] = "no usable quote at the break"; return
         sym = c["trade"]
         if sym in st["pos"] or sym in d._engine_symbols():
             b["why"] = f"{sym} already held"; return
