@@ -1,5 +1,6 @@
 """IBKR paper adapter (qt/ibkr/adapter.py) and the broker-independent MNQ runner (qt/core/runner.py)."""
 import datetime as dt
+from decimal import Decimal
 from types import SimpleNamespace as NS
 
 import numpy as np
@@ -118,9 +119,11 @@ def test_orders_idempotent_and_oca():
     ad.cancel("ibkr-20261202-29-s")
     ad.cancel("ibkr-20261202-29")                                 # filled: not cancelled
     assert ib.cancelled == ["ibkr-20261202-29-s"]
-    ib.pos = [NS(contract=Contract(secType="FUT", symbol="MNQ"), position=-2.0),
+    ib.pos = [NS(contract=Contract(secType="FUT", symbol="MNQ", localSymbol="MNQZ6"), position=Decimal("-2")),
+              NS(contract=Contract(secType="FUT", symbol="MNQ", localSymbol="MNQH7"), position=Decimal("1")),
               NS(contract=Contract(secType="STK", symbol="QQQ"), position=50.0)]
-    assert ad.position() == -2
+    assert ad.position() == -2 and ad.position("MNQH7") == 1          # per month, never netted
+    assert ad.positions() == {"MNQZ6": -2, "MNQH7": 1}
 
 
 def test_execution_layer_wiring():
@@ -285,3 +288,132 @@ def test_ibkr_timed_leg_order_fields():
     s, t, c = (x.order for x in ib.placed)
     assert (s.action, t.action, c.action, c.orderType) == ("BUY", "BUY", "BUY", "MKT")
     assert c.goodAfterTime == "20261202 15:59:00 US/Eastern" and c.ocaGroup == "x" and c.orderRef == "x-c"
+
+
+# ------------------------------------------------------------------ 2026-12-09/10 incident: real ib_async types end to end
+class FillingIB(FakeIB):
+    """FakeIB that behaves like ib_async 3.x: Decimal quantities/prices/commissions, per-month positions,
+    market orders fill at once, OCA siblings cancel, and orders can target any held contract month."""
+
+    def __init__(self, price=20000.0, **kw):
+        super().__init__(**kw)
+        self.price, self.held = price, {}
+
+    def placeOrder(self, contract, order):
+        from ib_async import CommissionReport, Execution, Fill
+        t = super().placeOrder(contract, order)
+        if order.orderType == "MKT" and not getattr(order, "goodAfterTime", ""):
+            q = Decimal(str(order.totalQuantity))
+            t.orderStatus.status, t.orderStatus.filled = "Filled", q
+            t.orderStatus.avgFillPrice = Decimal(str(self.price))
+            t.fills.append(Fill(contract=contract, execution=Execution(orderRef=order.orderRef),
+                                commissionReport=CommissionReport(commissionAndFees=Decimal("0.62")), time=None))
+            m = contract.localSymbol
+            self.held[m] = self.held.get(m, 0) + (int(q) if order.action == "BUY" else -int(q))
+            for o in self._trades:
+                if order.ocaGroup and o is not t and o.order.ocaGroup == order.ocaGroup and o.orderStatus.status == "Submitted":
+                    o.orderStatus.status = "Cancelled"
+        return t
+
+    def cancelOrder(self, order):
+        super().cancelOrder(order)
+        for t in self._trades:
+            if t.order is order:
+                t.orderStatus.status = "Cancelled"
+
+    def positions(self, account=""):
+        return [NS(contract=Contract(secType="FUT", symbol="MNQ", localSymbol=m, exchange=""), position=Decimal(n))
+                for m, n in self.held.items() if n]
+
+
+def ibkr_harness(tmp_path, day=DAY):
+    H = Harness(tmp_path)
+    ib = FillingIB(price=20000.0)
+    ad = IBKRAdapter(ib=ib, port=4002, clock=lambda: H.now)
+    ad.connect()
+    H.sim, H.ib = ad, ib
+    H.r.ad = ad
+    return H
+
+
+def test_decimal_fill_gets_protected(tmp_path):
+    """Exactly the Dec 9 path: a filled entry with Decimal price/commission must end with stop+target+timed exit."""
+    H = ibkr_harness(tmp_path)
+    H.go(9, 31); H.go(10, 0)
+    p = H.st()["pos"]
+    assert p["status"] == "open" and p["protected"] and p["entry_px"] == 20000.0
+    assert isinstance(p["fees"], float)
+    types = {t.order.orderRef: t.order.orderType for t in H.ib.placed}
+    assert types[p["cid"] + "-s"] == "STP" and types[p["cid"] + "-t"] == "LMT" and types[p["cid"] + "-c"] == "MKT"
+    H.go(15, 59, 10)                                              # bot closes at 15:59 and books a real trade
+    assert H.st()["pos"] is None and H.ib.held.get("MNQZ6") == 0
+    tr = H.db.kv_get("ibkr_noise_trades")[-1]
+    assert tr["why"] == "end of session" and not tr["price_unknown"] and isinstance(tr["pnl_usd"], float)
+
+
+def test_leftover_closes_the_month_it_was_opened_in(tmp_path):
+    """Dec 10: yesterday's MNQZ6 long must be sold in MNQZ6 even after the roll to MNQH7."""
+    H = ibkr_harness(tmp_path)
+    H.ib.held = {"MNQZ6": 1}
+    st = H.r.load()
+    st["pos"] = {"cid": "ibkr-20261201-29", "side": 1, "qty": 1, "day": "2026-12-01", "t": 29, "sigma_t": 0.001,
+                 "contract": "MNQZ6", "status": "pending", "fees": 0.0, "entry_time": "x"}   # never got an entry price
+    H.db.kv_set("ibkr_noise_state", st)
+    H.r.ad.front = lambda today=None: (setattr(H.r.ad, "contract", Contract(localSymbol="MNQH7", symbol="MNQ",
+                                                                             secType="FUT")) or H.r.ad.contract)
+    H.go(9, 31)
+    assert H.ib.held == {"MNQZ6": 0}                              # sold Z6, never touched H7
+    last = H.ib.placed[-1]
+    assert last.contract.localSymbol == "MNQZ6" and last.order.action == "SELL" and last.contract.exchange == "CME"
+    tr = H.db.kv_get("ibkr_noise_trades")[-1]
+    assert tr["price_unknown"]                                    # booked honestly, no crash (was KeyError entry_px)
+
+
+def test_spread_is_seen_blocks_entries_and_is_flattened_per_month(tmp_path):
+    """+1 MNQZ6 / -1 MNQH7 must not look flat: suspend, then close each leg in its own month at the close."""
+    H = ibkr_harness(tmp_path)
+    H.ib.held = {"MNQZ6": 1, "MNQH7": -1}
+    H.go(9, 31)
+    assert H.db.kv_get("ibkr_ctl")["suspended"]
+    H.go(10, 0)
+    assert H.st()["pos"] is None
+    H.go(15, 59, 10)
+    assert {k: v for k, v in H.ib.held.items() if v} == {}
+    H.go(16, 0, 30)
+    msg = [t for k, t in H.notes if k == "daily_summary"][-1]
+    assert "PAUSED" in msg
+
+
+def test_summary_reports_positions_left_open(tmp_path):
+    H = ibkr_harness(tmp_path)
+    H.go(9, 31)
+    H.r.flatten_unknown = lambda st, today: None                  # pretend the flatten failed
+    H.ib.held = {"MNQZ6": 2}
+    H.go(15, 59, 10); H.go(16, 0, 30)
+    msg = [t for k, t in H.notes if k == "daily_summary"][-1]
+    assert "STILL OPEN AT IBKR AFTER THE CLOSE" in msg and "MNQZ6" in msg
+
+
+def test_an_error_in_a_check_does_not_stop_the_close(tmp_path):
+    H = Harness(tmp_path)
+    H.go(9, 31); H.go(10, 0)
+    assert H.st()["pos"]["side"] == 1
+    H.r.check = lambda *a: (_ for _ in ()).throw(TypeError("boom"))
+    H.go(10, 30)                                                  # error is counted, not fatal
+    assert H.st()["day"]["errors"] == 1
+    H.go(15, 59, 10)
+    assert H.st()["pos"] is None and H.sim.position() == 0
+
+
+def test_unprotected_open_position_gets_a_stop_next_cycle(tmp_path):
+    H = Harness(tmp_path)
+    H.go(9, 31)
+    real = H.r._protect
+    H.r._protect = lambda st, p: (_ for _ in ()).throw(TypeError("crash after fill"))
+    H.go(10, 0)
+    p = H.st()["pos"]
+    assert p["status"] == "open" and not p.get("protected")
+    H.r._protect = real
+    H.go(10, 1)
+    p = H.st()["pos"]
+    assert p["protected"] and H.sim.order(p["cid"] + "-s")["status"] == "accepted"

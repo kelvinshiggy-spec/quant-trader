@@ -112,15 +112,27 @@ class NotImplementedAdapter(Adapter):
 
 class SimFuturesAdapter:
     """Deterministic stand-in with the futures adapter interface (qt/ibkr/adapter.py): market orders fill at the
-    current price, a stop + target pair is one OCA group, tick() moves the price. Used by tests and dry runs."""
+    current price, a stop + target (+ timed close) is one OCA group, tick() moves the price. Positions are kept per
+    contract month (front_label is the month new orders go to), like IBKR. Used by tests and dry runs."""
     platform = "sim"
 
-    def __init__(self, price: float = 20000.0, tick: float = 0.25, multiplier: float = 2.0, fill_market: bool = True):
+    def __init__(self, price: float = 20000.0, tick: float = 0.25, multiplier: float = 2.0, fill_market: bool = True,
+                 front_label: str = "MNQ-SIM"):
         self.price, self.tick, self.multiplier, self.fill_market = price, tick, multiplier, fill_market
+        self.front_label = front_label
         self.orders: dict = {}
-        self.pos = 0
+        self.held: dict = {}
         self.account = "SIM"
         self.refuse_protect = False
+
+    # legacy single-number view used by older tests: the front month's position
+    @property
+    def pos(self):
+        return self.held.get(self.front_label, 0)
+
+    @pos.setter
+    def pos(self, n):
+        self.held[self.front_label] = int(n)
 
     def connect(self):
         return self.account
@@ -135,28 +147,32 @@ class SimFuturesAdapter:
         pass
 
     def front(self, today=None):
-        return "MNQ-SIM"
+        return self.front_label
 
     def label(self):
-        return "MNQ-SIM"
+        return self.front_label
 
     def _fill(self, o, px):
         o.update(status="filled", filled_qty=o["qty"], avg_price=px)
-        self.pos += int(o["qty"]) * (1 if o["side"] == "buy" else -1)
+        m = o["month"]
+        self.held[m] = self.held.get(m, 0) + int(o["qty"]) * (1 if o["side"] == "buy" else -1)
         for x in self.orders.values():       # one-cancels-other
             if o.get("oca") and x is not o and x.get("oca") == o["oca"] and x["status"] == "accepted":
                 x["status"] = "canceled"
 
-    def _new(self, cid, side, qty, type_, px=None, oca=None):
+    def _new(self, cid, side, qty, type_, px=None, oca=None, month=None):
         if cid in self.orders:
             return dict(self.orders[cid])
         o = {"cid": cid, "side": side.lower(), "qty": float(qty), "type": type_, "px": px, "oca": oca,
-             "status": "accepted", "filled_qty": 0.0, "avg_price": None, "commission": 0.62 * qty}
+             "status": "accepted", "filled_qty": 0.0, "avg_price": None, "commission": 0.62 * qty,
+             "month": month or self.front_label}
         self.orders[cid] = o
         return o
 
-    def market(self, cid, side, qty):
-        o = self._new(cid, side, qty, "MKT")
+    def market(self, cid, side, qty, contract=None):
+        if contract and contract != self.front_label and not self.held.get(contract):
+            raise RuntimeError(f"no {contract} position at IBKR to close")
+        o = self._new(cid, side, qty, "MKT", month=contract)
         if self.fill_market and o["status"] == "accepted":
             self._fill(o, self.price)
         return dict(o)
@@ -185,7 +201,7 @@ class SimFuturesAdapter:
     def tick_to(self, price):
         self.price = price
         for o in list(self.orders.values()):
-            if o["status"] != "accepted" or o["type"] == "MKT":
+            if o["status"] != "accepted" or o["type"] in ("MKT", "GAT"):
                 continue
             sell = o["side"] == "sell"
             if o["type"] == "STP" and ((sell and price <= o["px"]) or (not sell and price >= o["px"])):
@@ -202,8 +218,11 @@ class SimFuturesAdapter:
         if o and o["status"] == "accepted":
             o["status"] = "canceled"
 
-    def position(self):
-        return self.pos
+    def positions(self):
+        return {k: v for k, v in self.held.items() if v}
+
+    def position(self, contract=None):
+        return self.held.get(contract or self.front_label, 0)
 
     def account_summary(self):
         return {}

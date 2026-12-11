@@ -40,6 +40,19 @@ def is_paper_account(acct: str) -> bool:
     return bool(acct) and acct.upper().startswith("DU")
 
 
+def num(x, default=None):
+    """ib_async 3.x reports prices, quantities and commissions as decimal.Decimal (and UNSET as huge floats or
+    None). Everything that leaves this adapter is a plain float, so callers can do arithmetic safely
+    (2026-12-09: a Decimal commission crashed the runner right after an entry, before the stop was placed)."""
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return default
+    if not math.isfinite(v) or abs(v) >= 1e30:
+        return default
+    return v
+
+
 def round_tick(px: float, tick: float = 0.25) -> float:
     return round(round(px / tick) * tick, 10)
 
@@ -133,26 +146,36 @@ class IBKRAdapter:
 
     def _norm(self, t) -> dict:
         s = t.orderStatus
-        comm = sum((f.commissionReport.commission or 0) for f in (t.fills or [])
-                   if getattr(f, "commissionReport", None) and math.isfinite(f.commissionReport.commission or 0)
-                   and (f.commissionReport.commission or 0) < 1e9)
+        comm = 0.0
+        for f in (t.fills or []):
+            cr = getattr(f, "commissionReport", None)
+            if cr is not None:
+                comm += num(getattr(cr, "commissionAndFees", None), None) or 0.0
+        avg = num(s.avgFillPrice)
         return {"cid": t.order.orderRef, "id": t.order.orderId, "status": STATUS.get(s.status, s.status.lower()),
-                "raw_status": s.status, "filled_qty": float(s.filled or 0), "qty": float(t.order.totalQuantity),
-                "avg_price": float(s.avgFillPrice) if s.avgFillPrice else None, "side": t.order.action.lower(),
+                "raw_status": s.status, "filled_qty": num(s.filled, 0.0), "qty": num(t.order.totalQuantity, 0.0),
+                "avg_price": avg if avg else None, "side": t.order.action.lower(),
                 "type": t.order.orderType, "commission": round(comm, 2), "contract": getattr(t.contract, "localSymbol", "")}
 
-    def _place(self, order, cid):
+    def _place(self, order, cid, contract=None):
         existing = self._trade(cid)
         if existing is not None:      # same client id already sent (restart / retry): never send it twice
             return self._norm(existing)
         order.orderRef, order.account, order.tif = cid, self.account, "DAY"
-        t = self.ib.placeOrder(self.front(), order)
+        t = self.ib.placeOrder(contract if contract is not None else self.front(), order)
         self.ib.sleep(0.2)
         return self._norm(t)
 
-    def market(self, cid: str, side: str, qty: int) -> dict:
+    def market(self, cid: str, side: str, qty: int, contract: str | None = None) -> dict:
+        """Market order on the front contract, or on the contract month named by its local symbol (e.g. MNQZ6),
+        which must be one the account holds: closing a position always uses the month actually held."""
         from ib_async import MarketOrder
-        return self._place(MarketOrder(side.upper(), int(qty)), cid)
+        c = None
+        if contract and contract != self.label():
+            c = self._held_contracts().get(contract)
+            if c is None:
+                raise RuntimeError(f"no {contract} position at IBKR to close")
+        return self._place(MarketOrder(side.upper(), int(qty)), cid, c)
 
     def protect(self, cid: str, pos_side: int, qty: int, stop_px: float, tgt_px: float,
                 flat_at: dt.datetime | None = None) -> dict:
@@ -187,23 +210,42 @@ class IBKRAdapter:
         if t is not None and t.orderStatus.status not in ("Filled", "Cancelled", "ApiCancelled", "Inactive"):
             self.ib.cancelOrder(t.order)
 
-    def position(self) -> int:
-        n = 0.0
-        for p in self.ib.positions(self.account):
-            if p.contract.symbol == self.symbol and p.contract.secType == "FUT":
-                n += float(p.position)
-        return int(round(n))
+    def _mnq(self):
+        return [p for p in self.ib.positions(self.account)
+                if p.contract.symbol == self.symbol and p.contract.secType == "FUT" and num(p.position, 0.0)]
+
+    def _held_contracts(self) -> dict:
+        out = {}
+        for p in self._mnq():
+            c = p.contract
+            if not getattr(c, "exchange", ""):
+                c.exchange = self.exchange          # positions come back without an exchange; orders need one
+            out[c.localSymbol or c.lastTradeDateOrContractMonth] = c
+        return out
+
+    def positions(self) -> dict:
+        """{contract month (local symbol, e.g. MNQZ6): signed quantity}. Never netted across months
+        (2026-12-10: +1 MNQZ6 and -1 MNQH7 summed to 0 and looked flat)."""
+        out = {}
+        for p in self._mnq():
+            k = p.contract.localSymbol or p.contract.lastTradeDateOrContractMonth
+            out[k] = out.get(k, 0) + int(round(num(p.position, 0.0)))
+        return {k: v for k, v in out.items() if v}
+
+    def position(self, contract: str | None = None) -> int:
+        """Signed quantity in one contract month (default: the current front)."""
+        return self.positions().get(contract or self.label(), 0)
 
     def account_summary(self) -> dict:
         want = {"NetLiquidation", "AvailableFunds", "RealizedPnL", "UnrealizedPnL"}
-        return {v.tag: float(v.value) for v in self.ib.accountSummary(self.account) if v.tag in want and v.currency == "USD"}
+        return {v.tag: num(v.value) for v in self.ib.accountSummary(self.account) if v.tag in want and v.currency == "USD"}
 
     def quote(self) -> dict:
         tk = self.ib.reqTickers(self.front())
         if not tk:
             return {}
         t = tk[0]
-        f = lambda x: float(x) if x is not None and math.isfinite(x) and x > 0 else None  # noqa: E731
+        f = lambda x: (num(x) if (num(x) or 0) > 0 else None)  # noqa: E731
         return {"bid": f(t.bid), "ask": f(t.ask), "last": f(t.last), "delayed": getattr(t, "marketDataType", 1) != 1}
 
     def minute_bars(self, days: int = 30):
