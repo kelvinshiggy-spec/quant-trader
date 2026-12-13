@@ -68,11 +68,11 @@ class TopstepRunner(NoiseRunner):
         if cut.get("after_losing_days") and self.ad.st.consec_loss_days >= int(cut["after_losing_days"]):
             qty = max(1, int(qty * float(cut.get("multiplier", 0.5))))
         D.update(sigma=h["sigma"], prev_close=h["prev_close"], qty=qty, qty_plan=qty,
-                 contract=self.ad.label() if self.ad.front(today) else None, account=str(self.ad.account))
+                 contract=self.ad.front(today), account=str(self.ad.account))   # the contract id positions are keyed by
         self.event("info", f"ready {today}: {qty} x {D['contract']} on {self.ad.account} "
                            f"(signal: TopstepX MNQ bars; orders {'ON' if self.cfg.orders else 'OFF (dry run)'})")
 
-    def _send(self, cid, side, qty, why):
+    def _send(self, cid, side, qty, why, contract=None):
         if why.startswith("entry"):
             t = int(cid.rsplit("-", 1)[1])
             sig = float(self._st["day"]["sigma"][t])
@@ -99,7 +99,7 @@ class TopstepRunner(NoiseRunner):
                     self.event("info", f"size {qty} -> {fit} MNQ to stay inside the compliance limits")
                     qty = fit
                 D["qty"] = qty
-        o = super()._send(cid, side, qty, why)
+        o = super()._send(cid, side, qty, why, contract=contract)
         if why.startswith("entry") and o.get("status") == "rejected":
             self.event("warning", f"entry refused by compliance: {'; '.join(o.get('blocked', []))[:400]}")
         return o
@@ -133,6 +133,41 @@ class TopstepRunner(NoiseRunner):
         self._sig_px = float(b["c"].iloc[-1]) if b is not None else None
         return super().check(st, today, open_, t)
 
+    _last_resync: dt.datetime | None = None
+
+    def _resync(self, now):
+        """Brings the risk state back in line with TopstepX when the account is FLAT and nothing is working
+        (2026-12-10: an exit the bot never recorded left expected_position = 1, so the compliance engine blocked every
+        later entry as 'position_reconciled' and the bot suspended itself). Runs at most once a minute. A broker
+        position the bot does not track is never re-synced away: reconcile() reports it and blocks entries."""
+        if self._last_resync and (now - self._last_resync).total_seconds() < 60:
+            return
+        self._last_resync = now
+        s = self.ad.st
+        if s.pending_entry or (self.load().get("pos")):
+            return
+        acct, _ = self.ad.snapshot()
+        if acct.position != 0 or acct.balance is None:
+            return
+        notes = []
+        if s.expected_position != 0:
+            notes.append(f"broker is flat but the bot expected {s.expected_position:+d}: exit was not recorded")
+            s.expected_position, s.open_risk_usd = 0, 0.0
+        tol = float(self.ad.e.bot.get("balance_tolerance_usd", 25))
+        if s.expected_balance is not None and abs(acct.balance - s.expected_balance) > tol:
+            diff = acct.balance - s.expected_balance
+            if abs(diff) > float(self.ad.e.bot.get("resync_max_unexplained_usd", 1000)):
+                self.event("critical", f"balance {acct.balance:.2f} differs from the bot's books by {diff:+.2f}; "
+                                       "too large to re-sync automatically - check TopstepX")
+                return
+            notes.append(f"balance {acct.balance:.2f} vs books {s.expected_balance:.2f} ({diff:+.2f}, unrecorded fills/fees)")
+            s.expected_balance = acct.balance
+        if notes:
+            for n in notes:
+                s.note(now, "RE-SYNC: " + n)
+                self.event("warning", "re-synced with TopstepX: " + n)
+            s.save(self.ad.root)
+
     def _book(self, st, px, why):
         super()._book(st, px, why)
         rec = st["trades"][-1]
@@ -160,6 +195,11 @@ class TopstepRunner(NoiseRunner):
             return "killed"
         now = self.clock()
         s.roll(now.astimezone(ET).date())
+        if self.cfg.orders:
+            try:
+                self._resync(now)
+            except Exception as e:  # noqa: BLE001 - a failed re-sync only delays it; the compliance engine still blocks
+                log.warning("re-sync failed: %s", e)
         r = super().step()
         if r == "after-close" and self.cfg.orders:
             day = s.day

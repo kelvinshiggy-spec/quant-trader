@@ -142,6 +142,12 @@ def update(db=None, df: pd.DataFrame | None = None) -> dict:
         C.to_csv(OUT / 'trades.csv', index=False)
     if db is not None:
         db.kv_set('mb_forward', out)
+    try:                                   # ORB shadow: every session's opportunity, traded or not (qt/dual/shadow.py)
+        from ..dual import shadow as SH
+        Nf, Of = SH.engines(D, orb_cfg())
+        out['orb_opportunities'] = {k: v for k, v in SH.update(D, Nf, Of, orb_cfg(), FWD_START, db).items() if k != 'ledger'}
+    except Exception as e:                 # the shadow ledger must never break the forward books
+        out['orb_opportunities'] = dict(error=str(e))
     return out
 
 

@@ -1,13 +1,13 @@
 #!/bin/bash
-# Topstep Practice: one-click start (double-click in Finder).
-# 1) installs the Dec 6 update, 2) replays your real MNQ trades, 3) waits for the market (3 PM PT),
-# 4) runs the safety self-test on PRACTICE, 5) if it passes: opens the status page and starts the bot on PRACTICE.
-# The paid Combine is never traded by this script. Real money: impossible from here.
+# Topstep bot: one-click start (double-click in Finder).
+# 1) checks the code is the Dec 13 update (Monday_Update.command installs it), 2) replays your real MNQ trades, 3) waits for the market (3 PM PT),
+# 4) runs the safety self-test on PRACTICE (always Practice, never the Combine), 5) if it passes: asks you to type YES
+# to switch on your 50K Combine (asked once), opens the status page and starts the bot on that ONE account.
+# Live Funded / real money accounts: impossible from here (the code refuses them).
 
 PY="$HOME/quant-trader/.venv/bin/python"
 DIR="$HOME/Downloads/quant-trader-topstep/quant-trader-topstep"
 OUT="$HOME/Downloads/topstep_results.txt"
-PATCH="$HOME/Downloads/topstep_patch_dec6.zip"
 
 say() { printf "\n\033[1m%s\033[0m\n" "$*"; }
 big() { printf "\n\033[1;7m  %s  \033[0m\n\n" "$*"; }
@@ -16,11 +16,12 @@ cd "$DIR" 2>/dev/null || { big "FAIL: folder not found: $DIR"; read -r -p "Press
 [ -x "$PY" ] || { big "FAIL: Python not found at $PY"; read -r -p "Press Enter to close"; exit 1; }
 : > "$OUT"
 
-say "Step 1 of 4: installing the update"
-if [ -f "$PATCH" ]; then unzip -o -q "$PATCH" && echo "update installed"; else echo "no update zip found (already installed?)"; fi
+say "Step 1 of 4: checking the installed code"
+echo "code version: $(cat VERSION 2>/dev/null || echo 'unknown (run Monday_Update.command first)')"
+grep -q "_resync" qt/topstep/runner.py || { big "OLD CODE: run Monday_Update.command first."; read -r -p "Press Enter to close"; exit 1; }
 
 say "Step 2 of 4: replaying your real MNQ trades through the 50K Combine rules"
-"$PY" -m qt.topstep replay 2>&1 | tee -a "$OUT"
+"$PY" -m qt.topstep replay >> "$OUT" 2>&1 && echo "done" || echo "skipped (not needed to trade)"
 
 if [ -f data-local/topstep/KILL ]; then
   big "STOPPED: the kill switch is ON. Tell Claude before doing anything else."
@@ -46,7 +47,8 @@ done
 
 say "Step 3 of 4: safety self-test on the PRACTICE account (one 1-MNQ practice trade, about 2 minutes)"
 sleep 60   # let the first minute bars arrive after the open
-"$PY" -m qt.topstep selftest 2>&1 | tee -a "$OUT"
+PRACT=$("$PY" -m qt.topstep practice-id 2>/dev/null)
+TOPSTEPX_ACCOUNT="$PRACT" TOPSTEPX_KIND=practice "$PY" -m qt.topstep selftest >> "$OUT" 2>&1
 if "$PY" -c "import json,sys; sys.exit(0 if json.load(open('data-local/topstep/selftest_report.json')).get('all_critical_passed') else 1)" 2>/dev/null \
    && [ "$(find data-local/topstep/selftest_report.json -mmin -10 2>/dev/null)" ]; then
   big "SELF-TEST: PASS"
@@ -55,20 +57,23 @@ else
   big "SELF-TEST: FAIL. The bot was NOT started."
   echo "SELF-TEST: FAIL" >> "$OUT"
   pbcopy < "$OUT"
-  echo "The results are copied. Paste them to Claude (Cmd+V). They are also saved in Downloads/topstep_results.txt."
+  echo "Nothing else was started. Send a message to Claude and press Cmd+V to paste the details."
   read -r -p "Press Enter to close"; exit 1
 fi
 
-say "Step 4 of 4: starting the status page and the bot on PRACTICE"
+say "Step 4 of 4: switching on your Topstep 50K Combine"
+WHERE="Practice"
+if "$PY" -m qt.topstep go-combine; then WHERE="your 50K COMBINE"; fi
+echo "account: $WHERE" >> "$OUT"
 "$PY" -m qt.topstep dashboard > /dev/null 2>&1 &
 DASH=$!
 trap 'kill $DASH 2>/dev/null' EXIT
 sleep 3
 open "http://127.0.0.1:8765"
 pbcopy < "$OUT"
-echo "Results so far are copied: paste them to Claude (Cmd+V)."
-big "RUNNING on Practice. Keep this window open, the Mac plugged in and the lid open. To stop: close this window."
-echo "Note: the strategy only trades New York hours. First possible trade: Monday after 7 AM Pacific."
-caffeinate -dimsu env TOPSTEP_ORDERS=true "$PY" -m qt.topstep run
-big "The bot stopped. Paste the last lines above to Claude."
+big "ALL DONE: the bot is RUNNING on $WHERE. Leave this window open, the Mac plugged in and the lid open."
+echo "It only trades New York hours: first possible trade Monday after 7:00 AM Pacific. To stop it: close this window."
+caffeinate -dimsu env TOPSTEP_ORDERS=true "$PY" -m qt.topstep run >> "$OUT" 2>&1
+big "The bot stopped. Send a message to Claude and press Cmd+V to paste the details."
+pbcopy < "$OUT"
 read -r -p "Press Enter to close"

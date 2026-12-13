@@ -71,14 +71,17 @@ class FakeTopstep:
     def connected(self):
         return True
 
-    def position(self):
-        return self.pos
+    def position(self, contract=None):
+        return self.pos if contract in (None, "CON.F.US.MNQ.Z26") else 0
+
+    def positions(self):
+        return {"CON.F.US.MNQ.Z26": self.pos} if self.pos else {}
 
     def snapshot(self):
         return (Account(id="111", kind="practice", name=self.account, balance=self.bal, balance_at=self.now, position=self.pos),
                 Market(last=self._px(), last_at=self.now, connected=True, last_api_ok_at=self.now))
 
-    def market(self, cid, side, qty):
+    def market(self, cid, side, qty, contract=None):
         s = 1 if side.lower() == "buy" else -1
         self.pos += s * qty
         self.sent.append(("MKT", cid, side, qty))
@@ -144,3 +147,35 @@ def test_kill_switch_file_flattens(tmp_path):
     (tmp_path / "KILL").write_text("x")
     assert r.step() == "killed"
     assert fb.sent[-1] == ("FLATTEN",) and st.kill_switch
+
+
+def test_unrecorded_exit_is_resynced_and_trading_continues(tmp_path):
+    """2026-12-10 regression: an exit the bot never recorded left expected_position = 1; every later entry was blocked
+    (position_reconciled) and the blocked signals were counted as orders until the bot suspended itself."""
+    fb, r, st = setup(tmp_path)
+    st.expected_position = 1                      # stale books from an earlier day; TopstepX is flat
+    st.expected_balance = 149900.0                # unrecorded fees / fills
+    assert r.step() == "session"
+    assert any("RE-SYNC" in x for _, x in st.log)
+    assert st.expected_balance == 150000.0
+    assert [x[0] for x in fb.sent][:2] == ["MKT", "PROTECT"]     # the entry went through after the re-sync
+    assert not (r.ctl() or {}).get("suspended")
+
+
+def test_blocked_entries_do_not_count_toward_the_duplicate_cap(tmp_path):
+    fb, r, st = setup(tmp_path, max_contracts={"practice": 0, "combine": 3, "xfa": 1})
+    r.cfg.max_entries = 2
+    for k in range(6):                            # six blocked signals in one session
+        fb.now = dt.datetime.combine(DAY, dt.time(10, 1, 5), ET).astimezone(UTC) + dt.timedelta(minutes=30 * k)
+        r.step()
+    assert fb.sent == []
+    assert not (r.ctl() or {}).get("suspended")
+
+
+def test_resync_never_hides_a_real_position(tmp_path):
+    fb, r, st = setup(tmp_path)
+    fb.pos = 2                                    # a position the bot did not open
+    st.expected_position = 0
+    r.step()
+    assert st.expected_position == 0 and not any("RE-SYNC" in x for _, x in st.log)
+    assert fb.sent == [] or fb.sent[0][0] != "MKT" or fb.sent[0][2] == "SELL"   # never adds to it

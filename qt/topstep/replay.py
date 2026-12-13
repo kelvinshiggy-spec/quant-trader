@@ -63,12 +63,14 @@ _CACHE: dict = {}
 
 
 def _by(T):
-    k = id(T)
-    if k not in _CACHE:
+    # keep a reference to the frame itself: keying by id() alone returned a stale grouping when Python reused the id
+    # of a freed frame (found 2026-12-13: flaky replay results depending on what ran before)
+    if _CACHE.get("T") is not T:
         _CACHE.clear()
-        _CACHE[k] = {d: [dict(mae_usd=float(a), usd=float(b), entry_m=int(c)) for a, b, c in
-                         zip(g["mae_usd"], g["usd"], g["entry_m"])] for d, g in T.groupby("date")}
-    return _CACHE[k]
+        _CACHE["T"] = T
+        _CACHE["by"] = {d: [dict(mae_usd=float(a), usd=float(b), entry_m=int(c)) for a, b, c in
+                            zip(g["mae_usd"], g["usd"], g["entry_m"])] for d, g in T.groupby("date")}
+    return _CACHE["by"]
 
 
 def run_eval(T: pd.DataFrame, days: list, start_i: int, size, max_days: int = 260) -> dict:
