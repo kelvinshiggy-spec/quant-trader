@@ -1,13 +1,12 @@
 #!/bin/bash
 # Topstep Practice: one-click start (double-click in Finder).
-# 1) installs the Dec 6 update, 2) replays your real MNQ trades, 3) waits for the market (3 PM PT),
+# 1) checks the code is the Dec 13 update (Monday_Update.command installs it), 2) replays your real MNQ trades, 3) waits for the market (3 PM PT),
 # 4) runs the safety self-test on PRACTICE, 5) if it passes: opens the status page and starts the bot on PRACTICE.
 # The paid Combine is never traded by this script. Real money: impossible from here.
 
 PY="$HOME/quant-trader/.venv/bin/python"
 DIR="$HOME/Downloads/quant-trader-topstep/quant-trader-topstep"
 OUT="$HOME/Downloads/topstep_results.txt"
-PATCH="$HOME/Downloads/topstep_patch_dec6.zip"
 
 say() { printf "\n\033[1m%s\033[0m\n" "$*"; }
 big() { printf "\n\033[1;7m  %s  \033[0m\n\n" "$*"; }
@@ -16,8 +15,9 @@ cd "$DIR" 2>/dev/null || { big "FAIL: folder not found: $DIR"; read -r -p "Press
 [ -x "$PY" ] || { big "FAIL: Python not found at $PY"; read -r -p "Press Enter to close"; exit 1; }
 : > "$OUT"
 
-say "Step 1 of 4: installing the update"
-if [ -f "$PATCH" ]; then unzip -o -q "$PATCH" && echo "update installed"; else echo "no update zip found (already installed?)"; fi
+say "Step 1 of 4: checking the installed code"
+echo "code version: $(cat VERSION 2>/dev/null || echo 'unknown (run Monday_Update.command first)')"
+grep -q "_resync" qt/topstep/runner.py || { big "OLD CODE: run Monday_Update.command first."; read -r -p "Press Enter to close"; exit 1; }
 
 say "Step 2 of 4: replaying your real MNQ trades through the 50K Combine rules"
 "$PY" -m qt.topstep replay 2>&1 | tee -a "$OUT"
