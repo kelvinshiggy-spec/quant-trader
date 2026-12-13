@@ -14,15 +14,19 @@ PY="$QT/.venv/bin/python"
 OUT="$HOME/Downloads/monday_update_results.txt"
 STAMP=$(date +%Y%m%d-%H%M)
 
-say() { printf "\n\033[1m%s\033[0m\n" "$*"; }
-big() { printf "\n\033[1;7m  %s  \033[0m\n\n" "$*"; }
-exec > >(tee "$OUT") 2>&1
+exec 3>&1                                  # 3 = the screen; everything else goes to the log file
+exec > "$OUT" 2>&1
+say() { echo "== $*"; printf "\n  %s ... " "$*" >&3; }
+ok() { printf "done\n" >&3; }
+big() { echo "== $*"; printf "\n\033[1;7m  %s  \033[0m\n\n" "$*" >&3; }
 fail() {
-  big "FAIL: $*"
-  sleep 1; pbcopy < "$OUT"
-  echo "Nothing else was changed after this point. The results are copied: paste them to Claude (Cmd+V)."
-  read -r -p "Press Enter to close"; exit 1
+  big "Something went wrong: $*"
+  pbcopy < "$OUT"
+  echo "Nothing was traded. Please send a message to Claude and press Cmd+V to paste the details." >&3
+  read -r -p "Press Enter to close" <&0; exit 1
 }
+clear >&3 2>/dev/null
+printf "\n\033[1m  Updating your trading bots. This takes about 3 minutes.\033[0m\n  Please do not close this window.\n" >&3
 
 echo "Update: $(cat "$SRC/VERSION" 2>/dev/null)   started $(date)"
 [ -d "$SRC/qt" ] || fail "the update files are missing next to this script ($SRC). Unzip the download first."
@@ -30,7 +34,7 @@ echo "Update: $(cat "$SRC/VERSION" 2>/dev/null)   started $(date)"
 [ -d "$TS" ] || fail "Topstep folder not found: $TS"
 [ -x "$PY" ] || fail "Python not found at $PY"
 
-say "Step 1 of 7: stopping both bots"
+say "1 of 6  Stopping the old bots"
 pkill -f "qt.topstep run" && echo "Topstep bot stopped" || echo "Topstep bot was not running"
 pkill -f "qt.topstep dashboard" || true
 pkill -f "python -m qt.local" && echo "IBKR bot stopped" || echo "IBKR bot was not running"
@@ -38,7 +42,7 @@ pkill -f "python -m qt.ibkr" || true
 pkill -f "python -m qt.api.app" || true
 sleep 3
 
-say "Step 2 of 7: backing up both bots' history (passwords are not copied)"
+say "2 of 6  Saving a backup of their history"
 BK="$HOME/Downloads/qt-backup-$STAMP"
 mkdir -p "$BK"
 tar czf "$BK/ibkr-data-local.tgz" -C "$QT" --exclude='.env*' --exclude='*.parquet' --exclude='*.csv.gz' data-local 2>/dev/null \
@@ -46,8 +50,9 @@ tar czf "$BK/ibkr-data-local.tgz" -C "$QT" --exclude='.env*' --exclude='*.parque
 tar czf "$BK/topstep-data-local.tgz" -C "$TS" --exclude='.env*' --exclude='*.parquet' --exclude='*.csv.gz' data-local 2>/dev/null \
   && echo "Topstep history saved" || echo "(no Topstep history to save)"
 echo "Backup folder: $BK"
+ok
 
-say "Step 3 of 7: installing the new code in both folders"
+say "3 of 6  Installing the fixes"
 rsync -a --exclude ".env*" --exclude "data-local" --exclude ".venv" --exclude "*.command" "$SRC"/ "$QT"/ || fail "copy to ~/quant-trader"
 rsync -a --exclude ".env*" --exclude "data-local" --exclude ".venv" --exclude "*.command" "$SRC"/ "$TS"/ || fail "copy to the Topstep folder"
 # Launchers: copy then rename, so a running script is never overwritten in place.
@@ -60,29 +65,31 @@ cp "$SRC/scripts/Topstep_Start.command" "$HOME/Downloads/.ts.new.command" && chm
 # The Dec 6 patch zip would put the OLD code back: retire it.
 [ -f "$HOME/Downloads/topstep_patch_dec6.zip" ] && mv -f "$HOME/Downloads/topstep_patch_dec6.zip" "$HOME/Downloads/topstep_patch_dec6.zip.old" \
   && echo "old Dec 6 patch retired"
+ok
 
-say "Step 4 of 7: updating Python packages"
+say "4 of 6  Updating Python packages"
 "$PY" -m pip install -q --only-binary=bcrypt,llvmlite,numba -r "$QT/requirements.txt" || fail "pip install"
+ok
 
-say "Step 5 of 7: checking the new code"
+say "5 of 6  Running the safety tests"
 cd "$TS" || fail "Topstep folder"
 "$PY" -c "import qt.topstep.runner, qt.projectx.adapter, qt.topstep.guard, qt.core.runner, qt.ibkr.adapter; print('imports OK')" \
   || fail "the new code does not load"
 if "$PY" -c "import pytest" 2>/dev/null; then
-  "$PY" -m pytest -q -p no:cacheprovider tests/test_topstep_runner.py tests/test_projectx.py tests/test_ibkr.py tests/test_topstep_compliance.py \
+  "$PY" -m pytest -q -p no:cacheprovider tests/test_topstep_runner.py tests/test_topstep_go_combine.py tests/test_projectx.py tests/test_ibkr.py tests/test_topstep_compliance.py \
     || fail "the safety tests did not pass"
 else
   echo "(pytest not installed: skipped the test run; the import check passed)"
 fi
+ok
 
-say "Step 6 of 7: clearing the Topstep Practice suspension from Dec 10"
+say "6 of 6  Un-pausing Topstep Practice and restarting the IBKR paper bot"
 if [ -f data-local/topstep/KILL ]; then
-  big "The Topstep kill switch is ON. Left it ON. Tell Claude before starting the Topstep bot."
+  fail "the Topstep emergency stop (kill switch) is ON, so the bot was not restarted"
 fi
 "$PY" -m qt.topstep resume || fail "could not clear the suspension"
 echo "On start, the bot re-syncs its expected position and balance with TopstepX by itself (only when the account is flat)."
 
-say "Step 7 of 7: restarting the IBKR paper bot"
 cd "$QT" || fail "~/quant-trader"
 mkdir -p data-local
 [ -f data-local/qt-local.log ] && cp data-local/qt-local.log "data-local/qt-local-$STAMP.log"
@@ -91,10 +98,9 @@ echo "(If MNQ positions the bot did not open are still at IBKR, it pauses itself
 nohup caffeinate -i .venv/bin/python -m qt.local >> data-local/qt-local.log 2>&1 &
 sleep 8
 .venv/bin/python -m qt.local status || true
+ok
 
-big "UPDATE DONE. Opening Topstep_Start in a new window now."
-echo "Keep the Mac plugged in, lid open. IB Gateway must be logged in (Paper) before 6:30 AM Pacific."
-open -a Terminal "$HOME/Downloads/Topstep_Start.command"
-sleep 1; pbcopy < "$OUT"
-echo "Results are copied: paste them to Claude (Cmd+V). Also saved in Downloads/monday_update_results.txt"
-read -r -p "Press Enter to close this window (the bots keep running)"
+pbcopy < "$OUT"
+big "Update finished. Now starting the Topstep Practice bot in this same window."
+exec 1>&3 2>&3
+exec /bin/bash "$HOME/Downloads/Topstep_Start.command"

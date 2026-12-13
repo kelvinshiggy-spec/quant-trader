@@ -18,6 +18,8 @@
   python -m qt.topstep fleet status|run|kill|unkill       five-account launcher (one process per account + monitor)
   python -m qt.topstep set-mll ID LEVEL   owner confirms the current MLL level shown in TopstepX (blocks until set)
   python -m qt.topstep authorize ID KIND  owner authorizes a Combine/XFA account (after a passed self-test)
+  python -m qt.topstep go-combine   find the 50K Combine, typed YES, authorize it and make it the bot's account
+  python -m qt.topstep resume       clear a bot suspension (owner)
 """
 from __future__ import annotations
 
@@ -209,16 +211,12 @@ def set_mll(aid, level):
     print(f"account {aid}: MLL level set to {level} (peak EOD {st.peak_eod})")
 
 
-def authorize(aid, kind):
-    if kind not in ("combine", "xfa"):
-        sys.exit("kind must be combine or xfa (Live accounts can never be traded by the API)")
+def _selftest_passed() -> bool:
     rep = ROOT / "selftest_report.json"
-    if not rep.exists() or not json.loads(rep.read_text()).get("all_critical_passed"):
-        sys.exit("run `python -m qt.topstep selftest` on the Practice account first; it must pass")
-    print(f"This lets the bot trade {kind} account {aid} with the evaluation settings in topstep_bot.json.")
-    if input('Type exactly "I authorize the bot to trade this account": ').strip() != "I authorize the bot to trade this account":
-        sys.exit("not authorized")
-    who = input("Your name: ").strip()
+    return rep.exists() and bool(json.loads(rep.read_text()).get("all_critical_passed"))
+
+
+def _write_authorization(aid, kind, who):
     doc = json.dumps({"account_id": str(aid), "kind": kind, "by": who, "date": dt.date.today().isoformat(),
                       "statement": "I authorize the bot to trade this account"}, indent=1)
     (ROOT / "AUTHORIZATION.json").write_text(doc)
@@ -236,7 +234,79 @@ def authorize(aid, kind):
         st.peak_eod = st.start_balance
         st.expected_balance = st.start_balance
         st.save(ROOT)
+
+
+def authorize(aid, kind):
+    if kind not in ("combine", "xfa"):
+        sys.exit("kind must be combine or xfa (Live accounts can never be traded by the API)")
+    if not _selftest_passed():
+        sys.exit("run `python -m qt.topstep selftest` on the Practice account first; it must pass")
+    print(f"This lets the bot trade {kind} account {aid} with the evaluation settings in topstep_bot.json.")
+    if input('Type exactly "I authorize the bot to trade this account": ').strip() != "I authorize the bot to trade this account":
+        sys.exit("not authorized")
+    who = input("Your name: ").strip()
+    _write_authorization(aid, kind, who)
     print("authorized. If the account has already traded, also run set-mll with the MLL shown in TopstepX.")
+
+
+def practice_id() -> str:
+    """The allowlisted Practice account (the self-test always runs there, whatever account the bot trades)."""
+    loc = _local()
+    kinds = loc.get("kinds", {})
+    ids = [a for a in loc.get("account_allowlist", []) if kinds.get(a, "practice") == "practice"]
+    return ids[0] if ids else ""
+
+
+def go_combine():
+    """The owner's one step to trade the Topstep 50K Combine: finds the Combine on this TopstepX login, shows it, asks
+    for a typed YES, then authorizes it and makes it the bot's only trading account (Practice keeps the self-test).
+    Exit codes: 0 ready, 2 no Combine found / not authorized (the bot then stays on Practice)."""
+    if not _selftest_passed():
+        print("The Practice self-test has not passed, so the Combine cannot be switched on.")
+        sys.exit(2)
+    from .broker import TopstepBroker, name_kind
+    env = _env()
+    b = TopstepBroker(user=env.get("TOPSTEPX_USER", ""), api_key=env.get("TOPSTEPX_API_KEY", ""), account="",
+                      declared_kind="practice", env=env)
+    accts = b._post("Account/search", {"onlyActiveAccounts": True}).get("accounts") or []
+    combos = [a for a in accts if name_kind(a.get("name", "")) == "combine"]
+    others = [a for a in accts if name_kind(a.get("name", "")) not in ("practice", "live", "combine", "xfa")]
+    if len(combos) != 1:
+        print("\nAccounts on your TopstepX login:")
+        for a in accts:
+            print(f"   id {a.get('id')}   {a.get('name')}   balance {a.get('balance')}")
+        pool = combos or others
+        if not pool:
+            print("\nNo Combine account was found (is it bought and active in TopstepX?).")
+            sys.exit(2)
+        pick = input("\nType the id number of your 50K COMBINE account (or press Enter to stay on Practice): ").strip()
+        combos = [a for a in pool if str(a.get("id")) == pick]
+        if not combos:
+            print("No Combine chosen."); sys.exit(2)
+    a = combos[0]
+    aid, name, bal = str(a.get("id")), a.get("name"), float(a.get("balance") or 0)
+    loc = _local()
+    if loc.get("active_account") == aid and (ROOT / f"AUTHORIZATION_{aid}.json").exists():
+        print(f"Combine {name} is already switched on."); return 0
+    print(f"\n  Combine found: {name}   (id {aid})   balance ${bal:,.2f}")
+    print("  The bot will place real orders on this Topstep evaluation account: Noise strategy only,")
+    print("  1 to 3 MNQ, every Topstep safety rule on, broker-side stop on every trade. Practice stops trading.")
+    if input("\n  Type YES to allow it: ").strip() != "YES":
+        print("Not allowed: the bot stays on Practice."); sys.exit(2)
+    import getpass as _gp
+    _write_authorization(aid, "combine", f"{_gp.getuser()} (typed YES on this Mac)")
+    if abs(bal - 50000.0) > 1.0:
+        print(f"\n  This Combine has already traded (balance ${bal:,.2f}, not $50,000).")
+        lvl = input("  Type the Maximum Loss Limit level that TopstepX shows for it (for example 48000): ").strip()
+        try:
+            set_mll(aid, float(lvl.replace(",", "").replace("$", "")))
+        except ValueError:
+            print("That was not a number: the bot will not trade until the MLL level is set."); sys.exit(2)
+        st = AccountState.load(aid, ROOT)
+        st.expected_balance = bal
+        st.save(ROOT)
+    print(f"\n  Combine {name} switched on.")
+    return 0
 
 
 def _status(b, A, M, r, contracts, res):
@@ -313,7 +383,8 @@ def main():
         from .selftest import main as st_main
         return st_main()
     fn = {"setup": setup, "check": check, "status": status, "run": run, "kill": lambda: kill(True),
-          "unkill": lambda: kill(False), "resume": resume}.get(cmd)
+          "unkill": lambda: kill(False), "resume": resume,
+          "go-combine": go_combine, "practice-id": lambda: print(practice_id())}.get(cmd)
     if fn:
         return fn()
     if cmd == "set-mll":
