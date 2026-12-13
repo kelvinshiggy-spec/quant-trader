@@ -41,6 +41,7 @@ pkill -f "python -m qt.local" && echo "IBKR bot stopped" || echo "IBKR bot was n
 pkill -f "python -m qt.ibkr" || true
 pkill -f "python -m qt.api.app" || true
 sleep 3
+ok
 
 say "2 of 6  Saving a backup of their history"
 BK="$HOME/Downloads/qt-backup-$STAMP"
@@ -101,6 +102,6 @@ sleep 8
 ok
 
 pbcopy < "$OUT"
-big "Update finished. Now starting the Topstep Practice bot in this same window."
+big "Update finished. Now starting the Topstep bot in this same window."
 exec 1>&3 2>&3
 exec /bin/bash "$HOME/Downloads/Topstep_Start.command"

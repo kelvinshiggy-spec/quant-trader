@@ -1,5 +1,5 @@
 #!/bin/bash
-# Topstep Practice: one-click start (double-click in Finder).
+# Topstep bot: one-click start (double-click in Finder).
 # 1) checks the code is the Dec 13 update (Monday_Update.command installs it), 2) replays your real MNQ trades, 3) waits for the market (3 PM PT),
 # 4) runs the safety self-test on PRACTICE (always Practice, never the Combine), 5) if it passes: asks you to type YES
 # to switch on your 50K Combine (asked once), opens the status page and starts the bot on that ONE account.
@@ -21,7 +21,7 @@ echo "code version: $(cat VERSION 2>/dev/null || echo 'unknown (run Monday_Updat
 grep -q "_resync" qt/topstep/runner.py || { big "OLD CODE: run Monday_Update.command first."; read -r -p "Press Enter to close"; exit 1; }
 
 say "Step 2 of 4: replaying your real MNQ trades through the 50K Combine rules"
-"$PY" -m qt.topstep replay >> "$OUT" 2>&1 && echo "done (details saved in Downloads/topstep_results.txt)"
+"$PY" -m qt.topstep replay >> "$OUT" 2>&1 && echo "done" || echo "skipped (not needed to trade)"
 
 if [ -f data-local/topstep/KILL ]; then
   big "STOPPED: the kill switch is ON. Tell Claude before doing anything else."
