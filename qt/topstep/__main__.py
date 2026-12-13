@@ -181,6 +181,24 @@ def kill(on=True):
         print("kill switch cleared")
 
 
+def resume():
+    """Owner's resume after a bot suspension: clears the suspension flags. The bot re-syncs its expected position and
+    balance with TopstepX on its own at the next start (only when the account is flat)."""
+    from .runner import FileDB
+    db = FileDB(ROOT)
+    ctl = db.kv_get("topstep_ctl") or {}
+    print("was:", ctl or "not suspended")
+    db.kv_set("topstep_ctl", {"suspended": False, "resumed_at": dt.datetime.now(dt.timezone.utc).isoformat(), "by": "owner",
+                              "previous": ctl})
+    for aid in _local().get("account_allowlist", []):
+        st = AccountState.load(aid, ROOT)
+        if st.suspended:
+            print(f"account {aid}: clearing suspension ({st.suspend_reason})")
+        st.suspended, st.suspend_reason = False, ""
+        st.save(ROOT)
+    print("resumed: new entries allowed again (kill switch untouched)")
+
+
 def set_mll(aid, level):
     st = AccountState.load(aid, ROOT)
     kind = _local().get("kinds", {}).get(aid, st.kind)
@@ -295,7 +313,7 @@ def main():
         from .selftest import main as st_main
         return st_main()
     fn = {"setup": setup, "check": check, "status": status, "run": run, "kill": lambda: kill(True),
-          "unkill": lambda: kill(False)}.get(cmd)
+          "unkill": lambda: kill(False), "resume": resume}.get(cmd)
     if fn:
         return fn()
     if cmd == "set-mll":

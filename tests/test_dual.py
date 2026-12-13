@@ -27,7 +27,7 @@ def test_dual_sim_reproduces_topstep_sim_for_noise_only():
     p2 = DS.pol(3, 0, floor_buf=0.0)
     for s in range(0, 300, 7):
         a = TS.eval_run(p1, s, 100, H1['ptr'], H1['pnl'], H1['mae'], H1['risk'], 3000., 2000., .55, 2, H1['ncap'])
-        b = DS.eval_run(p2, s, 100, H2['ptr'], H2['pnl'], H2['mae'], H2['eng'])
+        b = DS.eval_run(p2, s, 100, H2['ptr'], H2['pnl'], H2['mae'], H2['eng'], H2['risk'])
         assert (a[0], a[1]) == (b[0], b[1])
 
 
@@ -37,8 +37,19 @@ def test_orb_contracts_only_apply_to_orb_trades():
     H = DS.prepare(T, sess)
     only_noise = DS.prepare(T[T['strategy'] == 'noise'], sess)
     for s in range(0, 200, 11):
-        assert DS.eval_run(DS.pol(2, 0), s, 60, H['ptr'], H['pnl'], H['mae'], H['eng']) == \
-            DS.eval_run(DS.pol(2, 0), s, 60, only_noise['ptr'], only_noise['pnl'], only_noise['mae'], only_noise['eng'])
+        assert DS.eval_run(DS.pol(2, 0), s, 60, H['ptr'], H['pnl'], H['mae'], H['eng'], H['risk']) == \
+            DS.eval_run(DS.pol(2, 0), s, 60, only_noise['ptr'], only_noise['pnl'], only_noise['mae'], only_noise['eng'], only_noise['risk'])
+
+
+def test_dynamic_sizing_stays_between_1_and_3():
+    from qt.dual.sim import _n
+    for mode, f, R in (('room', 0.5, 0), ('risk', 0, 900), ('room_risk', 0.5, 900)):
+        p = DS.pol(3, 0, size=mode, f=f, R=R, nmax=3, consec_L=0, near_x=0)
+        for room in (10.0, 500.0, 2000.0, 9000.0):
+            for risk in (100.0, 450.0, 2000.0):
+                assert 1 <= _n(p, 0, 3000.0, 0, room, risk) <= 3
+    p = DS.pol(3, 0, size='risk', R=900, near_x=1000, near_n=1)
+    assert _n(p, 0, 500.0, 0, 2000.0, 300.0) == 1             # taper still applies near the target
 
 
 def _D(n=3, L=390, seed=0):

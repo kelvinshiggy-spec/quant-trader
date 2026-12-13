@@ -180,14 +180,15 @@ class ProjectXAdapter:
         return str(self.contract or self.symbol)
 
     # ---------------------------------------------------------------- orders
-    def _place(self, cid: str, side: str, qty: int, type_: str, px: float | None = None, twin: str | None = None):
+    def _place(self, cid: str, side: str, qty: int, type_: str, px: float | None = None, twin: str | None = None,
+               contract: str | None = None):
         if cid in self.ids:                                    # never send the same client id twice
             return self.order(cid)
         found = self._find(cid)
         if found is not None:
             self.ids[cid] = int(found["id"]); self.meta.setdefault(cid, {"side": side, "qty": qty, "type": type_, "twin": twin})
             return self.order(cid)
-        body = {"accountId": self.account_id, "contractId": self.front(), "type": TYPE[type_], "side": SIDE[side.lower()],
+        body = {"accountId": self.account_id, "contractId": contract or self.front(), "type": TYPE[type_], "side": SIDE[side.lower()],
                 "size": int(qty), "limitPrice": None, "stopPrice": None, "trailPrice": None, "customTag": cid}
         if type_ == "LMT":
             body["limitPrice"] = round_tick(px, self.tick)
@@ -208,8 +209,9 @@ class ProjectXAdapter:
                 return o
         return None
 
-    def market(self, cid: str, side: str, qty: int) -> dict:
-        return self._place(cid, side, qty, "MKT")
+    def market(self, cid: str, side: str, qty: int, contract: str | None = None) -> dict:
+        """contract: close a position held in another month (after a roll) in that same month."""
+        return self._place(cid, side, qty, "MKT", contract=contract)
 
     def protect(self, cid: str, pos_side: int, qty: int, stop_px: float, tgt_px: float, flat_at=None) -> dict:
         act = "sell" if pos_side > 0 else "buy"
@@ -222,7 +224,17 @@ class ProjectXAdapter:
     def order(self, cid: str) -> dict | None:
         oid = self.ids.get(cid)
         if oid is None:
-            return None
+            # 2026-12-13: after a restart the in-memory id map is empty, so stop/target fills of an open position were
+            # never found (Dec 9 exit not recorded -> expected position stuck at 1 -> entries blocked -> suspended).
+            # Look the order up by its custom tag instead.
+            found = self._find(cid)
+            if found is None:
+                return None
+            oid = self.ids[cid] = int(found["id"])
+            sd = {1: "sell", 0: "buy"}.get(int(found.get("side", -1)))
+            ty = {v: k for k, v in TYPE.items()}.get(int(found.get("type", -1)))
+            twin = (cid[:-2] + ("-t" if cid.endswith("-s") else "-s")) if cid.endswith(("-s", "-t")) else None
+            self.meta.setdefault(cid, {"side": sd, "qty": int(found.get("size") or 0), "type": ty, "twin": twin})
         row = next((o for o in self._orders() if int(o.get("id", -1)) == oid), None)
         if row is None:
             return None
@@ -241,8 +253,11 @@ class ProjectXAdapter:
         """Software one-cancels-other: a filled stop or target cancels its twin; if the twin already filled too, the
         account is flattened at market and the double fill is logged."""
         oid = self.ids.get(twin)
-        if oid is None:
-            return
+        if oid is None:                                    # after a restart: find the twin by its custom tag
+            found = self._find(twin)
+            if found is None:
+                return
+            oid = self.ids[twin] = int(found["id"])
         row = next((o for o in self._orders() if int(o.get("id", -1)) == oid), None)
         if row is None:
             return
@@ -258,13 +273,21 @@ class ProjectXAdapter:
         if o and o["status"] in ("accepted", "pending_new"):
             self._post("Order/cancel", {"accountId": self.account_id, "orderId": o["id"]})
 
-    def position(self) -> int:
-        n = 0
+    def positions(self) -> dict:
+        """{contract id: signed size} for every open position in this symbol (any contract month)."""
+        out: dict = {}
         for p in self._post("Position/searchOpen", {"accountId": self.account_id}).get("positions") or []:
-            if f".{self.symbol}." in str(p.get("contractId", "")):
+            c = str(p.get("contractId", ""))
+            if f".{self.symbol}." in c:
                 # UNVERIFIED: position type 1 = long, 2 = short (ProjectX clients)
-                n += int(p.get("size", 0)) * (1 if int(p.get("type", 1)) == 1 else -1)
-        return n
+                n = int(p.get("size", 0)) * (1 if int(p.get("type", 1)) == 1 else -1)
+                if n:
+                    out[c] = out.get(c, 0) + n
+        return out
+
+    def position(self, contract: str | None = None) -> int:
+        P = self.positions()
+        return int(P.get(contract, 0)) if contract else int(sum(P.values()))
 
     def flatten(self) -> None:
         self._post("Position/closeContract", {"accountId": self.account_id, "contractId": self.front()})

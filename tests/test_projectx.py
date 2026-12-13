@@ -123,3 +123,22 @@ def test_restart_finds_existing_order_by_tag():
     gw.orders[-1]["customTag"] = "e3"
     assert ad2.market("e3", "buy", 1)["status"] == "filled"
     assert sum(1 for c in gw.calls if c[0] == "Order/place") == n
+
+
+def test_restart_finds_bracket_fill_by_tag_and_cancels_twin():
+    """2026-12-10 regression: after a restart the stop/target ids were unknown, so a target fill was never recorded."""
+    ad, gw = mk(); ad.connect(); ad.front(dt.date(2026, 12, 9))
+    ad.market("e4", "buy", 1); ad.protect("e4", 1, 1, 19950.0, 20100.0)
+    gw.fill(ad.ids["e4-t"], 20100.0)
+    ad2, _ = mk(gw); ad2.connect(); ad2.front(dt.date(2026, 12, 9))        # fresh process: empty id map
+    o = ad2.order("e4-t")
+    assert o is not None and o["status"] == "filled" and o["avg_price"] == 20100.0
+    assert ad2.order("e4-s")["status"] == "canceled" and ad2.position() == 0
+
+
+def test_positions_by_month_and_exit_in_a_given_month():
+    ad, gw = mk(); ad.connect(); ad.front(dt.date(2026, 12, 9))
+    ad.market("e5", "buy", 1)
+    assert ad.positions() == {"CON.F.US.MNQ.Z26": 1} and ad.position("CON.F.US.MNQ.Z26") == 1 and ad.position("X") == 0
+    ad.market("x5", "sell", 1, contract="CON.F.US.MNQ.Z26")
+    assert [c[1]["contractId"] for c in gw.calls if c[0] == "Order/place"][-1] == "CON.F.US.MNQ.Z26"

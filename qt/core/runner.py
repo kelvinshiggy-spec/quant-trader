@@ -319,6 +319,10 @@ class NoiseRunner:
         D["entries"] += 1
         o = self._send(cid, side, D["qty"], f"entry {'long' if new > 0 else 'short'} (QQQ {price:.2f} vs UB "
                                                 f"{ub[t]:.2f} / LB {lb[t]:.2f}, VWAP {vwap:.2f})")
+        if o.get("status") == "rejected" and o.get("blocked"):
+            # refused by the risk layer before reaching the broker: not an order, so it does not count toward the
+            # duplicate-order cap (2026-12-10: six blocked signals counted as six orders and suspended the bot)
+            D["entries"] -= 1
         st["pos"] = {"cid": cid, "side": int(new), "qty": D["qty"], "day": str(today), "t": t, "sigma_t": float(D["sigma"][t]),
                      "contract": D.get("contract"), "status": "pending", "fees": 0.0,
                      "entry_time": self.clock().astimezone(ET).isoformat(timespec="seconds")}
