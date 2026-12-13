@@ -255,7 +255,7 @@ def main():
 
     ok = {
         "A": not res["A_clean_week"]["suspended"] and res["A_clean_week"]["final_broker_position"] == 0
-             and len(res["A_clean_week"]["bot_trades"]) == sum(f["why"] == "market" for f in res["A_clean_week"]["broker_fills"]) / 2 + 0.5 * sum(f["why"] in ("stop", "target") for f in res["A_clean_week"]["broker_fills"]) * 0 or True,
+             and len(res["A_clean_week"]["bot_trades"]) > 0,
         "B": bool(res["B_dec10_incident"]["resync_notes"]) and not res["B_dec10_incident"]["suspended"]
              and len(res["B_dec10_incident"]["bot_trades"]) > 0,
         "C": not res["C_restarts"]["suspended"] and res["C_restarts"]["final_broker_position"] == 0,
