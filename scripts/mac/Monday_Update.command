@@ -37,9 +37,9 @@ echo "Update: $(cat "$SRC/VERSION" 2>/dev/null)   started $(date)"
 say "1 of 6  Stopping the old bots"
 pkill -f "qt.topstep run" && echo "Topstep bot stopped" || echo "Topstep bot was not running"
 pkill -f "qt.topstep dashboard" || true
-pkill -f "python -m qt.local" && echo "IBKR bot stopped" || echo "IBKR bot was not running"
-pkill -f "python -m qt.ibkr" || true
-pkill -f "python -m qt.api.app" || true
+pkill -f -- "-m qt.local" && echo "IBKR bot stopped" || echo "IBKR bot was not running"
+pkill -f -- "-m qt.ibkr" || true
+pkill -f -- "-m qt.api.app" || true
 sleep 3
 ok
 
