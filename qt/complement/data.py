@@ -46,7 +46,11 @@ def load(micro) -> dict:
     """Session matrices divided by each session's open (returns space) + spec numbers at today's value."""
     if micro in _C:
         return _C[micro]
-    D = _raw(micro)
+    _C[micro] = normalize(_raw(micro), micro)
+    return _C[micro]
+
+
+def normalize(D, micro) -> dict:
     sp = SPEC[micro]
     op = D['o'][:, 0].copy()
     N = dict(D)
@@ -75,7 +79,6 @@ def load(micro) -> dict:
     N['nr4'] = (rng.shift(1) <= rng.shift(1).rolling(4).min()).to_numpy() & rng.shift(4).notna().to_numpy()
     dates = pd.to_datetime(pd.Series(D['days']))
     N['year'] = dates.dt.year.to_numpy()
-    _C[micro] = N
     return N
 
 
