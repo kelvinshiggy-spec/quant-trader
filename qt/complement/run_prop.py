@@ -20,7 +20,16 @@ SEL = {
     'MYM ORB': ('MYM', 'O', 'orb_frozen'),
     'MYM turn of month': ('MYM', 'C', 'turn_of_month'),
 }
-EXTRA = {}
+EXTRA = {
+    'MES Noise': ('MES', 'N', 'noise'),
+    'MES ORB': ('MES', 'O', 'orb_frozen'),
+    'MES turn of month': ('MES', 'C', 'turn_of_month'),
+    'M2K Noise': ('M2K', 'N', 'noise'),
+    'MCL Noise': ('MCL', 'N', 'noise'),
+    'M6E Noise': ('M6E', 'N', 'noise'),
+    'SIL Noise': ('SIL', 'N', 'noise'),
+    'MBT Noise': ('MBT', 'N', 'noise'),
+}
 GROUPS = {
     'MNQ+MGC+MYM Noise': ['MNQ Noise', 'MGC Noise', 'MYM Noise'],
     'MNQ+MGC+MYM best per market (DEV)': ['MNQ Noise', 'MGC NR7 breakout', 'MYM ORB'],
@@ -28,11 +37,14 @@ GROUPS = {
     'MNQ Noise + MNQ turn of month': ['MNQ Noise', 'MNQ turn of month'],
     'MNQ Noise + MGC NR7': ['MNQ Noise', 'MGC NR7 breakout'],
     'MNQ Noise + MNQ ORB': ['MNQ Noise', 'MNQ ORB'],
+    'All markets Noise (MNQ MGC MYM MES M2K MCL SIL)': ['MNQ Noise', 'MGC Noise', 'MYM Noise', 'MES Noise', 'M2K Noise',
+                                                         'MCL Noise', 'SIL Noise'],
+    'MNQ Noise + MES Noise': ['MNQ Noise', 'MES Noise'],
 }
 
 
 def main(extra_sel=None, extra_groups=None):
-    sel = dict(SEL); sel.update(extra_sel or {})
+    sel = dict(SEL); sel.update(EXTRA); sel.update(extra_sel or {})
     groups = dict(GROUPS); groups.update(extra_groups or {})
     res, streams, D = P.main(sel)
     sessions = P.sessions_all()

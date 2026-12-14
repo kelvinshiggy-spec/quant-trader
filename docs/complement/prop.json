@@ -1,0 +1,4298 @@
+{
+ "unit_risk_usd": 438.3,
+ "streams": {
+  "MNQ Noise": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0046,
+    "fail_2": 0.0126,
+    "pass_5": 0.0239,
+    "fail_5": 0.0564,
+    "pass_10": 0.0769,
+    "fail_10": 0.1121,
+    "pass_20": 0.181,
+    "fail_20": 0.185,
+    "pass_final": 0.5663,
+    "fail_final": 0.3097,
+    "median_sessions_to_pass": 31.0,
+    "pass_final_ci": [
+     0.492,
+     0.634
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.9038,
+    "funded_paid_120": 1469.0,
+    "funded_p_payout": 0.6664,
+    "score": 0.5623
+   },
+   "conf": {
+    "n": 940,
+    "pass_2": 0.0011,
+    "fail_2": 0.0096,
+    "pass_5": 0.0128,
+    "fail_5": 0.05,
+    "pass_10": 0.0532,
+    "fail_10": 0.1383,
+    "pass_20": 0.1787,
+    "fail_20": 0.2883,
+    "pass_final": 0.5181,
+    "fail_final": 0.3904,
+    "median_sessions_to_pass": 28.0,
+    "pass_final_ci": [
+     0.423,
+     0.615
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.9082,
+    "funded_paid_120": 901.0,
+    "funded_p_payout": 0.6877,
+    "score": 0.4085
+   },
+   "contracts_per_unit": 1.0,
+   "micro_notional": 52512.0
+  },
+  "MNQ ORB": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0013,
+    "fail_2": 0.0491,
+    "pass_5": 0.0139,
+    "fail_5": 0.2168,
+    "pass_10": 0.0411,
+    "fail_10": 0.3893,
+    "pass_20": 0.118,
+    "fail_20": 0.5159,
+    "pass_final": 0.2208,
+    "fail_final": 0.6061,
+    "median_sessions_to_pass": 19.0,
+    "pass_final_ci": [
+     0.161,
+     0.285
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.3912,
+    "funded_paid_120": 1844.0,
+    "funded_p_payout": 0.4781,
+    "score": -0.1771
+   },
+   "conf": {
+    "n": 970,
+    "pass_2": 0.0021,
+    "fail_2": 0.0495,
+    "pass_5": 0.0206,
+    "fail_5": 0.2639,
+    "pass_10": 0.0701,
+    "fail_10": 0.4505,
+    "pass_20": 0.1433,
+    "fail_20": 0.5845,
+    "pass_final": 0.234,
+    "fail_final": 0.6701,
+    "median_sessions_to_pass": 16.0,
+    "pass_final_ci": [
+     0.167,
+     0.309
+    ],
+    "funded_n": 891,
+    "funded_alive_120": 0.4198,
+    "funded_paid_120": 361.0,
+    "funded_p_payout": 0.248,
+    "score": -0.2072
+   },
+   "contracts_per_unit": 2.34,
+   "micro_notional": 52512.0
+  },
+  "MNQ range fade": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0,
+    "fail_2": 0.0239,
+    "pass_5": 0.0106,
+    "fail_5": 0.1041,
+    "pass_10": 0.0365,
+    "fail_10": 0.2261,
+    "pass_20": 0.0736,
+    "fail_20": 0.3926,
+    "pass_final": 0.1625,
+    "fail_final": 0.622,
+    "median_sessions_to_pass": 22.0,
+    "pass_final_ci": [
+     0.111,
+     0.212
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.565,
+    "funded_paid_120": 624.0,
+    "funded_p_payout": 0.25,
+    "score": -0.1565
+   },
+   "conf": {
+    "n": 928,
+    "pass_2": 0.0,
+    "fail_2": 0.0108,
+    "pass_5": 0.0086,
+    "fail_5": 0.0647,
+    "pass_10": 0.0528,
+    "fail_10": 0.1649,
+    "pass_20": 0.1369,
+    "fail_20": 0.3534,
+    "pass_final": 0.3696,
+    "fail_final": 0.556,
+    "median_sessions_to_pass": 25.0,
+    "pass_final_ci": [
+     0.271,
+     0.461
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.5752,
+    "funded_paid_120": 314.0,
+    "funded_p_payout": 0.3238,
+    "score": 0.1531
+   },
+   "contracts_per_unit": 2.35,
+   "micro_notional": 52512.0
+  },
+  "MNQ NR4 breakout": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0,
+    "fail_2": 0.0066,
+    "pass_5": 0.004,
+    "fail_5": 0.0504,
+    "pass_10": 0.0358,
+    "fail_10": 0.1585,
+    "pass_20": 0.1068,
+    "fail_20": 0.3097,
+    "pass_final": 0.309,
+    "fail_final": 0.6114,
+    "median_sessions_to_pass": 27.0,
+    "pass_final_ci": [
+     0.235,
+     0.384
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.6598,
+    "funded_paid_120": 568.0,
+    "funded_p_payout": 0.4317,
+    "score": 0.1061
+   },
+   "conf": {
+    "n": 947,
+    "pass_2": 0.0,
+    "fail_2": 0.0095,
+    "pass_5": 0.0011,
+    "fail_5": 0.0602,
+    "pass_10": 0.0106,
+    "fail_10": 0.1837,
+    "pass_20": 0.0528,
+    "fail_20": 0.3305,
+    "pass_final": 0.3326,
+    "fail_final": 0.5512,
+    "median_sessions_to_pass": 34.0,
+    "pass_final_ci": [
+     0.245,
+     0.432
+    ],
+    "funded_n": 944,
+    "funded_alive_120": 0.7436,
+    "funded_paid_120": 234.0,
+    "funded_p_payout": 0.3506,
+    "score": 0.0549
+   },
+   "contracts_per_unit": 1.11,
+   "micro_notional": 52512.0
+  },
+  "MNQ turn of month": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0,
+    "fail_2": 0.0219,
+    "pass_5": 0.002,
+    "fail_5": 0.0617,
+    "pass_10": 0.0053,
+    "fail_10": 0.128,
+    "pass_20": 0.0139,
+    "fail_20": 0.2679,
+    "pass_final": 0.1897,
+    "fail_final": 0.7089,
+    "median_sessions_to_pass": 56.5,
+    "pass_final_ci": [
+     0.126,
+     0.259
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.7387,
+    "funded_paid_120": 98.0,
+    "funded_p_payout": 0.2062,
+    "score": -0.0643
+   },
+   "conf": {
+    "n": 965,
+    "pass_2": 0.001,
+    "fail_2": 0.0093,
+    "pass_5": 0.0145,
+    "fail_5": 0.0301,
+    "pass_10": 0.0404,
+    "fail_10": 0.0663,
+    "pass_20": 0.0933,
+    "fail_20": 0.143,
+    "pass_final": 0.4104,
+    "fail_final": 0.4912,
+    "median_sessions_to_pass": 67.5,
+    "pass_final_ci": [
+     0.303,
+     0.495
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 95.0,
+    "funded_p_payout": 0.2216,
+    "score": 0.3607
+   },
+   "contracts_per_unit": 0.64,
+   "micro_notional": 52512.0
+  },
+  "MGC Noise": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0007,
+    "fail_2": 0.0046,
+    "pass_5": 0.0046,
+    "fail_5": 0.0378,
+    "pass_10": 0.0113,
+    "fail_10": 0.1194,
+    "pass_20": 0.0378,
+    "fail_20": 0.2898,
+    "pass_final": 0.1353,
+    "fail_final": 0.5438,
+    "median_sessions_to_pass": 28.0,
+    "pass_final_ci": [
+     0.091,
+     0.187
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.7639,
+    "funded_paid_120": 112.0,
+    "funded_p_payout": 0.1651,
+    "score": -0.1167
+   },
+   "conf": {
+    "n": 958,
+    "pass_2": 0.0021,
+    "fail_2": 0.0167,
+    "pass_5": 0.0271,
+    "fail_5": 0.0793,
+    "pass_10": 0.0616,
+    "fail_10": 0.2098,
+    "pass_20": 0.1169,
+    "fail_20": 0.404,
+    "pass_final": 0.3507,
+    "fail_final": 0.5177,
+    "median_sessions_to_pass": 29.0,
+    "pass_final_ci": [
+     0.261,
+     0.441
+    ],
+    "funded_n": 956,
+    "funded_alive_120": 0.5513,
+    "funded_paid_120": 431.0,
+    "funded_p_payout": 0.2709,
+    "score": 0.0636
+   },
+   "contracts_per_unit": 2.25,
+   "micro_notional": 37142.0
+  },
+  "MGC NR7 breakout": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0,
+    "fail_2": 0.0007,
+    "pass_5": 0.0,
+    "fail_5": 0.0119,
+    "pass_10": 0.0,
+    "fail_10": 0.0497,
+    "pass_20": 0.0119,
+    "fail_20": 0.1114,
+    "pass_final": 0.3667,
+    "fail_final": 0.5729,
+    "median_sessions_to_pass": 80.0,
+    "pass_final_ci": [
+     0.294,
+     0.456
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.9569,
+    "funded_paid_120": 179.0,
+    "funded_p_payout": 0.1419,
+    "score": 0.2672
+   },
+   "conf": {
+    "n": 915,
+    "pass_2": 0.0,
+    "fail_2": 0.0022,
+    "pass_5": 0.0022,
+    "fail_5": 0.0372,
+    "pass_10": 0.0077,
+    "fail_10": 0.1093,
+    "pass_20": 0.0437,
+    "fail_20": 0.2383,
+    "pass_final": 0.2995,
+    "fail_final": 0.6339,
+    "median_sessions_to_pass": 36.0,
+    "pass_final_ci": [
+     0.214,
+     0.411
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.7853,
+    "funded_paid_120": 139.0,
+    "funded_p_payout": 0.2606,
+    "score": 0.1049
+   },
+   "contracts_per_unit": 2.12,
+   "micro_notional": 37142.0
+  },
+  "MGC ORB": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0007,
+    "fail_2": 0.0477,
+    "pass_5": 0.0086,
+    "fail_5": 0.2062,
+    "pass_10": 0.0371,
+    "fail_10": 0.3999,
+    "pass_20": 0.0696,
+    "fail_20": 0.5809,
+    "pass_final": 0.1147,
+    "fail_final": 0.6771,
+    "median_sessions_to_pass": 16.0,
+    "pass_final_ci": [
+     0.074,
+     0.162
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.3873,
+    "funded_paid_120": 271.0,
+    "funded_p_payout": 0.1545,
+    "score": -0.3966
+   },
+   "conf": {
+    "n": 954,
+    "pass_2": 0.0042,
+    "fail_2": 0.066,
+    "pass_5": 0.0273,
+    "fail_5": 0.304,
+    "pass_10": 0.0744,
+    "fail_10": 0.4801,
+    "pass_20": 0.1216,
+    "fail_20": 0.586,
+    "pass_final": 0.2023,
+    "fail_final": 0.6855,
+    "median_sessions_to_pass": 15.0,
+    "pass_final_ci": [
+     0.139,
+     0.274
+    ],
+    "funded_n": 929,
+    "funded_alive_120": 0.2347,
+    "funded_paid_120": 887.0,
+    "funded_p_payout": 0.3014,
+    "score": -0.2621
+   },
+   "contracts_per_unit": 5.21,
+   "micro_notional": 37142.0
+  },
+  "MYM Noise": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0027,
+    "fail_2": 0.0345,
+    "pass_5": 0.0133,
+    "fail_5": 0.0962,
+    "pass_10": 0.0338,
+    "fail_10": 0.1989,
+    "pass_20": 0.071,
+    "fail_20": 0.37,
+    "pass_final": 0.1771,
+    "fail_final": 0.5431,
+    "median_sessions_to_pass": 34.0,
+    "pass_final_ci": [
+     0.131,
+     0.225
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.6141,
+    "funded_paid_120": 261.0,
+    "funded_p_payout": 0.2487,
+    "score": -0.1219
+   },
+   "conf": {
+    "n": 927,
+    "pass_2": 0.0,
+    "fail_2": 0.0151,
+    "pass_5": 0.0022,
+    "fail_5": 0.0701,
+    "pass_10": 0.0248,
+    "fail_10": 0.2168,
+    "pass_20": 0.0777,
+    "fail_20": 0.4498,
+    "pass_final": 0.2211,
+    "fail_final": 0.5976,
+    "median_sessions_to_pass": 27.0,
+    "pass_final_ci": [
+     0.14,
+     0.276
+    ],
+    "funded_n": 875,
+    "funded_alive_120": 0.8343,
+    "funded_paid_120": 137.0,
+    "funded_p_payout": 0.1177,
+    "score": -0.151
+   },
+   "contracts_per_unit": 3.14,
+   "micro_notional": 24512.0
+  },
+  "MYM ORB": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0013,
+    "fail_2": 0.0637,
+    "pass_5": 0.008,
+    "fail_5": 0.2792,
+    "pass_10": 0.0279,
+    "fail_10": 0.4662,
+    "pass_20": 0.0517,
+    "fail_20": 0.6081,
+    "pass_final": 0.1286,
+    "fail_final": 0.7082,
+    "median_sessions_to_pass": 28.5,
+    "pass_final_ci": [
+     0.092,
+     0.169
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.317,
+    "funded_paid_120": 619.0,
+    "funded_p_payout": 0.1578,
+    "score": -0.4278
+   },
+   "conf": {
+    "n": 943,
+    "pass_2": 0.0021,
+    "fail_2": 0.0668,
+    "pass_5": 0.0106,
+    "fail_5": 0.2884,
+    "pass_10": 0.0414,
+    "fail_10": 0.4836,
+    "pass_20": 0.0944,
+    "fail_20": 0.6108,
+    "pass_final": 0.1485,
+    "fail_final": 0.7275,
+    "median_sessions_to_pass": 16.5,
+    "pass_final_ci": [
+     0.084,
+     0.2
+    ],
+    "funded_n": 918,
+    "funded_alive_120": 0.2092,
+    "funded_paid_120": 177.0,
+    "funded_p_payout": 0.2222,
+    "score": -0.3679
+   },
+   "contracts_per_unit": 7.37,
+   "micro_notional": 24512.0
+  },
+  "MYM turn of month": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0007,
+    "fail_2": 0.0225,
+    "pass_5": 0.0013,
+    "fail_5": 0.0656,
+    "pass_10": 0.0013,
+    "fail_10": 0.1386,
+    "pass_20": 0.0027,
+    "fail_20": 0.2858,
+    "pass_final": 0.2149,
+    "fail_final": 0.6485,
+    "median_sessions_to_pass": 70.5,
+    "pass_final_ci": [
+     0.152,
+     0.288
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.7686,
+    "funded_paid_120": 47.0,
+    "funded_p_payout": 0.1306,
+    "score": -0.0682
+   },
+   "conf": {
+    "n": 913,
+    "pass_2": 0.0011,
+    "fail_2": 0.0131,
+    "pass_5": 0.0033,
+    "fail_5": 0.0416,
+    "pass_10": 0.0088,
+    "fail_10": 0.0909,
+    "pass_20": 0.0241,
+    "fail_20": 0.1928,
+    "pass_final": 0.4074,
+    "fail_final": 0.4841,
+    "median_sessions_to_pass": 51.5,
+    "pass_final_ci": [
+     0.313,
+     0.525
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.8806,
+    "funded_paid_120": 104.0,
+    "funded_p_payout": 0.2491,
+    "score": 0.2387
+   },
+   "contracts_per_unit": 2.01,
+   "micro_notional": 24512.0
+  },
+  "MES Noise": {
+   "dev": {
+    "n": 1509,
+    "pass_2": 0.0066,
+    "fail_2": 0.0305,
+    "pass_5": 0.0345,
+    "fail_5": 0.1014,
+    "pass_10": 0.0742,
+    "fail_10": 0.2054,
+    "pass_20": 0.1405,
+    "fail_20": 0.3413,
+    "pass_final": 0.3002,
+    "fail_final": 0.5388,
+    "median_sessions_to_pass": 22.0,
+    "pass_final_ci": [
+     0.243,
+     0.362
+    ],
+    "funded_n": 1509,
+    "funded_alive_120": 0.7329,
+    "funded_paid_120": 1317.0,
+    "funded_p_payout": 0.6289,
+    "score": 0.0994
+   },
+   "conf": {
+    "n": 915,
+    "pass_2": 0.0,
+    "fail_2": 0.0284,
+    "pass_5": 0.0098,
+    "fail_5": 0.0918,
+    "pass_10": 0.0579,
+    "fail_10": 0.2295,
+    "pass_20": 0.1235,
+    "fail_20": 0.4055,
+    "pass_final": 0.2907,
+    "fail_final": 0.5027,
+    "median_sessions_to_pass": 25.0,
+    "pass_final_ci": [
+     0.213,
+     0.369
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.5844,
+    "funded_paid_120": 185.0,
+    "funded_p_payout": 0.1952,
+    "score": 0.0087
+   },
+   "contracts_per_unit": 2.31,
+   "micro_notional": 35268.0
+  },
+  "MES ORB": {
+   "dev": {
+    "n": 1510,
+    "pass_2": 0.002,
+    "fail_2": 0.0682,
+    "pass_5": 0.0086,
+    "fail_5": 0.2722,
+    "pass_10": 0.0338,
+    "fail_10": 0.4358,
+    "pass_20": 0.1146,
+    "fail_20": 0.5576,
+    "pass_final": 0.2311,
+    "fail_final": 0.6563,
+    "median_sessions_to_pass": 21.0,
+    "pass_final_ci": [
+     0.179,
+     0.288
+    ],
+    "funded_n": 1510,
+    "funded_alive_120": 0.4305,
+    "funded_paid_120": 1558.0,
+    "funded_p_payout": 0.3927,
+    "score": -0.2119
+   },
+   "conf": {
+    "n": 949,
+    "pass_2": 0.0021,
+    "fail_2": 0.0738,
+    "pass_5": 0.0126,
+    "fail_5": 0.334,
+    "pass_10": 0.04,
+    "fail_10": 0.5416,
+    "pass_20": 0.1075,
+    "fail_20": 0.6723,
+    "pass_final": 0.1465,
+    "fail_final": 0.7713,
+    "median_sessions_to_pass": 14.0,
+    "pass_final_ci": [
+     0.091,
+     0.213
+    ],
+    "funded_n": 899,
+    "funded_alive_120": 0.3648,
+    "funded_paid_120": 425.0,
+    "funded_p_payout": 0.218,
+    "score": -0.4183
+   },
+   "contracts_per_unit": 5.46,
+   "micro_notional": 35268.0
+  },
+  "MES turn of month": {
+   "dev": {
+    "n": 1510,
+    "pass_2": 0.0007,
+    "fail_2": 0.0212,
+    "pass_5": 0.002,
+    "fail_5": 0.0649,
+    "pass_10": 0.0053,
+    "fail_10": 0.1377,
+    "pass_20": 0.0132,
+    "fail_20": 0.2881,
+    "pass_final": 0.198,
+    "fail_final": 0.6497,
+    "median_sessions_to_pass": 78.0,
+    "pass_final_ci": [
+     0.134,
+     0.268
+    ],
+    "funded_n": 1510,
+    "funded_alive_120": 0.7384,
+    "funded_paid_120": 83.0,
+    "funded_p_payout": 0.1781,
+    "score": -0.0769
+   },
+   "conf": {
+    "n": 957,
+    "pass_2": 0.001,
+    "fail_2": 0.0115,
+    "pass_5": 0.0104,
+    "fail_5": 0.0428,
+    "pass_10": 0.0261,
+    "fail_10": 0.1003,
+    "pass_20": 0.0606,
+    "fail_20": 0.2194,
+    "pass_final": 0.3124,
+    "fail_final": 0.6228,
+    "median_sessions_to_pass": 42.0,
+    "pass_final_ci": [
+     0.22,
+     0.409
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 177.0,
+    "funded_p_payout": 0.3123,
+    "score": 0.1536
+   },
+   "contracts_per_unit": 1.37,
+   "micro_notional": 35268.0
+  },
+  "M2K Noise": {
+   "dev": {
+    "n": 1509,
+    "pass_2": 0.0027,
+    "fail_2": 0.0179,
+    "pass_5": 0.0093,
+    "fail_5": 0.057,
+    "pass_10": 0.0305,
+    "fail_10": 0.1186,
+    "pass_20": 0.0755,
+    "fail_20": 0.2399,
+    "pass_final": 0.2545,
+    "fail_final": 0.4838,
+    "median_sessions_to_pass": 30.5,
+    "pass_final_ci": [
+     0.192,
+     0.323
+    ],
+    "funded_n": 1509,
+    "funded_alive_120": 0.7641,
+    "funded_paid_120": 165.0,
+    "funded_p_payout": 0.2094,
+    "score": 0.0901
+   },
+   "conf": {
+    "n": 889,
+    "pass_2": 0.0011,
+    "fail_2": 0.0067,
+    "pass_5": 0.0045,
+    "fail_5": 0.0382,
+    "pass_10": 0.018,
+    "fail_10": 0.1777,
+    "pass_20": 0.0585,
+    "fail_20": 0.4331,
+    "pass_final": 0.1474,
+    "fail_final": 0.6355,
+    "median_sessions_to_pass": 23.0,
+    "pass_final_ci": [
+     0.076,
+     0.204
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.7486,
+    "funded_paid_120": 31.0,
+    "funded_p_payout": 0.0792,
+    "score": -0.2272
+   },
+   "contracts_per_unit": 3.29,
+   "micro_notional": 13160.0
+  },
+  "MCL Noise": {
+   "dev": {
+    "n": 1509,
+    "pass_2": 0.0007,
+    "fail_2": 0.0113,
+    "pass_5": 0.0033,
+    "fail_5": 0.0471,
+    "pass_10": 0.0172,
+    "fail_10": 0.1604,
+    "pass_20": 0.0398,
+    "fail_20": 0.3565,
+    "pass_final": 0.1392,
+    "fail_final": 0.5348,
+    "median_sessions_to_pass": 32.0,
+    "pass_final_ci": [
+     0.095,
+     0.195
+    ],
+    "funded_n": 1509,
+    "funded_alive_120": 0.7966,
+    "funded_paid_120": 99.0,
+    "funded_p_payout": 0.0895,
+    "score": -0.1775
+   },
+   "conf": {
+    "n": 900,
+    "pass_2": 0.0,
+    "fail_2": 0.0122,
+    "pass_5": 0.0044,
+    "fail_5": 0.0711,
+    "pass_10": 0.0133,
+    "fail_10": 0.2311,
+    "pass_20": 0.03,
+    "fail_20": 0.4244,
+    "pass_final": 0.08,
+    "fail_final": 0.64,
+    "median_sessions_to_pass": 29.0,
+    "pass_final_ci": [
+     0.032,
+     0.129
+    ],
+    "funded_n": 934,
+    "funded_alive_120": 0.4797,
+    "funded_paid_120": 0.0,
+    "funded_p_payout": 0.0,
+    "score": -0.3144
+   },
+   "contracts_per_unit": 5.41,
+   "micro_notional": 6000.0
+  },
+  "M6E Noise": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0013,
+    "fail_2": 0.0106,
+    "pass_5": 0.0073,
+    "fail_5": 0.0517,
+    "pass_10": 0.0212,
+    "fail_10": 0.2029,
+    "pass_20": 0.0431,
+    "fail_20": 0.3966,
+    "pass_final": 0.061,
+    "fail_final": 0.4847,
+    "median_sessions_to_pass": 14.5,
+    "pass_final_ci": [
+     0.034,
+     0.096
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.744,
+    "funded_paid_120": 4.0,
+    "funded_p_payout": 0.0099,
+    "score": -0.2925
+   },
+   "conf": {
+    "n": 844,
+    "pass_2": 0.0012,
+    "fail_2": 0.0083,
+    "pass_5": 0.0059,
+    "fail_5": 0.0308,
+    "pass_10": 0.0225,
+    "fail_10": 0.1528,
+    "pass_20": 0.0367,
+    "fail_20": 0.3649,
+    "pass_final": 0.0616,
+    "fail_final": 0.5012,
+    "median_sessions_to_pass": 15.0,
+    "pass_final_ci": [
+     0.028,
+     0.105
+    ],
+    "funded_n": 922,
+    "funded_alive_120": 0.6627,
+    "funded_paid_120": 1.0,
+    "funded_p_payout": 0.0043,
+    "score": -0.2666
+   },
+   "contracts_per_unit": 13.46,
+   "micro_notional": 13305.0
+  },
+  "SIL Noise": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0007,
+    "fail_2": 0.008,
+    "pass_5": 0.006,
+    "fail_5": 0.0444,
+    "pass_10": 0.0179,
+    "fail_10": 0.1412,
+    "pass_20": 0.0451,
+    "fail_20": 0.3302,
+    "pass_final": 0.1698,
+    "fail_final": 0.5046,
+    "median_sessions_to_pass": 33.0,
+    "pass_final_ci": [
+     0.121,
+     0.222
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.8687,
+    "funded_paid_120": 91.0,
+    "funded_p_payout": 0.1174,
+    "score": -0.1153
+   },
+   "conf": {
+    "n": 930,
+    "pass_2": 0.0011,
+    "fail_2": 0.0226,
+    "pass_5": 0.0086,
+    "fail_5": 0.0925,
+    "pass_10": 0.0398,
+    "fail_10": 0.2086,
+    "pass_20": 0.1075,
+    "fail_20": 0.3581,
+    "pass_final": 0.2849,
+    "fail_final": 0.5194,
+    "median_sessions_to_pass": 25.0,
+    "pass_final_ci": [
+     0.211,
+     0.373
+    ],
+    "funded_n": 892,
+    "funded_alive_120": 0.6256,
+    "funded_paid_120": 133.0,
+    "funded_p_payout": 0.1928,
+    "score": 0.0343
+   },
+   "contracts_per_unit": 1.07,
+   "micro_notional": 42864.0
+  },
+  "MBT Noise": {
+   "dev": {
+    "n": 1515,
+    "pass_2": 0.0013,
+    "fail_2": 0.0092,
+    "pass_5": 0.0079,
+    "fail_5": 0.035,
+    "pass_10": 0.0218,
+    "fail_10": 0.0891,
+    "pass_20": 0.0528,
+    "fail_20": 0.1611,
+    "pass_final": 0.0805,
+    "fail_final": 0.3281,
+    "median_sessions_to_pass": 16.0,
+    "pass_final_ci": [
+     0.039,
+     0.125
+    ],
+    "funded_n": 1515,
+    "funded_alive_120": 0.8693,
+    "funded_paid_120": 242.0,
+    "funded_p_payout": 0.1954,
+    "score": -0.0278
+   },
+   "conf": {
+    "n": 932,
+    "pass_2": 0.0021,
+    "fail_2": 0.0172,
+    "pass_5": 0.0182,
+    "fail_5": 0.0644,
+    "pass_10": 0.0386,
+    "fail_10": 0.1642,
+    "pass_20": 0.0901,
+    "fail_20": 0.3466,
+    "pass_final": 0.3133,
+    "fail_final": 0.5021,
+    "median_sessions_to_pass": 32.0,
+    "pass_final_ci": [
+     0.221,
+     0.403
+    ],
+    "funded_n": 905,
+    "funded_alive_120": 0.3923,
+    "funded_paid_120": 218.0,
+    "funded_p_payout": 0.1978,
+    "score": 0.0568
+   },
+   "contracts_per_unit": 5.5,
+   "micro_notional": 4649.0
+  }
+ },
+ "combos": {
+  "MNQ+MGC+MYM Noise | equal split": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0007,
+    "fail_2": 0.004,
+    "pass_5": 0.0046,
+    "fail_5": 0.0093,
+    "pass_10": 0.0159,
+    "fail_10": 0.0391,
+    "pass_20": 0.0564,
+    "fail_20": 0.0908,
+    "pass_final": 0.2752,
+    "fail_final": 0.1538,
+    "median_sessions_to_pass": 38.0,
+    "pass_final_ci": [
+     0.208,
+     0.347
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.9164,
+    "funded_paid_120": 210.0,
+    "funded_p_payout": 0.2586,
+    "score": 0.2408
+   },
+   "conf": {
+    "n": 872,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0103,
+    "fail_5": 0.0023,
+    "pass_10": 0.0321,
+    "fail_10": 0.0149,
+    "pass_20": 0.0768,
+    "fail_20": 0.0722,
+    "pass_final": 0.3876,
+    "fail_final": 0.203,
+    "median_sessions_to_pass": 59.0,
+    "pass_final_ci": [
+     0.273,
+     0.476
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.9897,
+    "funded_paid_120": 135.0,
+    "funded_p_payout": 0.2411,
+    "score": 0.3922
+   }
+  },
+  "MNQ+MGC+MYM Noise | all at full size": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0099,
+    "fail_2": 0.0743,
+    "pass_5": 0.0477,
+    "fail_5": 0.2182,
+    "pass_10": 0.1028,
+    "fail_10": 0.3886,
+    "pass_20": 0.1558,
+    "fail_20": 0.5298,
+    "pass_final": 0.2029,
+    "fail_final": 0.5776,
+    "median_sessions_to_pass": 10.0,
+    "pass_final_ci": [
+     0.164,
+     0.243
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.7049,
+    "funded_paid_120": 1332.0,
+    "funded_p_payout": 0.2924,
+    "score": -0.1711
+   },
+   "conf": {
+    "n": 919,
+    "pass_2": 0.0098,
+    "fail_2": 0.0653,
+    "pass_5": 0.0501,
+    "fail_5": 0.2013,
+    "pass_10": 0.1393,
+    "fail_10": 0.3689,
+    "pass_20": 0.2274,
+    "fail_20": 0.4766,
+    "pass_final": 0.2873,
+    "fail_final": 0.4918,
+    "median_sessions_to_pass": 11.0,
+    "pass_final_ci": [
+     0.226,
+     0.335
+    ],
+    "funded_n": 889,
+    "funded_alive_120": 0.667,
+    "funded_paid_120": 797.0,
+    "funded_p_payout": 0.4398,
+    "score": 0.0381
+   }
+  },
+  "MNQ+MGC+MYM Noise | strongest-setup scanner": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0053,
+    "fail_2": 0.0444,
+    "pass_5": 0.0351,
+    "fail_5": 0.1333,
+    "pass_10": 0.0829,
+    "fail_10": 0.2798,
+    "pass_20": 0.1691,
+    "fail_20": 0.4284,
+    "pass_final": 0.2473,
+    "fail_final": 0.5186,
+    "median_sessions_to_pass": 15.0,
+    "pass_final_ci": [
+     0.196,
+     0.301
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.6651,
+    "funded_paid_120": 923.0,
+    "funded_p_payout": 0.376,
+    "score": -0.012
+   },
+   "conf": {
+    "n": 935,
+    "pass_2": 0.0064,
+    "fail_2": 0.0374,
+    "pass_5": 0.0353,
+    "fail_5": 0.154,
+    "pass_10": 0.1316,
+    "fail_10": 0.3551,
+    "pass_20": 0.2257,
+    "fail_20": 0.5283,
+    "pass_final": 0.292,
+    "fail_final": 0.5647,
+    "median_sessions_to_pass": 12.0,
+    "pass_final_ci": [
+     0.207,
+     0.357
+    ],
+    "funded_n": 902,
+    "funded_alive_120": 0.6253,
+    "funded_paid_120": 414.0,
+    "funded_p_payout": 0.2705,
+    "score": -0.0106
+   }
+  },
+  "MNQ+MGC+MYM Noise | MNQ priority (others only while MNQ flat)": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0086,
+    "fail_2": 0.0497,
+    "pass_5": 0.0411,
+    "fail_5": 0.1459,
+    "pass_10": 0.0975,
+    "fail_10": 0.3137,
+    "pass_20": 0.1764,
+    "fail_20": 0.4768,
+    "pass_final": 0.2407,
+    "fail_final": 0.5411,
+    "median_sessions_to_pass": 13.0,
+    "pass_final_ci": [
+     0.196,
+     0.289
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.6956,
+    "funded_paid_120": 809.0,
+    "funded_p_payout": 0.311,
+    "score": -0.0597
+   },
+   "conf": {
+    "n": 930,
+    "pass_2": 0.0043,
+    "fail_2": 0.043,
+    "pass_5": 0.0344,
+    "fail_5": 0.1677,
+    "pass_10": 0.1086,
+    "fail_10": 0.3785,
+    "pass_20": 0.2054,
+    "fail_20": 0.5151,
+    "pass_final": 0.2839,
+    "fail_final": 0.5656,
+    "median_sessions_to_pass": 13.5,
+    "pass_final_ci": [
+     0.213,
+     0.345
+    ],
+    "funded_n": 912,
+    "funded_alive_120": 0.6809,
+    "funded_paid_120": 537.0,
+    "funded_p_payout": 0.5055,
+    "score": -0.0258
+   }
+  },
+  "MNQ+MGC+MYM best per market (DEV) | equal split": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0013,
+    "fail_2": 0.004,
+    "pass_5": 0.0133,
+    "fail_5": 0.0232,
+    "pass_10": 0.0424,
+    "fail_10": 0.0676,
+    "pass_20": 0.0962,
+    "fail_20": 0.1618,
+    "pass_final": 0.2878,
+    "fail_final": 0.2838,
+    "median_sessions_to_pass": 32.0,
+    "pass_final_ci": [
+     0.227,
+     0.36
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.9423,
+    "funded_paid_120": 1035.0,
+    "funded_p_payout": 0.437,
+    "score": 0.2222
+   },
+   "conf": {
+    "n": 908,
+    "pass_2": 0.0022,
+    "fail_2": 0.0022,
+    "pass_5": 0.0088,
+    "fail_5": 0.0165,
+    "pass_10": 0.0242,
+    "fail_10": 0.0463,
+    "pass_20": 0.0914,
+    "fail_20": 0.1718,
+    "pass_final": 0.3656,
+    "fail_final": 0.3678,
+    "median_sessions_to_pass": 37.0,
+    "pass_final_ci": [
+     0.262,
+     0.464
+    ],
+    "funded_n": 878,
+    "funded_alive_120": 0.9715,
+    "funded_paid_120": 9.0,
+    "funded_p_payout": 0.0433,
+    "score": 0.2852
+   }
+  },
+  "MNQ+MGC+MYM best per market (DEV) | all at full size": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0086,
+    "fail_2": 0.0981,
+    "pass_5": 0.0365,
+    "fail_5": 0.2599,
+    "pass_10": 0.0962,
+    "fail_10": 0.4224,
+    "pass_20": 0.1744,
+    "fail_20": 0.5153,
+    "pass_final": 0.2653,
+    "fail_final": 0.5716,
+    "median_sessions_to_pass": 14.0,
+    "pass_final_ci": [
+     0.221,
+     0.316
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.4264,
+    "funded_paid_120": 2156.0,
+    "funded_p_payout": 0.3641,
+    "score": -0.0756
+   },
+   "conf": {
+    "n": 956,
+    "pass_2": 0.0052,
+    "fail_2": 0.1025,
+    "pass_5": 0.0324,
+    "fail_5": 0.3013,
+    "pass_10": 0.0795,
+    "fail_10": 0.5042,
+    "pass_20": 0.1538,
+    "fail_20": 0.6015,
+    "pass_final": 0.1914,
+    "fail_final": 0.6611,
+    "median_sessions_to_pass": 12.0,
+    "pass_final_ci": [
+     0.132,
+     0.252
+    ],
+    "funded_n": 930,
+    "funded_alive_120": 0.3301,
+    "funded_paid_120": 557.0,
+    "funded_p_payout": 0.2925,
+    "score": -0.2563
+   }
+  },
+  "MNQ+MGC+MYM best per market (DEV) | strongest-setup scanner": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0073,
+    "fail_2": 0.0643,
+    "pass_5": 0.0351,
+    "fail_5": 0.2042,
+    "pass_10": 0.0981,
+    "fail_10": 0.3634,
+    "pass_20": 0.1764,
+    "fail_20": 0.4801,
+    "pass_final": 0.2759,
+    "fail_final": 0.5537,
+    "median_sessions_to_pass": 14.5,
+    "pass_final_ci": [
+     0.229,
+     0.33
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.5424,
+    "funded_paid_120": 1768.0,
+    "funded_p_payout": 0.4503,
+    "score": -0.0278
+   },
+   "conf": {
+    "n": 937,
+    "pass_2": 0.0032,
+    "fail_2": 0.0576,
+    "pass_5": 0.0256,
+    "fail_5": 0.2049,
+    "pass_10": 0.0832,
+    "fail_10": 0.429,
+    "pass_20": 0.1601,
+    "fail_20": 0.572,
+    "pass_final": 0.2497,
+    "fail_final": 0.6414,
+    "median_sessions_to_pass": 15.0,
+    "pass_final_ci": [
+     0.186,
+     0.313
+    ],
+    "funded_n": 913,
+    "funded_alive_120": 0.3483,
+    "funded_paid_120": 368.0,
+    "funded_p_payout": 0.3056,
+    "score": -0.1622
+   }
+  },
+  "MNQ+MGC+MYM best per market (DEV) | MNQ priority (others only while MNQ flat)": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.008,
+    "fail_2": 0.067,
+    "pass_5": 0.0365,
+    "fail_5": 0.2049,
+    "pass_10": 0.1061,
+    "fail_10": 0.3634,
+    "pass_20": 0.1883,
+    "fail_20": 0.4755,
+    "pass_final": 0.2885,
+    "fail_final": 0.5424,
+    "median_sessions_to_pass": 14.0,
+    "pass_final_ci": [
+     0.239,
+     0.35
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.4735,
+    "funded_paid_120": 1685.0,
+    "funded_p_payout": 0.441,
+    "score": 0.0013
+   },
+   "conf": {
+    "n": 953,
+    "pass_2": 0.0052,
+    "fail_2": 0.064,
+    "pass_5": 0.0304,
+    "fail_5": 0.2214,
+    "pass_10": 0.0808,
+    "fail_10": 0.4397,
+    "pass_20": 0.1469,
+    "fail_20": 0.5551,
+    "pass_final": 0.2466,
+    "fail_final": 0.6296,
+    "median_sessions_to_pass": 15.0,
+    "pass_final_ci": [
+     0.177,
+     0.315
+    ],
+    "funded_n": 937,
+    "funded_alive_120": 0.3084,
+    "funded_paid_120": 503.0,
+    "funded_p_payout": 0.3052,
+    "score": -0.1616
+   }
+  },
+  "MNQ Noise + MNQ range fade | equal split": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0,
+    "fail_2": 0.0166,
+    "pass_5": 0.0099,
+    "fail_5": 0.0365,
+    "pass_10": 0.0431,
+    "fail_10": 0.0928,
+    "pass_20": 0.116,
+    "fail_20": 0.1751,
+    "pass_final": 0.5531,
+    "fail_final": 0.2825,
+    "median_sessions_to_pass": 46.0,
+    "pass_final_ci": [
+     0.477,
+     0.626
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.8833,
+    "funded_paid_120": 827.0,
+    "funded_p_payout": 0.4814,
+    "score": 0.494
+   },
+   "conf": {
+    "n": 929,
+    "pass_2": 0.0,
+    "fail_2": 0.0032,
+    "pass_5": 0.0043,
+    "fail_5": 0.0215,
+    "pass_10": 0.0226,
+    "fail_10": 0.085,
+    "pass_20": 0.0883,
+    "fail_20": 0.1981,
+    "pass_final": 0.5823,
+    "fail_final": 0.296,
+    "median_sessions_to_pass": 38.0,
+    "pass_final_ci": [
+     0.484,
+     0.675
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.9265,
+    "funded_paid_120": 318.0,
+    "funded_p_payout": 0.5637,
+    "score": 0.4725
+   }
+  },
+  "MNQ Noise + MNQ range fade | all at full size": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0106,
+    "fail_2": 0.0557,
+    "pass_5": 0.0537,
+    "fail_5": 0.1631,
+    "pass_10": 0.1207,
+    "fail_10": 0.2938,
+    "pass_20": 0.2162,
+    "fail_20": 0.3939,
+    "pass_final": 0.4072,
+    "fail_final": 0.4383,
+    "median_sessions_to_pass": 19.0,
+    "pass_final_ci": [
+     0.345,
+     0.469
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.6711,
+    "funded_paid_120": 2080.0,
+    "funded_p_payout": 0.5656,
+    "score": 0.2295
+   },
+   "conf": {
+    "n": 952,
+    "pass_2": 0.0032,
+    "fail_2": 0.0378,
+    "pass_5": 0.0525,
+    "fail_5": 0.1691,
+    "pass_10": 0.1502,
+    "fail_10": 0.3214,
+    "pass_20": 0.3193,
+    "fail_20": 0.4286,
+    "pass_final": 0.438,
+    "fail_final": 0.4632,
+    "median_sessions_to_pass": 14.0,
+    "pass_final_ci": [
+     0.361,
+     0.506
+    ],
+    "funded_n": 876,
+    "funded_alive_120": 0.734,
+    "funded_paid_120": 1525.0,
+    "funded_p_payout": 0.5388,
+    "score": 0.3287
+   }
+  },
+  "MNQ Noise + MNQ range fade | strongest-setup scanner": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0106,
+    "fail_2": 0.0557,
+    "pass_5": 0.0537,
+    "fail_5": 0.1645,
+    "pass_10": 0.122,
+    "fail_10": 0.2924,
+    "pass_20": 0.2208,
+    "fail_20": 0.3979,
+    "pass_final": 0.3985,
+    "fail_final": 0.4549,
+    "median_sessions_to_pass": 18.0,
+    "pass_final_ci": [
+     0.337,
+     0.462
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.7215,
+    "funded_paid_120": 2108.0,
+    "funded_p_payout": 0.5643,
+    "score": 0.2214
+   },
+   "conf": {
+    "n": 948,
+    "pass_2": 0.0032,
+    "fail_2": 0.0369,
+    "pass_5": 0.0527,
+    "fail_5": 0.1688,
+    "pass_10": 0.154,
+    "fail_10": 0.3238,
+    "pass_20": 0.3196,
+    "fail_20": 0.4325,
+    "pass_final": 0.4335,
+    "fail_final": 0.4715,
+    "median_sessions_to_pass": 13.0,
+    "pass_final_ci": [
+     0.358,
+     0.501
+    ],
+    "funded_n": 876,
+    "funded_alive_120": 0.7055,
+    "funded_paid_120": 1500.0,
+    "funded_p_payout": 0.54,
+    "score": 0.3206
+   }
+  },
+  "MNQ Noise + MNQ range fade | MNQ priority (others only while MNQ flat)": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0106,
+    "fail_2": 0.0557,
+    "pass_5": 0.0537,
+    "fail_5": 0.1631,
+    "pass_10": 0.1207,
+    "fail_10": 0.2938,
+    "pass_20": 0.2162,
+    "fail_20": 0.3939,
+    "pass_final": 0.4072,
+    "fail_final": 0.4383,
+    "median_sessions_to_pass": 19.0,
+    "pass_final_ci": [
+     0.345,
+     0.469
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.6711,
+    "funded_paid_120": 2080.0,
+    "funded_p_payout": 0.5656,
+    "score": 0.2295
+   },
+   "conf": {
+    "n": 952,
+    "pass_2": 0.0032,
+    "fail_2": 0.0378,
+    "pass_5": 0.0525,
+    "fail_5": 0.1691,
+    "pass_10": 0.1502,
+    "fail_10": 0.3214,
+    "pass_20": 0.3193,
+    "fail_20": 0.4286,
+    "pass_final": 0.438,
+    "fail_final": 0.4632,
+    "median_sessions_to_pass": 14.0,
+    "pass_final_ci": [
+     0.361,
+     0.506
+    ],
+    "funded_n": 876,
+    "funded_alive_120": 0.734,
+    "funded_paid_120": 1525.0,
+    "funded_p_payout": 0.5388,
+    "score": 0.3287
+   }
+  },
+  "MNQ Noise + MNQ turn of month | equal split": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0013,
+    "fail_2": 0.0046,
+    "pass_5": 0.006,
+    "fail_5": 0.0192,
+    "pass_10": 0.0206,
+    "fail_10": 0.055,
+    "pass_20": 0.0696,
+    "fail_20": 0.116,
+    "pass_final": 0.4304,
+    "fail_final": 0.3084,
+    "median_sessions_to_pass": 53.0,
+    "pass_final_ci": [
+     0.36,
+     0.514
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.9901,
+    "funded_paid_120": 488.0,
+    "funded_p_payout": 0.4476,
+    "score": 0.384
+   },
+   "conf": {
+    "n": 920,
+    "pass_2": 0.0011,
+    "fail_2": 0.0011,
+    "pass_5": 0.0033,
+    "fail_5": 0.0087,
+    "pass_10": 0.0152,
+    "fail_10": 0.0337,
+    "pass_20": 0.062,
+    "fail_20": 0.062,
+    "pass_final": 0.6728,
+    "fail_final": 0.088,
+    "median_sessions_to_pass": 55.0,
+    "pass_final_ci": [
+     0.579,
+     0.773
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 273.0,
+    "funded_p_payout": 0.4328,
+    "score": 0.6728
+   }
+  },
+  "MNQ Noise + MNQ turn of month | all at full size": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0013,
+    "fail_2": 0.0398,
+    "pass_5": 0.0206,
+    "fail_5": 0.1061,
+    "pass_10": 0.0643,
+    "fail_10": 0.1923,
+    "pass_20": 0.1664,
+    "fail_20": 0.3077,
+    "pass_final": 0.3674,
+    "fail_final": 0.4297,
+    "median_sessions_to_pass": 22.0,
+    "pass_final_ci": [
+     0.307,
+     0.439
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.87,
+    "funded_paid_120": 1898.0,
+    "funded_p_payout": 0.5955,
+    "score": 0.2261
+   },
+   "conf": {
+    "n": 930,
+    "pass_2": 0.0022,
+    "fail_2": 0.0215,
+    "pass_5": 0.0237,
+    "fail_5": 0.0957,
+    "pass_10": 0.0796,
+    "fail_10": 0.2183,
+    "pass_20": 0.243,
+    "fail_20": 0.4022,
+    "pass_final": 0.4011,
+    "fail_final": 0.5237,
+    "median_sessions_to_pass": 18.0,
+    "pass_final_ci": [
+     0.315,
+     0.486
+    ],
+    "funded_n": 872,
+    "funded_alive_120": 0.8635,
+    "funded_paid_120": 1647.0,
+    "funded_p_payout": 0.6502,
+    "score": 0.2419
+   }
+  },
+  "MNQ Noise + MNQ turn of month | strongest-setup scanner": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0013,
+    "fail_2": 0.0378,
+    "pass_5": 0.0159,
+    "fail_5": 0.1061,
+    "pass_10": 0.0623,
+    "fail_10": 0.191,
+    "pass_20": 0.1585,
+    "fail_20": 0.2977,
+    "pass_final": 0.3588,
+    "fail_final": 0.4463,
+    "median_sessions_to_pass": 23.0,
+    "pass_final_ci": [
+     0.296,
+     0.432
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.7546,
+    "funded_paid_120": 1621.0,
+    "funded_p_payout": 0.508,
+    "score": 0.2196
+   },
+   "conf": {
+    "n": 942,
+    "pass_2": 0.0021,
+    "fail_2": 0.0191,
+    "pass_5": 0.0318,
+    "fail_5": 0.086,
+    "pass_10": 0.0807,
+    "fail_10": 0.1943,
+    "pass_20": 0.2431,
+    "fail_20": 0.3737,
+    "pass_final": 0.4459,
+    "fail_final": 0.4851,
+    "median_sessions_to_pass": 19.5,
+    "pass_final_ci": [
+     0.354,
+     0.539
+    ],
+    "funded_n": 872,
+    "funded_alive_120": 0.8968,
+    "funded_paid_120": 1526.0,
+    "funded_p_payout": 0.6021,
+    "score": 0.3153
+   }
+  },
+  "MNQ Noise + MNQ turn of month | MNQ priority (others only while MNQ flat)": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0013,
+    "fail_2": 0.0398,
+    "pass_5": 0.0206,
+    "fail_5": 0.1061,
+    "pass_10": 0.0643,
+    "fail_10": 0.1923,
+    "pass_20": 0.1664,
+    "fail_20": 0.3077,
+    "pass_final": 0.3674,
+    "fail_final": 0.4297,
+    "median_sessions_to_pass": 22.0,
+    "pass_final_ci": [
+     0.307,
+     0.439
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.87,
+    "funded_paid_120": 1898.0,
+    "funded_p_payout": 0.5955,
+    "score": 0.2261
+   },
+   "conf": {
+    "n": 930,
+    "pass_2": 0.0022,
+    "fail_2": 0.0215,
+    "pass_5": 0.0237,
+    "fail_5": 0.0957,
+    "pass_10": 0.0796,
+    "fail_10": 0.2183,
+    "pass_20": 0.243,
+    "fail_20": 0.4022,
+    "pass_final": 0.4011,
+    "fail_final": 0.5237,
+    "median_sessions_to_pass": 18.0,
+    "pass_final_ci": [
+     0.315,
+     0.486
+    ],
+    "funded_n": 872,
+    "funded_alive_120": 0.8635,
+    "funded_paid_120": 1647.0,
+    "funded_p_payout": 0.6502,
+    "score": 0.2419
+   }
+  },
+  "MNQ Noise + MGC NR7 | equal split": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0,
+    "fail_2": 0.0027,
+    "pass_5": 0.0027,
+    "fail_5": 0.0073,
+    "pass_10": 0.0212,
+    "fail_10": 0.0153,
+    "pass_20": 0.0749,
+    "fail_20": 0.0358,
+    "pass_final": 0.5895,
+    "fail_final": 0.1943,
+    "median_sessions_to_pass": 59.0,
+    "pass_final_ci": [
+     0.518,
+     0.678
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.9901,
+    "funded_paid_120": 428.0,
+    "funded_p_payout": 0.437,
+    "score": 0.6286
+   },
+   "conf": {
+    "n": 912,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0022,
+    "fail_5": 0.0033,
+    "pass_10": 0.0121,
+    "fail_10": 0.0329,
+    "pass_20": 0.0592,
+    "fail_20": 0.0954,
+    "pass_final": 0.58,
+    "fail_final": 0.3224,
+    "median_sessions_to_pass": 54.0,
+    "pass_final_ci": [
+     0.473,
+     0.687
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.9989,
+    "funded_paid_120": 162.0,
+    "funded_p_payout": 0.3812,
+    "score": 0.5438
+   }
+  },
+  "MNQ Noise + MGC NR7 | all at full size": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0066,
+    "fail_2": 0.0166,
+    "pass_5": 0.0259,
+    "fail_5": 0.067,
+    "pass_10": 0.0875,
+    "fail_10": 0.1545,
+    "pass_20": 0.2016,
+    "fail_20": 0.2606,
+    "pass_final": 0.5172,
+    "fail_final": 0.3654,
+    "median_sessions_to_pass": 26.0,
+    "pass_final_ci": [
+     0.456,
+     0.589
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.8389,
+    "funded_paid_120": 2044.0,
+    "funded_p_payout": 0.6538,
+    "score": 0.4582
+   },
+   "conf": {
+    "n": 948,
+    "pass_2": 0.0032,
+    "fail_2": 0.0179,
+    "pass_5": 0.02,
+    "fail_5": 0.0918,
+    "pass_10": 0.0981,
+    "fail_10": 0.2363,
+    "pass_20": 0.2363,
+    "fail_20": 0.3987,
+    "pass_final": 0.3966,
+    "fail_final": 0.5127,
+    "median_sessions_to_pass": 17.0,
+    "pass_final_ci": [
+     0.313,
+     0.487
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.7026,
+    "funded_paid_120": 1261.0,
+    "funded_p_payout": 0.6177,
+    "score": 0.2342
+   }
+  },
+  "MNQ Noise + MGC NR7 | strongest-setup scanner": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.006,
+    "fail_2": 0.0159,
+    "pass_5": 0.0259,
+    "fail_5": 0.0643,
+    "pass_10": 0.0862,
+    "fail_10": 0.1485,
+    "pass_20": 0.1976,
+    "fail_20": 0.254,
+    "pass_final": 0.5279,
+    "fail_final": 0.3667,
+    "median_sessions_to_pass": 27.0,
+    "pass_final_ci": [
+     0.465,
+     0.602
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.7805,
+    "funded_paid_120": 1659.0,
+    "funded_p_payout": 0.683,
+    "score": 0.4715
+   },
+   "conf": {
+    "n": 946,
+    "pass_2": 0.0011,
+    "fail_2": 0.018,
+    "pass_5": 0.018,
+    "fail_5": 0.0877,
+    "pass_10": 0.0856,
+    "fail_10": 0.2421,
+    "pass_20": 0.2326,
+    "fail_20": 0.3985,
+    "pass_final": 0.3996,
+    "fail_final": 0.5137,
+    "median_sessions_to_pass": 18.0,
+    "pass_final_ci": [
+     0.321,
+     0.488
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.6797,
+    "funded_paid_120": 1061.0,
+    "funded_p_payout": 0.4581,
+    "score": 0.2337
+   }
+  },
+  "MNQ Noise + MGC NR7 | MNQ priority (others only while MNQ flat)": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0066,
+    "fail_2": 0.0166,
+    "pass_5": 0.0259,
+    "fail_5": 0.067,
+    "pass_10": 0.0869,
+    "fail_10": 0.1499,
+    "pass_20": 0.1969,
+    "fail_20": 0.2493,
+    "pass_final": 0.5252,
+    "fail_final": 0.3508,
+    "median_sessions_to_pass": 27.0,
+    "pass_final_ci": [
+     0.464,
+     0.596
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.8515,
+    "funded_paid_120": 2006.0,
+    "funded_p_payout": 0.6664,
+    "score": 0.4728
+   },
+   "conf": {
+    "n": 948,
+    "pass_2": 0.0032,
+    "fail_2": 0.0179,
+    "pass_5": 0.02,
+    "fail_5": 0.0897,
+    "pass_10": 0.097,
+    "fail_10": 0.2352,
+    "pass_20": 0.2363,
+    "fail_20": 0.3977,
+    "pass_final": 0.4156,
+    "fail_final": 0.4947,
+    "median_sessions_to_pass": 18.0,
+    "pass_final_ci": [
+     0.331,
+     0.513
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.7015,
+    "funded_paid_120": 1177.0,
+    "funded_p_payout": 0.5913,
+    "score": 0.2542
+   }
+  },
+  "MNQ Noise + MNQ ORB | equal split": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0013,
+    "fail_2": 0.0139,
+    "pass_5": 0.0139,
+    "fail_5": 0.0491,
+    "pass_10": 0.0517,
+    "fail_10": 0.1134,
+    "pass_20": 0.134,
+    "fail_20": 0.2062,
+    "pass_final": 0.4735,
+    "fail_final": 0.2944,
+    "median_sessions_to_pass": 33.0,
+    "pass_final_ci": [
+     0.403,
+     0.552
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.807,
+    "funded_paid_120": 1885.0,
+    "funded_p_payout": 0.6664,
+    "score": 0.4013
+   },
+   "conf": {
+    "n": 886,
+    "pass_2": 0.0011,
+    "fail_2": 0.0079,
+    "pass_5": 0.009,
+    "fail_5": 0.0429,
+    "pass_10": 0.0621,
+    "fail_10": 0.1309,
+    "pass_20": 0.1614,
+    "fail_20": 0.2359,
+    "pass_final": 0.3318,
+    "fail_final": 0.3296,
+    "median_sessions_to_pass": 21.0,
+    "pass_final_ci": [
+     0.242,
+     0.421
+    ],
+    "funded_n": 872,
+    "funded_alive_120": 0.836,
+    "funded_paid_120": 544.0,
+    "funded_p_payout": 0.4725,
+    "score": 0.2573
+   }
+  },
+  "MNQ Noise + MNQ ORB | all at full size": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0053,
+    "fail_2": 0.0683,
+    "pass_5": 0.0391,
+    "fail_5": 0.2188,
+    "pass_10": 0.1068,
+    "fail_10": 0.3402,
+    "pass_20": 0.2135,
+    "fail_20": 0.4383,
+    "pass_final": 0.3528,
+    "fail_final": 0.4768,
+    "median_sessions_to_pass": 16.0,
+    "pass_final_ci": [
+     0.292,
+     0.413
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.5438,
+    "funded_paid_120": 3503.0,
+    "funded_p_payout": 0.5756,
+    "score": 0.128
+   },
+   "conf": {
+    "n": 931,
+    "pass_2": 0.0021,
+    "fail_2": 0.0784,
+    "pass_5": 0.0204,
+    "fail_5": 0.2793,
+    "pass_10": 0.0892,
+    "fail_10": 0.4812,
+    "pass_20": 0.1708,
+    "fail_20": 0.6122,
+    "pass_final": 0.2213,
+    "fail_final": 0.6617,
+    "median_sessions_to_pass": 13.0,
+    "pass_final_ci": [
+     0.157,
+     0.28
+    ],
+    "funded_n": 894,
+    "funded_alive_120": 0.462,
+    "funded_paid_120": 1127.0,
+    "funded_p_payout": 0.3266,
+    "score": -0.2201
+   }
+  },
+  "MNQ Noise + MNQ ORB | strongest-setup scanner": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.004,
+    "fail_2": 0.0484,
+    "pass_5": 0.0358,
+    "fail_5": 0.1452,
+    "pass_10": 0.0928,
+    "fail_10": 0.2845,
+    "pass_20": 0.2036,
+    "fail_20": 0.382,
+    "pass_final": 0.439,
+    "fail_final": 0.4151,
+    "median_sessions_to_pass": 22.0,
+    "pass_final_ci": [
+     0.371,
+     0.505
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.6857,
+    "funded_paid_120": 2609.0,
+    "funded_p_payout": 0.6359,
+    "score": 0.2606
+   },
+   "conf": {
+    "n": 930,
+    "pass_2": 0.0011,
+    "fail_2": 0.0516,
+    "pass_5": 0.0194,
+    "fail_5": 0.1892,
+    "pass_10": 0.0828,
+    "fail_10": 0.3871,
+    "pass_20": 0.1796,
+    "fail_20": 0.5495,
+    "pass_final": 0.2484,
+    "fail_final": 0.6075,
+    "median_sessions_to_pass": 14.0,
+    "pass_final_ci": [
+     0.175,
+     0.314
+    ],
+    "funded_n": 893,
+    "funded_alive_120": 0.5801,
+    "funded_paid_120": 844.0,
+    "funded_p_payout": 0.411,
+    "score": -0.1215
+   }
+  },
+  "MNQ Noise + MNQ ORB | MNQ priority (others only while MNQ flat)": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0046,
+    "fail_2": 0.0458,
+    "pass_5": 0.0385,
+    "fail_5": 0.1512,
+    "pass_10": 0.0955,
+    "fail_10": 0.2646,
+    "pass_20": 0.2122,
+    "fail_20": 0.3541,
+    "pass_final": 0.4357,
+    "fail_final": 0.3866,
+    "median_sessions_to_pass": 21.0,
+    "pass_final_ci": [
+     0.367,
+     0.493
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.7003,
+    "funded_paid_120": 2840.0,
+    "funded_p_payout": 0.6227,
+    "score": 0.2938
+   },
+   "conf": {
+    "n": 919,
+    "pass_2": 0.0,
+    "fail_2": 0.0479,
+    "pass_5": 0.0185,
+    "fail_5": 0.1785,
+    "pass_10": 0.0718,
+    "fail_10": 0.3906,
+    "pass_20": 0.1741,
+    "fail_20": 0.5582,
+    "pass_final": 0.2339,
+    "fail_final": 0.6224,
+    "median_sessions_to_pass": 15.0,
+    "pass_final_ci": [
+     0.168,
+     0.3
+    ],
+    "funded_n": 893,
+    "funded_alive_120": 0.4367,
+    "funded_paid_120": 799.0,
+    "funded_p_payout": 0.4278,
+    "score": -0.1502
+   }
+  },
+  "All markets Noise (MNQ MGC MYM MES M2K MCL SIL) | equal split": {
+   "dev": {
+    "n": 1510,
+    "pass_2": 0.0,
+    "fail_2": 0.0033,
+    "pass_5": 0.0007,
+    "fail_5": 0.0053,
+    "pass_10": 0.0046,
+    "fail_10": 0.0126,
+    "pass_20": 0.0252,
+    "fail_20": 0.0238,
+    "pass_final": 0.2384,
+    "fail_final": 0.0331,
+    "median_sessions_to_pass": 63.0,
+    "pass_final_ci": [
+     0.174,
+     0.312
+    ],
+    "funded_n": 1510,
+    "funded_alive_120": 0.9225,
+    "funded_paid_120": 79.0,
+    "funded_p_payout": 0.1695,
+    "score": 0.2398
+   },
+   "conf": {
+    "n": 807,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0,
+    "pass_10": 0.005,
+    "fail_10": 0.0074,
+    "pass_20": 0.0211,
+    "fail_20": 0.031,
+    "pass_final": 0.0434,
+    "fail_final": 0.0818,
+    "median_sessions_to_pass": 29.0,
+    "pass_final_ci": [
+     0.006,
+     0.059
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 0.0,
+    "funded_p_payout": 0.0,
+    "score": 0.0335
+   }
+  },
+  "All markets Noise (MNQ MGC MYM MES M2K MCL SIL) | all at full size": {
+   "dev": {
+    "n": 1510,
+    "pass_2": 0.0152,
+    "fail_2": 0.1775,
+    "pass_5": 0.0808,
+    "fail_5": 0.3589,
+    "pass_10": 0.149,
+    "fail_10": 0.4781,
+    "pass_20": 0.1974,
+    "fail_20": 0.5185,
+    "pass_final": 0.2172,
+    "fail_final": 0.5291,
+    "median_sessions_to_pass": 7.0,
+    "pass_final_ci": [
+     0.182,
+     0.254
+    ],
+    "funded_n": 1510,
+    "funded_alive_120": 0.704,
+    "funded_paid_120": 1868.0,
+    "funded_p_payout": 0.2702,
+    "score": -0.1039
+   },
+   "conf": {
+    "n": 926,
+    "pass_2": 0.0205,
+    "fail_2": 0.1955,
+    "pass_5": 0.0691,
+    "fail_5": 0.4309,
+    "pass_10": 0.1317,
+    "fail_10": 0.5637,
+    "pass_20": 0.1793,
+    "fail_20": 0.6004,
+    "pass_final": 0.1825,
+    "fail_final": 0.608,
+    "median_sessions_to_pass": 6.0,
+    "pass_final_ci": [
+     0.137,
+     0.234
+    ],
+    "funded_n": 909,
+    "funded_alive_120": 0.5402,
+    "funded_paid_120": 421.0,
+    "funded_p_payout": 0.1771,
+    "score": -0.2386
+   }
+  },
+  "All markets Noise (MNQ MGC MYM MES M2K MCL SIL) | strongest-setup scanner": {
+   "dev": {
+    "n": 1510,
+    "pass_2": 0.0066,
+    "fail_2": 0.0675,
+    "pass_5": 0.0358,
+    "fail_5": 0.1801,
+    "pass_10": 0.0967,
+    "fail_10": 0.3272,
+    "pass_20": 0.1722,
+    "fail_20": 0.4192,
+    "pass_final": 0.2291,
+    "fail_final": 0.4536,
+    "median_sessions_to_pass": 12.0,
+    "pass_final_ci": [
+     0.183,
+     0.277
+    ],
+    "funded_n": 1510,
+    "funded_alive_120": 0.5424,
+    "funded_paid_120": 627.0,
+    "funded_p_payout": 0.3066,
+    "score": -0.0179
+   },
+   "conf": {
+    "n": 917,
+    "pass_2": 0.0022,
+    "fail_2": 0.0894,
+    "pass_5": 0.036,
+    "fail_5": 0.2781,
+    "pass_10": 0.1091,
+    "fail_10": 0.4896,
+    "pass_20": 0.169,
+    "fail_20": 0.5714,
+    "pass_final": 0.2116,
+    "fail_final": 0.5954,
+    "median_sessions_to_pass": 10.0,
+    "pass_final_ci": [
+     0.159,
+     0.268
+    ],
+    "funded_n": 909,
+    "funded_alive_120": 0.6799,
+    "funded_paid_120": 360.0,
+    "funded_p_payout": 0.2739,
+    "score": -0.1908
+   }
+  },
+  "All markets Noise (MNQ MGC MYM MES M2K MCL SIL) | MNQ priority (others only while MNQ flat)": {
+   "dev": {
+    "n": 1510,
+    "pass_2": 0.0079,
+    "fail_2": 0.1344,
+    "pass_5": 0.0589,
+    "fail_5": 0.3139,
+    "pass_10": 0.1291,
+    "fail_10": 0.4411,
+    "pass_20": 0.1967,
+    "fail_20": 0.5026,
+    "pass_final": 0.2245,
+    "fail_final": 0.5232,
+    "median_sessions_to_pass": 9.0,
+    "pass_final_ci": [
+     0.185,
+     0.268
+    ],
+    "funded_n": 1510,
+    "funded_alive_120": 0.6775,
+    "funded_paid_120": 755.0,
+    "funded_p_payout": 0.255,
+    "score": -0.0814
+   },
+   "conf": {
+    "n": 931,
+    "pass_2": 0.015,
+    "fail_2": 0.1375,
+    "pass_5": 0.058,
+    "fail_5": 0.3759,
+    "pass_10": 0.1224,
+    "fail_10": 0.5285,
+    "pass_20": 0.16,
+    "fail_20": 0.58,
+    "pass_final": 0.174,
+    "fail_final": 0.5961,
+    "median_sessions_to_pass": 7.0,
+    "pass_final_ci": [
+     0.131,
+     0.221
+    ],
+    "funded_n": 902,
+    "funded_alive_120": 0.5721,
+    "funded_paid_120": 306.0,
+    "funded_p_payout": 0.1741,
+    "score": -0.246
+   }
+  },
+  "MNQ Noise + MES Noise | equal split": {
+   "dev": {
+    "n": 1509,
+    "pass_2": 0.0033,
+    "fail_2": 0.0133,
+    "pass_5": 0.0152,
+    "fail_5": 0.0384,
+    "pass_10": 0.0477,
+    "fail_10": 0.0842,
+    "pass_20": 0.1299,
+    "fail_20": 0.1392,
+    "pass_final": 0.558,
+    "fail_final": 0.1743,
+    "median_sessions_to_pass": 38.0,
+    "pass_final_ci": [
+     0.484,
+     0.64
+    ],
+    "funded_n": 1509,
+    "funded_alive_120": 0.9198,
+    "funded_paid_120": 1335.0,
+    "funded_p_payout": 0.611,
+    "score": 0.5487
+   },
+   "conf": {
+    "n": 916,
+    "pass_2": 0.0,
+    "fail_2": 0.0044,
+    "pass_5": 0.0087,
+    "fail_5": 0.0338,
+    "pass_10": 0.0371,
+    "fail_10": 0.1135,
+    "pass_20": 0.1059,
+    "fail_20": 0.2227,
+    "pass_final": 0.5175,
+    "fail_final": 0.345,
+    "median_sessions_to_pass": 38.0,
+    "pass_final_ci": [
+     0.405,
+     0.608
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.9885,
+    "funded_paid_120": 543.0,
+    "funded_p_payout": 0.4282,
+    "score": 0.4007
+   }
+  },
+  "MNQ Noise + MES Noise | all at full size": {
+   "dev": {
+    "n": 1509,
+    "pass_2": 0.008,
+    "fail_2": 0.0424,
+    "pass_5": 0.0391,
+    "fail_5": 0.1266,
+    "pass_10": 0.106,
+    "fail_10": 0.2406,
+    "pass_20": 0.2213,
+    "fail_20": 0.3373,
+    "pass_final": 0.3718,
+    "fail_final": 0.4029,
+    "median_sessions_to_pass": 17.0,
+    "pass_final_ci": [
+     0.307,
+     0.437
+    ],
+    "funded_n": 1509,
+    "funded_alive_120": 0.7608,
+    "funded_paid_120": 3204.0,
+    "funded_p_payout": 0.6011,
+    "score": 0.2558
+   },
+   "conf": {
+    "n": 902,
+    "pass_2": 0.0011,
+    "fail_2": 0.0499,
+    "pass_5": 0.0211,
+    "fail_5": 0.1696,
+    "pass_10": 0.0876,
+    "fail_10": 0.3304,
+    "pass_20": 0.2051,
+    "fail_20": 0.5044,
+    "pass_final": 0.2849,
+    "fail_final": 0.5565,
+    "median_sessions_to_pass": 15.0,
+    "pass_final_ci": [
+     0.209,
+     0.354
+    ],
+    "funded_n": 893,
+    "funded_alive_120": 0.6159,
+    "funded_paid_120": 1103.0,
+    "funded_p_payout": 0.3651,
+    "score": -0.0144
+   }
+  },
+  "MNQ Noise + MES Noise | strongest-setup scanner": {
+   "dev": {
+    "n": 1509,
+    "pass_2": 0.0053,
+    "fail_2": 0.0305,
+    "pass_5": 0.0292,
+    "fail_5": 0.0928,
+    "pass_10": 0.0855,
+    "fail_10": 0.2048,
+    "pass_20": 0.1995,
+    "fail_20": 0.3241,
+    "pass_final": 0.4294,
+    "fail_final": 0.4539,
+    "median_sessions_to_pass": 23.0,
+    "pass_final_ci": [
+     0.364,
+     0.496
+    ],
+    "funded_n": 1509,
+    "funded_alive_120": 0.8211,
+    "funded_paid_120": 1826.0,
+    "funded_p_payout": 0.6865,
+    "score": 0.3048
+   },
+   "conf": {
+    "n": 929,
+    "pass_2": 0.0011,
+    "fail_2": 0.0194,
+    "pass_5": 0.0205,
+    "fail_5": 0.0893,
+    "pass_10": 0.0936,
+    "fail_10": 0.2293,
+    "pass_20": 0.1916,
+    "fail_20": 0.4112,
+    "pass_final": 0.366,
+    "fail_final": 0.4747,
+    "median_sessions_to_pass": 20.0,
+    "pass_final_ci": [
+     0.28,
+     0.443
+    ],
+    "funded_n": 874,
+    "funded_alive_120": 0.8616,
+    "funded_paid_120": 703.0,
+    "funded_p_payout": 0.4886,
+    "score": 0.1464
+   }
+  },
+  "MNQ Noise + MES Noise | MNQ priority (others only while MNQ flat)": {
+   "dev": {
+    "n": 1509,
+    "pass_2": 0.0053,
+    "fail_2": 0.0252,
+    "pass_5": 0.0311,
+    "fail_5": 0.0915,
+    "pass_10": 0.0762,
+    "fail_10": 0.1915,
+    "pass_20": 0.2068,
+    "fail_20": 0.3015,
+    "pass_final": 0.4367,
+    "fail_final": 0.4042,
+    "median_sessions_to_pass": 22.0,
+    "pass_final_ci": [
+     0.374,
+     0.501
+    ],
+    "funded_n": 1509,
+    "funded_alive_120": 0.8469,
+    "funded_paid_120": 1588.0,
+    "funded_p_payout": 0.6408,
+    "score": 0.342
+   },
+   "conf": {
+    "n": 932,
+    "pass_2": 0.0011,
+    "fail_2": 0.0182,
+    "pass_5": 0.0193,
+    "fail_5": 0.0901,
+    "pass_10": 0.0773,
+    "fail_10": 0.2479,
+    "pass_20": 0.2039,
+    "fail_20": 0.4217,
+    "pass_final": 0.3927,
+    "fail_final": 0.4914,
+    "median_sessions_to_pass": 20.0,
+    "pass_final_ci": [
+     0.3,
+     0.481
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.8714,
+    "funded_paid_120": 786.0,
+    "funded_p_payout": 0.4799,
+    "score": 0.1749
+   }
+  }
+ },
+ "frontier": {
+  "MNQ Noise": {
+   "1": {
+    "n": 948,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0,
+    "pass_10": 0.0,
+    "fail_10": 0.0,
+    "pass_20": 0.0,
+    "fail_20": 0.0,
+    "pass_final": 0.77,
+    "fail_final": 0.1297,
+    "median_sessions_to_pass": 83.0,
+    "pass_final_ci": [
+     0.66,
+     0.865
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.9082,
+    "funded_paid_120": 901.0,
+    "funded_p_payout": 0.6877,
+    "score": 0.77
+   },
+   "2": {
+    "n": 934,
+    "pass_2": 0.0,
+    "fail_2": 0.0011,
+    "pass_5": 0.0043,
+    "fail_5": 0.0096,
+    "pass_10": 0.0246,
+    "fail_10": 0.031,
+    "pass_20": 0.1135,
+    "fail_20": 0.1028,
+    "pass_final": 0.6435,
+    "fail_final": 0.2366,
+    "median_sessions_to_pass": 43.0,
+    "pass_final_ci": [
+     0.537,
+     0.744
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.9082,
+    "funded_paid_120": 901.0,
+    "funded_p_payout": 0.6877,
+    "score": 0.6542
+   },
+   "3": {
+    "n": 940,
+    "pass_2": 0.0011,
+    "fail_2": 0.0096,
+    "pass_5": 0.0128,
+    "fail_5": 0.05,
+    "pass_10": 0.0532,
+    "fail_10": 0.1383,
+    "pass_20": 0.1787,
+    "fail_20": 0.2883,
+    "pass_final": 0.5181,
+    "fail_final": 0.3904,
+    "median_sessions_to_pass": 28.0,
+    "pass_final_ci": [
+     0.423,
+     0.615
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.9082,
+    "funded_paid_120": 901.0,
+    "funded_p_payout": 0.6877,
+    "score": 0.4085
+   }
+  },
+  "MNQ ORB": {
+   "1": {
+    "n": 925,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0097,
+    "pass_10": 0.0184,
+    "fail_10": 0.0876,
+    "pass_20": 0.0627,
+    "fail_20": 0.2497,
+    "pass_final": 0.2681,
+    "fail_final": 0.4595,
+    "median_sessions_to_pass": 34.0,
+    "pass_final_ci": [
+     0.17,
+     0.351
+    ],
+    "funded_n": 891,
+    "funded_alive_120": 0.4198,
+    "funded_paid_120": 361.0,
+    "funded_p_payout": 0.248,
+    "score": 0.0811
+   },
+   "2": {
+    "n": 934,
+    "pass_2": 0.0011,
+    "fail_2": 0.0171,
+    "pass_5": 0.0086,
+    "fail_5": 0.1156,
+    "pass_10": 0.061,
+    "fail_10": 0.3019,
+    "pass_20": 0.1574,
+    "fail_20": 0.469,
+    "pass_final": 0.2944,
+    "fail_final": 0.5942,
+    "median_sessions_to_pass": 19.0,
+    "pass_final_ci": [
+     0.204,
+     0.369
+    ],
+    "funded_n": 891,
+    "funded_alive_120": 0.4198,
+    "funded_paid_120": 361.0,
+    "funded_p_payout": 0.248,
+    "score": -0.0172
+   },
+   "3": {
+    "n": 970,
+    "pass_2": 0.0021,
+    "fail_2": 0.0495,
+    "pass_5": 0.0206,
+    "fail_5": 0.2639,
+    "pass_10": 0.0701,
+    "fail_10": 0.4505,
+    "pass_20": 0.1433,
+    "fail_20": 0.5845,
+    "pass_final": 0.234,
+    "fail_final": 0.6701,
+    "median_sessions_to_pass": 16.0,
+    "pass_final_ci": [
+     0.167,
+     0.309
+    ],
+    "funded_n": 891,
+    "funded_alive_120": 0.4198,
+    "funded_paid_120": 361.0,
+    "funded_p_payout": 0.248,
+    "score": -0.2072
+   }
+  },
+  "MNQ range fade": {
+   "1": {
+    "n": 878,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0034,
+    "pass_10": 0.0,
+    "fail_10": 0.0171,
+    "pass_20": 0.008,
+    "fail_20": 0.0569,
+    "pass_final": 0.4784,
+    "fail_final": 0.4396,
+    "median_sessions_to_pass": 83.0,
+    "pass_final_ci": [
+     0.363,
+     0.59
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.5752,
+    "funded_paid_120": 314.0,
+    "funded_p_payout": 0.3238,
+    "score": 0.4295
+   },
+   "2": {
+    "n": 907,
+    "pass_2": 0.0,
+    "fail_2": 0.0022,
+    "pass_5": 0.0,
+    "fail_5": 0.0176,
+    "pass_10": 0.0132,
+    "fail_10": 0.0662,
+    "pass_20": 0.0794,
+    "fail_20": 0.194,
+    "pass_final": 0.3782,
+    "fail_final": 0.4465,
+    "median_sessions_to_pass": 32.0,
+    "pass_final_ci": [
+     0.266,
+     0.468
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.5752,
+    "funded_paid_120": 314.0,
+    "funded_p_payout": 0.3238,
+    "score": 0.2636
+   },
+   "3": {
+    "n": 928,
+    "pass_2": 0.0,
+    "fail_2": 0.0108,
+    "pass_5": 0.0086,
+    "fail_5": 0.0647,
+    "pass_10": 0.0528,
+    "fail_10": 0.1649,
+    "pass_20": 0.1369,
+    "fail_20": 0.3534,
+    "pass_final": 0.3696,
+    "fail_final": 0.556,
+    "median_sessions_to_pass": 25.0,
+    "pass_final_ci": [
+     0.271,
+     0.461
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.5752,
+    "funded_paid_120": 314.0,
+    "funded_p_payout": 0.3238,
+    "score": 0.1531
+   }
+  },
+  "MNQ NR4 breakout": {
+   "1": {
+    "n": 934,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0032,
+    "pass_10": 0.0,
+    "fail_10": 0.0086,
+    "pass_20": 0.0,
+    "fail_20": 0.0225,
+    "pass_final": 0.591,
+    "fail_final": 0.3094,
+    "median_sessions_to_pass": 117.5,
+    "pass_final_ci": [
+     0.484,
+     0.708
+    ],
+    "funded_n": 944,
+    "funded_alive_120": 0.7436,
+    "funded_paid_120": 234.0,
+    "funded_p_payout": 0.3506,
+    "score": 0.5685
+   },
+   "2": {
+    "n": 950,
+    "pass_2": 0.0,
+    "fail_2": 0.0021,
+    "pass_5": 0.0,
+    "fail_5": 0.0137,
+    "pass_10": 0.0,
+    "fail_10": 0.0453,
+    "pass_20": 0.0253,
+    "fail_20": 0.1158,
+    "pass_final": 0.3758,
+    "fail_final": 0.4621,
+    "median_sessions_to_pass": 45.0,
+    "pass_final_ci": [
+     0.28,
+     0.49
+    ],
+    "funded_n": 944,
+    "funded_alive_120": 0.7436,
+    "funded_paid_120": 234.0,
+    "funded_p_payout": 0.3506,
+    "score": 0.2853
+   },
+   "3": {
+    "n": 947,
+    "pass_2": 0.0,
+    "fail_2": 0.0095,
+    "pass_5": 0.0011,
+    "fail_5": 0.0602,
+    "pass_10": 0.0106,
+    "fail_10": 0.1837,
+    "pass_20": 0.0528,
+    "fail_20": 0.3305,
+    "pass_final": 0.3326,
+    "fail_final": 0.5512,
+    "median_sessions_to_pass": 34.0,
+    "pass_final_ci": [
+     0.245,
+     0.432
+    ],
+    "funded_n": 944,
+    "funded_alive_120": 0.7436,
+    "funded_paid_120": 234.0,
+    "funded_p_payout": 0.3506,
+    "score": 0.0549
+   }
+  },
+  "MNQ turn of month": {
+   "1": {
+    "n": 813,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0,
+    "pass_10": 0.0,
+    "fail_10": 0.0,
+    "pass_20": 0.0,
+    "fail_20": 0.0,
+    "pass_final": 0.5326,
+    "fail_final": 0.0,
+    "median_sessions_to_pass": 159.0,
+    "pass_final_ci": [
+     0.407,
+     0.648
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 95.0,
+    "funded_p_payout": 0.2216,
+    "score": 0.5326
+   },
+   "2": {
+    "n": 959,
+    "pass_2": 0.0,
+    "fail_2": 0.0021,
+    "pass_5": 0.0083,
+    "fail_5": 0.0052,
+    "pass_10": 0.024,
+    "fail_10": 0.0104,
+    "pass_20": 0.0553,
+    "fail_20": 0.0209,
+    "pass_final": 0.292,
+    "fail_final": 0.5996,
+    "median_sessions_to_pass": 52.5,
+    "pass_final_ci": [
+     0.194,
+     0.386
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 95.0,
+    "funded_p_payout": 0.2216,
+    "score": 0.3264
+   },
+   "3": {
+    "n": 965,
+    "pass_2": 0.001,
+    "fail_2": 0.0093,
+    "pass_5": 0.0145,
+    "fail_5": 0.0301,
+    "pass_10": 0.0404,
+    "fail_10": 0.0663,
+    "pass_20": 0.0933,
+    "fail_20": 0.143,
+    "pass_final": 0.4104,
+    "fail_final": 0.4912,
+    "median_sessions_to_pass": 67.5,
+    "pass_final_ci": [
+     0.303,
+     0.495
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 95.0,
+    "funded_p_payout": 0.2216,
+    "score": 0.3607
+   }
+  },
+  "MGC Noise": {
+   "1": {
+    "n": 951,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0053,
+    "fail_5": 0.0021,
+    "pass_10": 0.0158,
+    "fail_10": 0.02,
+    "pass_20": 0.0463,
+    "fail_20": 0.0705,
+    "pass_final": 0.2513,
+    "fail_final": 0.3575,
+    "median_sessions_to_pass": 45.0,
+    "pass_final_ci": [
+     0.158,
+     0.358
+    ],
+    "funded_n": 956,
+    "funded_alive_120": 0.5513,
+    "funded_paid_120": 431.0,
+    "funded_p_payout": 0.2709,
+    "score": 0.2271
+   },
+   "2": {
+    "n": 953,
+    "pass_2": 0.0,
+    "fail_2": 0.0031,
+    "pass_5": 0.0136,
+    "fail_5": 0.0262,
+    "pass_10": 0.0472,
+    "fail_10": 0.1081,
+    "pass_20": 0.0955,
+    "fail_20": 0.2508,
+    "pass_final": 0.3012,
+    "fail_final": 0.5058,
+    "median_sessions_to_pass": 34.0,
+    "pass_final_ci": [
+     0.213,
+     0.389
+    ],
+    "funded_n": 956,
+    "funded_alive_120": 0.5513,
+    "funded_paid_120": 431.0,
+    "funded_p_payout": 0.2709,
+    "score": 0.1459
+   },
+   "3": {
+    "n": 958,
+    "pass_2": 0.0021,
+    "fail_2": 0.0167,
+    "pass_5": 0.0271,
+    "fail_5": 0.0793,
+    "pass_10": 0.0616,
+    "fail_10": 0.2098,
+    "pass_20": 0.1169,
+    "fail_20": 0.404,
+    "pass_final": 0.3507,
+    "fail_final": 0.5177,
+    "median_sessions_to_pass": 29.0,
+    "pass_final_ci": [
+     0.261,
+     0.441
+    ],
+    "funded_n": 956,
+    "funded_alive_120": 0.5513,
+    "funded_paid_120": 431.0,
+    "funded_p_payout": 0.2709,
+    "score": 0.0636
+   }
+  },
+  "MGC NR7 breakout": {
+   "1": {
+    "n": 858,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0035,
+    "pass_10": 0.0,
+    "fail_10": 0.0093,
+    "pass_20": 0.0,
+    "fail_20": 0.0291,
+    "pass_final": 0.4662,
+    "fail_final": 0.3462,
+    "median_sessions_to_pass": 142.5,
+    "pass_final_ci": [
+     0.351,
+     0.607
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.7853,
+    "funded_paid_120": 139.0,
+    "funded_p_payout": 0.2606,
+    "score": 0.4371
+   },
+   "2": {
+    "n": 910,
+    "pass_2": 0.0,
+    "fail_2": 0.0011,
+    "pass_5": 0.0,
+    "fail_5": 0.0154,
+    "pass_10": 0.0,
+    "fail_10": 0.0374,
+    "pass_20": 0.0143,
+    "fail_20": 0.1154,
+    "pass_final": 0.2187,
+    "fail_final": 0.667,
+    "median_sessions_to_pass": 41.0,
+    "pass_final_ci": [
+     0.137,
+     0.314
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.7853,
+    "funded_paid_120": 139.0,
+    "funded_p_payout": 0.2606,
+    "score": 0.1176
+   },
+   "3": {
+    "n": 915,
+    "pass_2": 0.0,
+    "fail_2": 0.0022,
+    "pass_5": 0.0022,
+    "fail_5": 0.0372,
+    "pass_10": 0.0077,
+    "fail_10": 0.1093,
+    "pass_20": 0.0437,
+    "fail_20": 0.2383,
+    "pass_final": 0.2995,
+    "fail_final": 0.6339,
+    "median_sessions_to_pass": 36.0,
+    "pass_final_ci": [
+     0.214,
+     0.411
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.7853,
+    "funded_paid_120": 139.0,
+    "funded_p_payout": 0.2606,
+    "score": 0.1049
+   }
+  },
+  "MGC ORB": {
+   "1": {
+    "n": 938,
+    "pass_2": 0.0,
+    "fail_2": 0.0021,
+    "pass_5": 0.0075,
+    "fail_5": 0.0309,
+    "pass_10": 0.049,
+    "fail_10": 0.1109,
+    "pass_20": 0.1311,
+    "fail_20": 0.2921,
+    "pass_final": 0.307,
+    "fail_final": 0.5853,
+    "median_sessions_to_pass": 23.0,
+    "pass_final_ci": [
+     0.211,
+     0.396
+    ],
+    "funded_n": 929,
+    "funded_alive_120": 0.2347,
+    "funded_paid_120": 887.0,
+    "funded_p_payout": 0.3014,
+    "score": 0.146
+   },
+   "2": {
+    "n": 938,
+    "pass_2": 0.0043,
+    "fail_2": 0.0299,
+    "pass_5": 0.0309,
+    "fail_5": 0.1418,
+    "pass_10": 0.0938,
+    "fail_10": 0.307,
+    "pass_20": 0.1727,
+    "fail_20": 0.5,
+    "pass_final": 0.2441,
+    "fail_final": 0.613,
+    "median_sessions_to_pass": 14.0,
+    "pass_final_ci": [
+     0.17,
+     0.318
+    ],
+    "funded_n": 929,
+    "funded_alive_120": 0.2347,
+    "funded_paid_120": 887.0,
+    "funded_p_payout": 0.3014,
+    "score": -0.0832
+   },
+   "3": {
+    "n": 954,
+    "pass_2": 0.0042,
+    "fail_2": 0.066,
+    "pass_5": 0.0273,
+    "fail_5": 0.304,
+    "pass_10": 0.0744,
+    "fail_10": 0.4801,
+    "pass_20": 0.1216,
+    "fail_20": 0.586,
+    "pass_final": 0.2023,
+    "fail_final": 0.6855,
+    "median_sessions_to_pass": 15.0,
+    "pass_final_ci": [
+     0.139,
+     0.274
+    ],
+    "funded_n": 929,
+    "funded_alive_120": 0.2347,
+    "funded_paid_120": 887.0,
+    "funded_p_payout": 0.3014,
+    "score": -0.2621
+   }
+  },
+  "MYM Noise": {
+   "1": {
+    "n": 788,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0013,
+    "pass_10": 0.0,
+    "fail_10": 0.0076,
+    "pass_20": 0.0127,
+    "fail_20": 0.0305,
+    "pass_final": 0.1561,
+    "fail_final": 0.2069,
+    "median_sessions_to_pass": 51.0,
+    "pass_final_ci": [
+     0.065,
+     0.245
+    ],
+    "funded_n": 875,
+    "funded_alive_120": 0.8343,
+    "funded_paid_120": 137.0,
+    "funded_p_payout": 0.1177,
+    "score": 0.1383
+   },
+   "2": {
+    "n": 913,
+    "pass_2": 0.0,
+    "fail_2": 0.0011,
+    "pass_5": 0.0011,
+    "fail_5": 0.0153,
+    "pass_10": 0.0055,
+    "fail_10": 0.0471,
+    "pass_20": 0.0329,
+    "fail_20": 0.2048,
+    "pass_final": 0.1588,
+    "fail_final": 0.5531,
+    "median_sessions_to_pass": 35.0,
+    "pass_final_ci": [
+     0.085,
+     0.225
+    ],
+    "funded_n": 875,
+    "funded_alive_120": 0.8343,
+    "funded_paid_120": 137.0,
+    "funded_p_payout": 0.1177,
+    "score": -0.0131
+   },
+   "3": {
+    "n": 927,
+    "pass_2": 0.0,
+    "fail_2": 0.0151,
+    "pass_5": 0.0022,
+    "fail_5": 0.0701,
+    "pass_10": 0.0248,
+    "fail_10": 0.2168,
+    "pass_20": 0.0777,
+    "fail_20": 0.4498,
+    "pass_final": 0.2211,
+    "fail_final": 0.5976,
+    "median_sessions_to_pass": 27.0,
+    "pass_final_ci": [
+     0.14,
+     0.276
+    ],
+    "funded_n": 875,
+    "funded_alive_120": 0.8343,
+    "funded_paid_120": 137.0,
+    "funded_p_payout": 0.1177,
+    "score": -0.151
+   }
+  },
+  "MYM ORB": {
+   "1": {
+    "n": 915,
+    "pass_2": 0.0,
+    "fail_2": 0.0011,
+    "pass_5": 0.0022,
+    "fail_5": 0.0306,
+    "pass_10": 0.0131,
+    "fail_10": 0.1191,
+    "pass_20": 0.0525,
+    "fail_20": 0.3158,
+    "pass_final": 0.1934,
+    "fail_final": 0.6776,
+    "median_sessions_to_pass": 30.0,
+    "pass_final_ci": [
+     0.099,
+     0.249
+    ],
+    "funded_n": 918,
+    "funded_alive_120": 0.2092,
+    "funded_paid_120": 177.0,
+    "funded_p_payout": 0.2222,
+    "score": -0.0699
+   },
+   "2": {
+    "n": 913,
+    "pass_2": 0.0022,
+    "fail_2": 0.0285,
+    "pass_5": 0.012,
+    "fail_5": 0.1533,
+    "pass_10": 0.0329,
+    "fail_10": 0.3308,
+    "pass_20": 0.0756,
+    "fail_20": 0.5608,
+    "pass_final": 0.1446,
+    "fail_final": 0.7207,
+    "median_sessions_to_pass": 19.5,
+    "pass_final_ci": [
+     0.079,
+     0.191
+    ],
+    "funded_n": 918,
+    "funded_alive_120": 0.2092,
+    "funded_paid_120": 177.0,
+    "funded_p_payout": 0.2222,
+    "score": -0.3406
+   },
+   "3": {
+    "n": 943,
+    "pass_2": 0.0021,
+    "fail_2": 0.0668,
+    "pass_5": 0.0106,
+    "fail_5": 0.2884,
+    "pass_10": 0.0414,
+    "fail_10": 0.4836,
+    "pass_20": 0.0944,
+    "fail_20": 0.6108,
+    "pass_final": 0.1485,
+    "fail_final": 0.7275,
+    "median_sessions_to_pass": 16.5,
+    "pass_final_ci": [
+     0.084,
+     0.2
+    ],
+    "funded_n": 918,
+    "funded_alive_120": 0.2092,
+    "funded_paid_120": 177.0,
+    "funded_p_payout": 0.2222,
+    "score": -0.3679
+   }
+  },
+  "MYM turn of month": {
+   "1": {
+    "n": 793,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0,
+    "pass_10": 0.0,
+    "fail_10": 0.0,
+    "pass_20": 0.0,
+    "fail_20": 0.0,
+    "pass_final": 0.4464,
+    "fail_final": 0.2673,
+    "median_sessions_to_pass": 116.5,
+    "pass_final_ci": [
+     0.311,
+     0.578
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.8806,
+    "funded_paid_120": 104.0,
+    "funded_p_payout": 0.2491,
+    "score": 0.4464
+   },
+   "2": {
+    "n": 921,
+    "pass_2": 0.0,
+    "fail_2": 0.0022,
+    "pass_5": 0.0033,
+    "fail_5": 0.0087,
+    "pass_10": 0.0087,
+    "fail_10": 0.0195,
+    "pass_20": 0.0206,
+    "fail_20": 0.0434,
+    "pass_final": 0.4245,
+    "fail_final": 0.4604,
+    "median_sessions_to_pass": 59.0,
+    "pass_final_ci": [
+     0.312,
+     0.543
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.8806,
+    "funded_paid_120": 104.0,
+    "funded_p_payout": 0.2491,
+    "score": 0.4017
+   },
+   "3": {
+    "n": 913,
+    "pass_2": 0.0011,
+    "fail_2": 0.0131,
+    "pass_5": 0.0033,
+    "fail_5": 0.0416,
+    "pass_10": 0.0088,
+    "fail_10": 0.0909,
+    "pass_20": 0.0241,
+    "fail_20": 0.1928,
+    "pass_final": 0.4074,
+    "fail_final": 0.4841,
+    "median_sessions_to_pass": 51.5,
+    "pass_final_ci": [
+     0.313,
+     0.525
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.8806,
+    "funded_paid_120": 104.0,
+    "funded_p_payout": 0.2491,
+    "score": 0.2387
+   }
+  },
+  "MES Noise": {
+   "1": {
+    "n": 759,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0,
+    "pass_10": 0.0,
+    "fail_10": 0.0105,
+    "pass_20": 0.0013,
+    "fail_20": 0.0501,
+    "pass_final": 0.2701,
+    "fail_final": 0.5007,
+    "median_sessions_to_pass": 80.0,
+    "pass_final_ci": [
+     0.166,
+     0.391
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.5844,
+    "funded_paid_120": 185.0,
+    "funded_p_payout": 0.1952,
+    "score": 0.2213
+   },
+   "2": {
+    "n": 896,
+    "pass_2": 0.0,
+    "fail_2": 0.0045,
+    "pass_5": 0.0045,
+    "fail_5": 0.0346,
+    "pass_10": 0.0234,
+    "fail_10": 0.1362,
+    "pass_20": 0.0781,
+    "fail_20": 0.2812,
+    "pass_final": 0.4018,
+    "fail_final": 0.4319,
+    "median_sessions_to_pass": 42.0,
+    "pass_final_ci": [
+     0.304,
+     0.515
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.5844,
+    "funded_paid_120": 185.0,
+    "funded_p_payout": 0.1952,
+    "score": 0.1987
+   },
+   "3": {
+    "n": 915,
+    "pass_2": 0.0,
+    "fail_2": 0.0284,
+    "pass_5": 0.0098,
+    "fail_5": 0.0918,
+    "pass_10": 0.0579,
+    "fail_10": 0.2295,
+    "pass_20": 0.1235,
+    "fail_20": 0.4055,
+    "pass_final": 0.2907,
+    "fail_final": 0.5027,
+    "median_sessions_to_pass": 25.0,
+    "pass_final_ci": [
+     0.213,
+     0.369
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.5844,
+    "funded_paid_120": 185.0,
+    "funded_p_payout": 0.1952,
+    "score": 0.0087
+   }
+  },
+  "MES ORB": {
+   "1": {
+    "n": 959,
+    "pass_2": 0.0,
+    "fail_2": 0.001,
+    "pass_5": 0.0021,
+    "fail_5": 0.0302,
+    "pass_10": 0.0115,
+    "fail_10": 0.1387,
+    "pass_20": 0.0772,
+    "fail_20": 0.3358,
+    "pass_final": 0.2669,
+    "fail_final": 0.5193,
+    "median_sessions_to_pass": 31.0,
+    "pass_final_ci": [
+     0.169,
+     0.35
+    ],
+    "funded_n": 899,
+    "funded_alive_120": 0.3648,
+    "funded_paid_120": 425.0,
+    "funded_p_payout": 0.218,
+    "score": 0.0083
+   },
+   "2": {
+    "n": 922,
+    "pass_2": 0.0033,
+    "fail_2": 0.0315,
+    "pass_5": 0.0141,
+    "fail_5": 0.1757,
+    "pass_10": 0.0542,
+    "fail_10": 0.3731,
+    "pass_20": 0.1345,
+    "fail_20": 0.5727,
+    "pass_final": 0.2202,
+    "fail_final": 0.6703,
+    "median_sessions_to_pass": 17.0,
+    "pass_final_ci": [
+     0.143,
+     0.292
+    ],
+    "funded_n": 899,
+    "funded_alive_120": 0.3648,
+    "funded_paid_120": 425.0,
+    "funded_p_payout": 0.218,
+    "score": -0.218
+   },
+   "3": {
+    "n": 949,
+    "pass_2": 0.0021,
+    "fail_2": 0.0738,
+    "pass_5": 0.0126,
+    "fail_5": 0.334,
+    "pass_10": 0.04,
+    "fail_10": 0.5416,
+    "pass_20": 0.1075,
+    "fail_20": 0.6723,
+    "pass_final": 0.1465,
+    "fail_final": 0.7713,
+    "median_sessions_to_pass": 14.0,
+    "pass_final_ci": [
+     0.091,
+     0.213
+    ],
+    "funded_n": 899,
+    "funded_alive_120": 0.3648,
+    "funded_paid_120": 425.0,
+    "funded_p_payout": 0.218,
+    "score": -0.4183
+   }
+  },
+  "MES turn of month": {
+   "1": {
+    "n": 813,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0,
+    "pass_10": 0.0,
+    "fail_10": 0.0,
+    "pass_20": 0.0,
+    "fail_20": 0.0,
+    "pass_final": 0.5929,
+    "fail_final": 0.0996,
+    "median_sessions_to_pass": 136.0,
+    "pass_final_ci": [
+     0.452,
+     0.712
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 177.0,
+    "funded_p_payout": 0.3123,
+    "score": 0.5929
+   },
+   "2": {
+    "n": 900,
+    "pass_2": 0.0,
+    "fail_2": 0.0022,
+    "pass_5": 0.0067,
+    "fail_5": 0.0111,
+    "pass_10": 0.0178,
+    "fail_10": 0.0278,
+    "pass_20": 0.04,
+    "fail_20": 0.0622,
+    "pass_final": 0.2633,
+    "fail_final": 0.6667,
+    "median_sessions_to_pass": 45.0,
+    "pass_final_ci": [
+     0.168,
+     0.362
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 177.0,
+    "funded_p_payout": 0.3123,
+    "score": 0.2411
+   },
+   "3": {
+    "n": 957,
+    "pass_2": 0.001,
+    "fail_2": 0.0115,
+    "pass_5": 0.0104,
+    "fail_5": 0.0428,
+    "pass_10": 0.0261,
+    "fail_10": 0.1003,
+    "pass_20": 0.0606,
+    "fail_20": 0.2194,
+    "pass_final": 0.3124,
+    "fail_final": 0.6228,
+    "median_sessions_to_pass": 42.0,
+    "pass_final_ci": [
+     0.22,
+     0.409
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 177.0,
+    "funded_p_payout": 0.3123,
+    "score": 0.1536
+   }
+  },
+  "M2K Noise": {
+   "1": {
+    "n": 786,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0,
+    "pass_10": 0.0,
+    "fail_10": 0.0038,
+    "pass_20": 0.0,
+    "fail_20": 0.0382,
+    "pass_final": 0.0763,
+    "fail_final": 0.3079,
+    "median_sessions_to_pass": 44.5,
+    "pass_final_ci": [
+     0.013,
+     0.104
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.7486,
+    "funded_paid_120": 31.0,
+    "funded_p_payout": 0.0792,
+    "score": 0.0381
+   },
+   "2": {
+    "n": 893,
+    "pass_2": 0.0,
+    "fail_2": 0.0022,
+    "pass_5": 0.0011,
+    "fail_5": 0.0112,
+    "pass_10": 0.0078,
+    "fail_10": 0.0358,
+    "pass_20": 0.0437,
+    "fail_20": 0.1937,
+    "pass_final": 0.1848,
+    "fail_final": 0.3852,
+    "median_sessions_to_pass": 40.0,
+    "pass_final_ci": [
+     0.093,
+     0.262
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.7486,
+    "funded_paid_120": 31.0,
+    "funded_p_payout": 0.0792,
+    "score": 0.0348
+   },
+   "3": {
+    "n": 889,
+    "pass_2": 0.0011,
+    "fail_2": 0.0067,
+    "pass_5": 0.0045,
+    "fail_5": 0.0382,
+    "pass_10": 0.018,
+    "fail_10": 0.1777,
+    "pass_20": 0.0585,
+    "fail_20": 0.4331,
+    "pass_final": 0.1474,
+    "fail_final": 0.6355,
+    "median_sessions_to_pass": 23.0,
+    "pass_final_ci": [
+     0.076,
+     0.204
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.7486,
+    "funded_paid_120": 31.0,
+    "funded_p_payout": 0.0792,
+    "score": -0.2272
+   }
+  },
+  "MCL Noise": {
+   "1": {
+    "n": 908,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0022,
+    "fail_5": 0.0011,
+    "pass_10": 0.0044,
+    "fail_10": 0.0132,
+    "pass_20": 0.0044,
+    "fail_20": 0.0804,
+    "pass_final": 0.0044,
+    "fail_final": 0.5407,
+    "median_sessions_to_pass": 5.5,
+    "pass_final_ci": [
+     0.0,
+     0.013
+    ],
+    "funded_n": 934,
+    "funded_alive_120": 0.4797,
+    "funded_paid_120": 0.0,
+    "funded_p_payout": 0.0,
+    "score": -0.0716
+   },
+   "2": {
+    "n": 900,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0089,
+    "pass_10": 0.0022,
+    "fail_10": 0.1,
+    "pass_20": 0.0056,
+    "fail_20": 0.2622,
+    "pass_final": 0.0511,
+    "fail_final": 0.5311,
+    "median_sessions_to_pass": 35.0,
+    "pass_final_ci": [
+     0.011,
+     0.079
+    ],
+    "funded_n": 934,
+    "funded_alive_120": 0.4797,
+    "funded_paid_120": 0.0,
+    "funded_p_payout": 0.0,
+    "score": -0.2055
+   },
+   "3": {
+    "n": 900,
+    "pass_2": 0.0,
+    "fail_2": 0.0122,
+    "pass_5": 0.0044,
+    "fail_5": 0.0711,
+    "pass_10": 0.0133,
+    "fail_10": 0.2311,
+    "pass_20": 0.03,
+    "fail_20": 0.4244,
+    "pass_final": 0.08,
+    "fail_final": 0.64,
+    "median_sessions_to_pass": 29.0,
+    "pass_final_ci": [
+     0.032,
+     0.129
+    ],
+    "funded_n": 934,
+    "funded_alive_120": 0.4797,
+    "funded_paid_120": 0.0,
+    "funded_p_payout": 0.0,
+    "score": -0.3144
+   }
+  },
+  "M6E Noise": {
+   "1": {
+    "n": 854,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0,
+    "pass_10": 0.0,
+    "fail_10": 0.0152,
+    "pass_20": 0.0,
+    "fail_20": 0.096,
+    "pass_final": 0.0012,
+    "fail_final": 0.3689,
+    "median_sessions_to_pass": 29.0,
+    "pass_final_ci": [
+     0.0,
+     0.004
+    ],
+    "funded_n": 922,
+    "funded_alive_120": 0.6627,
+    "funded_paid_120": 1.0,
+    "funded_p_payout": 0.0043,
+    "score": -0.0948
+   },
+   "2": {
+    "n": 859,
+    "pass_2": 0.0,
+    "fail_2": 0.0012,
+    "pass_5": 0.0023,
+    "fail_5": 0.0151,
+    "pass_10": 0.0058,
+    "fail_10": 0.064,
+    "pass_20": 0.0116,
+    "fail_20": 0.2235,
+    "pass_final": 0.0314,
+    "fail_final": 0.4098,
+    "median_sessions_to_pass": 25.0,
+    "pass_final_ci": [
+     0.008,
+     0.063
+    ],
+    "funded_n": 922,
+    "funded_alive_120": 0.6627,
+    "funded_paid_120": 1.0,
+    "funded_p_payout": 0.0043,
+    "score": -0.1805
+   },
+   "3": {
+    "n": 844,
+    "pass_2": 0.0012,
+    "fail_2": 0.0083,
+    "pass_5": 0.0059,
+    "fail_5": 0.0308,
+    "pass_10": 0.0225,
+    "fail_10": 0.1528,
+    "pass_20": 0.0367,
+    "fail_20": 0.3649,
+    "pass_final": 0.0616,
+    "fail_final": 0.5012,
+    "median_sessions_to_pass": 15.0,
+    "pass_final_ci": [
+     0.028,
+     0.105
+    ],
+    "funded_n": 922,
+    "funded_alive_120": 0.6627,
+    "funded_paid_120": 1.0,
+    "funded_p_payout": 0.0043,
+    "score": -0.2666
+   }
+  },
+  "SIL Noise": {
+   "1": {
+    "n": 864,
+    "pass_2": 0.0,
+    "fail_2": 0.0012,
+    "pass_5": 0.0012,
+    "fail_5": 0.0116,
+    "pass_10": 0.0058,
+    "fail_10": 0.0451,
+    "pass_20": 0.0116,
+    "fail_20": 0.1366,
+    "pass_final": 0.1898,
+    "fail_final": 0.412,
+    "median_sessions_to_pass": 85.5,
+    "pass_final_ci": [
+     0.111,
+     0.286
+    ],
+    "funded_n": 892,
+    "funded_alive_120": 0.6256,
+    "funded_paid_120": 133.0,
+    "funded_p_payout": 0.1928,
+    "score": 0.0648
+   },
+   "2": {
+    "n": 924,
+    "pass_2": 0.0,
+    "fail_2": 0.0087,
+    "pass_5": 0.0076,
+    "fail_5": 0.0563,
+    "pass_10": 0.0184,
+    "fail_10": 0.145,
+    "pass_20": 0.0617,
+    "fail_20": 0.3225,
+    "pass_final": 0.2597,
+    "fail_final": 0.5714,
+    "median_sessions_to_pass": 38.5,
+    "pass_final_ci": [
+     0.175,
+     0.353
+    ],
+    "funded_n": 892,
+    "funded_alive_120": 0.6256,
+    "funded_paid_120": 133.0,
+    "funded_p_payout": 0.1928,
+    "score": -0.0011
+   },
+   "3": {
+    "n": 930,
+    "pass_2": 0.0011,
+    "fail_2": 0.0226,
+    "pass_5": 0.0086,
+    "fail_5": 0.0925,
+    "pass_10": 0.0398,
+    "fail_10": 0.2086,
+    "pass_20": 0.1075,
+    "fail_20": 0.3581,
+    "pass_final": 0.2849,
+    "fail_final": 0.5194,
+    "median_sessions_to_pass": 25.0,
+    "pass_final_ci": [
+     0.211,
+     0.373
+    ],
+    "funded_n": 892,
+    "funded_alive_120": 0.6256,
+    "funded_paid_120": 133.0,
+    "funded_p_payout": 0.1928,
+    "score": 0.0343
+   }
+  },
+  "MBT Noise": {
+   "1": {
+    "n": 828,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0133,
+    "pass_10": 0.0,
+    "fail_10": 0.0447,
+    "pass_20": 0.0109,
+    "fail_20": 0.1208,
+    "pass_final": 0.186,
+    "fail_final": 0.6739,
+    "median_sessions_to_pass": 51.0,
+    "pass_final_ci": [
+     0.092,
+     0.277
+    ],
+    "funded_n": 905,
+    "funded_alive_120": 0.3923,
+    "funded_paid_120": 218.0,
+    "funded_p_payout": 0.1978,
+    "score": 0.0761
+   },
+   "2": {
+    "n": 877,
+    "pass_2": 0.0011,
+    "fail_2": 0.0103,
+    "pass_5": 0.0068,
+    "fail_5": 0.0365,
+    "pass_10": 0.0182,
+    "fail_10": 0.0912,
+    "pass_20": 0.0433,
+    "fail_20": 0.2338,
+    "pass_final": 0.3227,
+    "fail_final": 0.5291,
+    "median_sessions_to_pass": 44.0,
+    "pass_final_ci": [
+     0.211,
+     0.424
+    ],
+    "funded_n": 905,
+    "funded_alive_120": 0.3923,
+    "funded_paid_120": 218.0,
+    "funded_p_payout": 0.1978,
+    "score": 0.1322
+   },
+   "3": {
+    "n": 932,
+    "pass_2": 0.0021,
+    "fail_2": 0.0172,
+    "pass_5": 0.0182,
+    "fail_5": 0.0644,
+    "pass_10": 0.0386,
+    "fail_10": 0.1642,
+    "pass_20": 0.0901,
+    "fail_20": 0.3466,
+    "pass_final": 0.3133,
+    "fail_final": 0.5021,
+    "median_sessions_to_pass": 32.0,
+    "pass_final_ci": [
+     0.221,
+     0.403
+    ],
+    "funded_n": 905,
+    "funded_alive_120": 0.3923,
+    "funded_paid_120": 218.0,
+    "funded_p_payout": 0.1978,
+    "score": 0.0568
+   }
+  }
+ },
+ "corr": {
+  "MNQ ORB": {
+   "dev": 0.438,
+   "conf": 0.433,
+   "conf_pnl_on_noise_flat_days_descriptive": -29631.0,
+   "conf_days_traded_on_noise_flat_days": 115,
+   "conf_pnl_on_noise_trade_days": 41271.0
+  },
+  "MNQ range fade": {
+   "dev": -0.012,
+   "conf": -0.02,
+   "conf_pnl_on_noise_flat_days_descriptive": 43748.0,
+   "conf_days_traded_on_noise_flat_days": 200,
+   "conf_pnl_on_noise_trade_days": -31450.0
+  },
+  "MNQ NR4 breakout": {
+   "dev": 0.235,
+   "conf": 0.154,
+   "conf_pnl_on_noise_flat_days_descriptive": -10483.0,
+   "conf_days_traded_on_noise_flat_days": 108,
+   "conf_pnl_on_noise_trade_days": 16305.0
+  },
+  "MNQ turn of month": {
+   "dev": 0.037,
+   "conf": 0.03,
+   "conf_pnl_on_noise_flat_days_descriptive": 4838.0,
+   "conf_days_traded_on_noise_flat_days": 69,
+   "conf_pnl_on_noise_trade_days": 5288.0
+  },
+  "MGC Noise": {
+   "dev": 0.022,
+   "conf": 0.003,
+   "conf_pnl_on_noise_flat_days_descriptive": -304.0,
+   "conf_days_traded_on_noise_flat_days": 217,
+   "conf_pnl_on_noise_trade_days": 8115.0
+  },
+  "MGC NR7 breakout": {
+   "dev": 0.015,
+   "conf": 0.017,
+   "conf_pnl_on_noise_flat_days_descriptive": 1634.0,
+   "conf_days_traded_on_noise_flat_days": 73,
+   "conf_pnl_on_noise_trade_days": 876.0
+  },
+  "MGC ORB": {
+   "dev": -0.03,
+   "conf": -0.03,
+   "conf_pnl_on_noise_flat_days_descriptive": 2600.0,
+   "conf_days_traded_on_noise_flat_days": 181,
+   "conf_pnl_on_noise_trade_days": 27278.0
+  },
+  "MYM Noise": {
+   "dev": 0.504,
+   "conf": 0.368,
+   "conf_pnl_on_noise_flat_days_descriptive": -11971.0,
+   "conf_days_traded_on_noise_flat_days": 217,
+   "conf_pnl_on_noise_trade_days": 10669.0
+  },
+  "MYM ORB": {
+   "dev": 0.325,
+   "conf": 0.12,
+   "conf_pnl_on_noise_flat_days_descriptive": -16739.0,
+   "conf_days_traded_on_noise_flat_days": 151,
+   "conf_pnl_on_noise_trade_days": 5583.0
+  },
+  "MYM turn of month": {
+   "dev": 0.04,
+   "conf": 0.008,
+   "conf_pnl_on_noise_flat_days_descriptive": 3974.0,
+   "conf_days_traded_on_noise_flat_days": 68,
+   "conf_pnl_on_noise_trade_days": 3862.0
+  },
+  "MES Noise": {
+   "dev": 0.673,
+   "conf": 0.735,
+   "conf_pnl_on_noise_flat_days_descriptive": -11942.0,
+   "conf_days_traded_on_noise_flat_days": 118,
+   "conf_pnl_on_noise_trade_days": 19193.0
+  },
+  "MES ORB": {
+   "dev": 0.405,
+   "conf": 0.274,
+   "conf_pnl_on_noise_flat_days_descriptive": -32342.0,
+   "conf_days_traded_on_noise_flat_days": 136,
+   "conf_pnl_on_noise_trade_days": 32061.0
+  },
+  "MES turn of month": {
+   "dev": 0.046,
+   "conf": 0.018,
+   "conf_pnl_on_noise_flat_days_descriptive": 5123.0,
+   "conf_days_traded_on_noise_flat_days": 69,
+   "conf_pnl_on_noise_trade_days": 5917.0
+  },
+  "M2K Noise": {
+   "dev": 0.444,
+   "conf": 0.366,
+   "conf_pnl_on_noise_flat_days_descriptive": -13294.0,
+   "conf_days_traded_on_noise_flat_days": 216,
+   "conf_pnl_on_noise_trade_days": 2365.0
+  },
+  "MCL Noise": {
+   "dev": -0.029,
+   "conf": 0.067,
+   "conf_pnl_on_noise_flat_days_descriptive": -13740.0,
+   "conf_days_traded_on_noise_flat_days": 249,
+   "conf_pnl_on_noise_trade_days": -12655.0
+  },
+  "M6E Noise": {
+   "dev": -0.036,
+   "conf": 0.059,
+   "conf_pnl_on_noise_flat_days_descriptive": -15415.0,
+   "conf_days_traded_on_noise_flat_days": 221,
+   "conf_pnl_on_noise_trade_days": -22882.0
+  },
+  "SIL Noise": {
+   "dev": 0.09,
+   "conf": 0.062,
+   "conf_pnl_on_noise_flat_days_descriptive": -1679.0,
+   "conf_days_traded_on_noise_flat_days": 221,
+   "conf_pnl_on_noise_trade_days": -3384.0
+  },
+  "MBT Noise": {
+   "dev": 0.092,
+   "conf": 0.069,
+   "conf_pnl_on_noise_flat_days_descriptive": -8418.0,
+   "conf_days_traded_on_noise_flat_days": 166,
+   "conf_pnl_on_noise_trade_days": -8447.0
+  }
+ },
+ "noise_frontier": {
+  "1.0": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0,
+    "fail_2": 0.0007,
+    "pass_5": 0.0,
+    "fail_5": 0.0027,
+    "pass_10": 0.0013,
+    "fail_10": 0.006,
+    "pass_20": 0.0199,
+    "fail_20": 0.0113,
+    "pass_final": 0.7732,
+    "fail_final": 0.1306,
+    "median_sessions_to_pass": 124.5,
+    "pass_final_ci": [
+     0.697,
+     0.846
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 40.0,
+    "funded_p_payout": 0.1333,
+    "score": 0.7818
+   },
+   "conf": {
+    "n": 933,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0,
+    "fail_5": 0.0,
+    "pass_10": 0.0,
+    "fail_10": 0.0,
+    "pass_20": 0.0,
+    "fail_20": 0.0,
+    "pass_final": 0.8006,
+    "fail_final": 0.0,
+    "median_sessions_to_pass": 142.0,
+    "pass_final_ci": [
+     0.701,
+     0.882
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 1.0,
+    "funded_p_payout": 0.0046,
+    "score": 0.8006
+   }
+  },
+  "1.5": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0,
+    "fail_2": 0.0013,
+    "pass_5": 0.0027,
+    "fail_5": 0.004,
+    "pass_10": 0.0166,
+    "fail_10": 0.0099,
+    "pass_20": 0.061,
+    "fail_20": 0.0464,
+    "pass_final": 0.6088,
+    "fail_final": 0.2334,
+    "median_sessions_to_pass": 73.5,
+    "pass_final_ci": [
+     0.533,
+     0.692
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.9894,
+    "funded_paid_120": 290.0,
+    "funded_p_payout": 0.3329,
+    "score": 0.6234
+   },
+   "conf": {
+    "n": 947,
+    "pass_2": 0.0,
+    "fail_2": 0.0,
+    "pass_5": 0.0011,
+    "fail_5": 0.0042,
+    "pass_10": 0.0063,
+    "fail_10": 0.0095,
+    "pass_20": 0.0095,
+    "fail_20": 0.0148,
+    "pass_final": 0.7033,
+    "fail_final": 0.1922,
+    "median_sessions_to_pass": 76.0,
+    "pass_final_ci": [
+     0.598,
+     0.811
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 70.0,
+    "funded_p_payout": 0.1584,
+    "score": 0.698
+   }
+  },
+  "2.0": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0007,
+    "fail_2": 0.006,
+    "pass_5": 0.0093,
+    "fail_5": 0.0126,
+    "pass_10": 0.0358,
+    "fail_10": 0.0305,
+    "pass_20": 0.1114,
+    "fail_20": 0.0889,
+    "pass_final": 0.6306,
+    "fail_final": 0.2407,
+    "median_sessions_to_pass": 58.0,
+    "pass_final_ci": [
+     0.554,
+     0.709
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.9914,
+    "funded_paid_120": 649.0,
+    "funded_p_payout": 0.5,
+    "score": 0.6531
+   },
+   "conf": {
+    "n": 931,
+    "pass_2": 0.0,
+    "fail_2": 0.0011,
+    "pass_5": 0.0043,
+    "fail_5": 0.0043,
+    "pass_10": 0.0204,
+    "fail_10": 0.0204,
+    "pass_20": 0.0634,
+    "fail_20": 0.072,
+    "pass_final": 0.6584,
+    "fail_final": 0.1772,
+    "median_sessions_to_pass": 51.0,
+    "pass_final_ci": [
+     0.554,
+     0.756
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 255.0,
+    "funded_p_payout": 0.4386,
+    "score": 0.6498
+   }
+  },
+  "2.5": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0033,
+    "fail_2": 0.008,
+    "pass_5": 0.0212,
+    "fail_5": 0.0239,
+    "pass_10": 0.061,
+    "fail_10": 0.071,
+    "pass_20": 0.1558,
+    "fail_20": 0.1326,
+    "pass_final": 0.6393,
+    "fail_final": 0.256,
+    "median_sessions_to_pass": 45.0,
+    "pass_final_ci": [
+     0.56,
+     0.714
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.9489,
+    "funded_paid_120": 1005.0,
+    "funded_p_payout": 0.5756,
+    "score": 0.6625
+   },
+   "conf": {
+    "n": 953,
+    "pass_2": 0.001,
+    "fail_2": 0.0052,
+    "pass_5": 0.0052,
+    "fail_5": 0.0262,
+    "pass_10": 0.0294,
+    "fail_10": 0.0808,
+    "pass_20": 0.1028,
+    "fail_20": 0.2057,
+    "pass_final": 0.5824,
+    "fail_final": 0.3106,
+    "median_sessions_to_pass": 40.0,
+    "pass_final_ci": [
+     0.483,
+     0.692
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 1.0,
+    "funded_paid_120": 552.0,
+    "funded_p_payout": 0.5947,
+    "score": 0.4795
+   }
+  },
+  "3.0": {
+   "dev": {
+    "n": 1508,
+    "pass_2": 0.0046,
+    "fail_2": 0.0126,
+    "pass_5": 0.0239,
+    "fail_5": 0.0564,
+    "pass_10": 0.0769,
+    "fail_10": 0.1121,
+    "pass_20": 0.181,
+    "fail_20": 0.185,
+    "pass_final": 0.5663,
+    "fail_final": 0.3097,
+    "median_sessions_to_pass": 31.0,
+    "pass_final_ci": [
+     0.492,
+     0.634
+    ],
+    "funded_n": 1508,
+    "funded_alive_120": 0.9038,
+    "funded_paid_120": 1469.0,
+    "funded_p_payout": 0.6664,
+    "score": 0.5623
+   },
+   "conf": {
+    "n": 940,
+    "pass_2": 0.0011,
+    "fail_2": 0.0096,
+    "pass_5": 0.0128,
+    "fail_5": 0.05,
+    "pass_10": 0.0532,
+    "fail_10": 0.1383,
+    "pass_20": 0.1787,
+    "fail_20": 0.2883,
+    "pass_final": 0.5181,
+    "fail_final": 0.3904,
+    "median_sessions_to_pass": 28.0,
+    "pass_final_ci": [
+     0.423,
+     0.615
+    ],
+    "funded_n": 871,
+    "funded_alive_120": 0.9082,
+    "funded_paid_120": 901.0,
+    "funded_p_payout": 0.6877,
+    "score": 0.4085
+   }
+  }
+ },
+ "zero_edge": {
+  "3.0": {
+   "dev": {
+    "n": 1508.0,
+    "pass_2": 0.0014100000000000002,
+    "fail_2": 0.029559999999999996,
+    "pass_5": 0.011600000000000001,
+    "fail_5": 0.11896999999999999,
+    "pass_10": 0.03946000000000001,
+    "fail_10": 0.24933999999999998,
+    "pass_20": 0.09362999999999999,
+    "fail_20": 0.42209,
+    "pass_final": 0.23898999999999995,
+    "fail_final": 0.60511,
+    "median_sessions_to_pass": 25.4,
+    "funded_n": 1508.0,
+    "funded_alive_120": 0.49840999999999996,
+    "funded_paid_120": 302.8,
+    "funded_p_payout": 0.23721,
+    "score": -0.08947000000000001
+   },
+   "conf": {
+    "n": 936.6,
+    "pass_2": 0.00064,
+    "fail_2": 0.01898,
+    "pass_5": 0.010110000000000001,
+    "fail_5": 0.08236000000000002,
+    "pass_10": 0.0392,
+    "fail_10": 0.20248,
+    "pass_20": 0.10111,
+    "fail_20": 0.41447,
+    "pass_final": 0.25643000000000005,
+    "fail_final": 0.61947,
+    "median_sessions_to_pass": 26.35,
+    "funded_n": 932.7,
+    "funded_alive_120": 0.54802,
+    "funded_paid_120": 237.8,
+    "funded_p_payout": 0.21760000000000002,
+    "score": -0.056930000000000015
+   }
+  }
+ },
+ "corr_matrix_conf": {
+  "MNQ Noise": {
+   "MNQ Noise": 1.0,
+   "MGC Noise": 0.003,
+   "MYM Noise": 0.368,
+   "MGC NR7 breakout": 0.017,
+   "MYM ORB": 0.12
+  },
+  "MGC Noise": {
+   "MNQ Noise": 0.003,
+   "MGC Noise": 1.0,
+   "MYM Noise": 0.075,
+   "MGC NR7 breakout": 0.112,
+   "MYM ORB": 0.051
+  },
+  "MYM Noise": {
+   "MNQ Noise": 0.368,
+   "MGC Noise": 0.075,
+   "MYM Noise": 1.0,
+   "MGC NR7 breakout": 0.044,
+   "MYM ORB": 0.263
+  },
+  "MGC NR7 breakout": {
+   "MNQ Noise": 0.017,
+   "MGC Noise": 0.112,
+   "MYM Noise": 0.044,
+   "MGC NR7 breakout": 1.0,
+   "MYM ORB": 0.029
+  },
+  "MYM ORB": {
+   "MNQ Noise": 0.12,
+   "MGC Noise": 0.051,
+   "MYM Noise": 0.263,
+   "MGC NR7 breakout": 0.029,
+   "MYM ORB": 1.0
+  }
+ },
+ "overlap_conf_noise3": {
+  "days_with_loss": 678,
+  "share_multi_loss": 0.381,
+  "both_traded_days": 607
+ }
+}

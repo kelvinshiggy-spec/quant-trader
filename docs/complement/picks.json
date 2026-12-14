@@ -1,0 +1,937 @@
+{
+ "picks": {
+  "M2K|C": {
+   "name": "pre_holiday",
+   "passed_A": false
+  },
+  "M2K|G": {
+   "name": "g0.6-1.2_m15",
+   "passed_A": false
+  },
+  "M2K|N": {
+   "name": "noise",
+   "passed_A": false
+  },
+  "M2K|O": {
+   "name": "orb_frozen",
+   "passed_A": false
+  },
+  "M2K|R": {
+   "name": "S120_z0.75",
+   "passed_A": false
+  },
+  "M2K|V": {
+   "name": "nr4",
+   "passed_A": false
+  },
+  "M6E|G": {
+   "name": "g0.6-1.2_m5",
+   "passed_A": false
+  },
+  "M6E|N": {
+   "name": "noise",
+   "passed_A": false
+  },
+  "M6E|O": {
+   "name": "orb_frozen",
+   "passed_A": false
+  },
+  "M6E|R": {
+   "name": "S120_z0.75",
+   "passed_A": false
+  },
+  "M6E|V": {
+   "name": "nr7",
+   "passed_A": false
+  },
+  "MBT|G": {
+   "name": "g0.15-0.6_m15",
+   "passed_A": false
+  },
+  "MBT|N": {
+   "name": "noise",
+   "passed_A": false
+  },
+  "MBT|O": {
+   "name": "orb_frozen",
+   "passed_A": false
+  },
+  "MBT|R": {
+   "name": "S120_z0.75",
+   "passed_A": false
+  },
+  "MBT|V": {
+   "name": "nr7",
+   "passed_A": false
+  },
+  "MCL|G": {
+   "name": "g0.6-1.2_m5",
+   "passed_A": false
+  },
+  "MCL|N": {
+   "name": "noise",
+   "passed_A": false
+  },
+  "MCL|O": {
+   "name": "orb_frozen",
+   "passed_A": false
+  },
+  "MCL|R": {
+   "name": "S120_z0.75",
+   "passed_A": false
+  },
+  "MCL|V": {
+   "name": "nr7",
+   "passed_A": false
+  },
+  "MES|C": {
+   "name": "turn_of_month",
+   "passed_A": false
+  },
+  "MES|G": {
+   "name": "g0.15-0.6_m15",
+   "passed_A": false
+  },
+  "MES|N": {
+   "name": "noise",
+   "passed_A": false
+  },
+  "MES|O": {
+   "name": "orb_frozen",
+   "passed_A": false
+  },
+  "MES|R": {
+   "name": "S120_z0.5",
+   "passed_A": false
+  },
+  "MES|V": {
+   "name": "nr4",
+   "passed_A": false
+  },
+  "MGC|G": {
+   "name": "g0.15-0.6_m5",
+   "passed_A": false
+  },
+  "MGC|N": {
+   "name": "noise",
+   "passed_A": false
+  },
+  "MGC|O": {
+   "name": "orb_frozen",
+   "passed_A": false
+  },
+  "MGC|R": {
+   "name": "S120_z0.5",
+   "passed_A": false
+  },
+  "MGC|V": {
+   "name": "nr7",
+   "passed_A": false
+  },
+  "MNQ|C": {
+   "name": "turn_of_month",
+   "passed_A": false
+  },
+  "MNQ|G": {
+   "name": "g0.6-1.2_m5",
+   "passed_A": false
+  },
+  "MNQ|N": {
+   "name": "noise",
+   "passed_A": true
+  },
+  "MNQ|O": {
+   "name": "orb_frozen",
+   "passed_A": true
+  },
+  "MNQ|R": {
+   "name": "S120_z0.5",
+   "passed_A": false
+  },
+  "MNQ|V": {
+   "name": "nr4",
+   "passed_A": false
+  },
+  "MYM|C": {
+   "name": "turn_of_month",
+   "passed_A": false
+  },
+  "MYM|G": {
+   "name": "g0.6-1.2_m15",
+   "passed_A": false
+  },
+  "MYM|N": {
+   "name": "noise",
+   "passed_A": false
+  },
+  "MYM|O": {
+   "name": "orb_frozen",
+   "passed_A": false
+  },
+  "MYM|R": {
+   "name": "S120_z0.5",
+   "passed_A": false
+  },
+  "MYM|V": {
+   "name": "nr7",
+   "passed_A": false
+  },
+  "SIL|G": {
+   "name": "g0.6-1.2_m5",
+   "passed_A": false
+  },
+  "SIL|N": {
+   "name": "noise",
+   "passed_A": false
+  },
+  "SIL|O": {
+   "name": "orb_frozen",
+   "passed_A": false
+  },
+  "SIL|R": {
+   "name": "S120_z0.5",
+   "passed_A": false
+  },
+  "SIL|V": {
+   "name": "nr7",
+   "passed_A": false
+  }
+ },
+ "walk_forward": {
+  "M2K|C": {
+   "picks": {
+    "2019": "pre_holiday",
+    "2020": "pre_holiday",
+    "2021": "pre_holiday",
+    "2022": "pre_holiday",
+    "2023": "pre_holiday",
+    "2024": "pre_holiday",
+    "2025": "pre_holiday",
+    "2026": "pre_holiday"
+   },
+   "n": 74,
+   "mean": 19.76,
+   "t": 1.47
+  },
+  "M2K|G": {
+   "picks": {
+    "2019": "g0.15-0.6_m5",
+    "2020": "g0.15-0.6_m5",
+    "2021": "g0.6-1.2_m15",
+    "2022": "g0.6-1.2_m15",
+    "2023": "g0.6-1.2_m15",
+    "2024": "g0.6-1.2_m15",
+    "2025": "g0.6-1.2_m15",
+    "2026": "g0.6-1.2_m15"
+   },
+   "n": 213,
+   "mean": -1.03,
+   "t": -0.23
+  },
+  "M2K|N": {
+   "picks": {
+    "2019": "noise",
+    "2020": "noise",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 508,
+   "mean": -8.74,
+   "t": -2.48
+  },
+  "M2K|O": {
+   "picks": {
+    "2019": "orb_frozen",
+    "2020": "orb_frozen",
+    "2021": "orb_frozen",
+    "2022": "orb_frozen",
+    "2023": "orb_frozen",
+    "2024": "orb_frozen",
+    "2025": "orb_frozen",
+    "2026": "orb_frozen"
+   },
+   "n": 789,
+   "mean": 2.79,
+   "t": 0.92
+  },
+  "M2K|R": {
+   "picks": {
+    "2019": "S120_z0.75",
+    "2020": "S120_z0.75",
+    "2021": "S120_z0.75",
+    "2022": "S120_z0.75",
+    "2023": "S120_z0.75",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 209,
+   "mean": -0.77,
+   "t": -0.18
+  },
+  "M2K|V": {
+   "picks": {
+    "2019": "nr4",
+    "2020": "nr4",
+    "2021": "nr4",
+    "2022": "nr4",
+    "2023": "nr4",
+    "2024": "nr4",
+    "2025": "nr4",
+    "2026": "none"
+   },
+   "n": 429,
+   "mean": -4.63,
+   "t": -0.85
+  },
+  "M6E|G": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 0,
+   "mean": null,
+   "t": null
+  },
+  "M6E|N": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 0,
+   "mean": null,
+   "t": null
+  },
+  "M6E|O": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 0,
+   "mean": null,
+   "t": null
+  },
+  "M6E|R": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 0,
+   "mean": null,
+   "t": null
+  },
+  "M6E|V": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 0,
+   "mean": null,
+   "t": null
+  },
+  "MBT|G": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "g0.15-0.6_m15",
+    "2024": "none",
+    "2025": "g0.15-0.6_m5",
+    "2026": "g0.15-0.6_m5"
+   },
+   "n": 175,
+   "mean": -1.1,
+   "t": -0.38
+  },
+  "MBT|N": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "noise",
+    "2025": "noise",
+    "2026": "none"
+   },
+   "n": 351,
+   "mean": -2.22,
+   "t": -0.81
+  },
+  "MBT|O": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "orb_frozen",
+    "2023": "orb_frozen",
+    "2024": "orb_frozen",
+    "2025": "orb_frozen",
+    "2026": "orb_frozen"
+   },
+   "n": 490,
+   "mean": 1.24,
+   "t": 0.52
+  },
+  "MBT|R": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "S120_z0.5",
+    "2023": "S120_z0.75",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 107,
+   "mean": -4.51,
+   "t": -1.3
+  },
+  "MBT|V": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "nr7",
+    "2023": "nr7",
+    "2024": "nr7",
+    "2025": "nr7",
+    "2026": "nr7"
+   },
+   "n": 166,
+   "mean": 1.59,
+   "t": 0.25
+  },
+  "MCL|G": {
+   "picks": {
+    "2019": "g0.6-1.2_m5",
+    "2020": "g0.6-1.2_m5",
+    "2021": "g0.6-1.2_m5",
+    "2022": "g0.6-1.2_m5",
+    "2023": "g0.6-1.2_m5",
+    "2024": "g0.6-1.2_m5",
+    "2025": "g0.6-1.2_m5",
+    "2026": "none"
+   },
+   "n": 167,
+   "mean": -2.98,
+   "t": -0.72
+  },
+  "MCL|N": {
+   "picks": {
+    "2019": "noise",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 233,
+   "mean": -3.14,
+   "t": -1.26
+  },
+  "MCL|O": {
+   "picks": {
+    "2019": "orb_frozen",
+    "2020": "none",
+    "2021": "none",
+    "2022": "orb_frozen",
+    "2023": "none",
+    "2024": "orb_frozen",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 374,
+   "mean": -8.66,
+   "t": -3.69
+  },
+  "MCL|R": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 0,
+   "mean": null,
+   "t": null
+  },
+  "MCL|V": {
+   "picks": {
+    "2019": "nr4",
+    "2020": "nr7",
+    "2021": "none",
+    "2022": "nr7",
+    "2023": "nr7",
+    "2024": "nr7",
+    "2025": "nr7",
+    "2026": "nr7"
+   },
+   "n": 292,
+   "mean": -0.88,
+   "t": -0.18
+  },
+  "MES|C": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "turn_of_month",
+    "2022": "turn_of_month",
+    "2023": "turn_of_month",
+    "2024": "turn_of_month",
+    "2025": "turn_of_month",
+    "2026": "turn_of_month"
+   },
+   "n": 284,
+   "mean": 30.34,
+   "t": 1.81
+  },
+  "MES|G": {
+   "picks": {
+    "2019": "g0.15-0.6_m5",
+    "2020": "g0.15-0.6_m5",
+    "2021": "g0.15-0.6_m5",
+    "2022": "g0.15-0.6_m5",
+    "2023": "g0.15-0.6_m15",
+    "2024": "g0.15-0.6_m15",
+    "2025": "g0.6-1.2_m5",
+    "2026": "g0.6-1.2_m5"
+   },
+   "n": 458,
+   "mean": -2.13,
+   "t": -0.38
+  },
+  "MES|N": {
+   "picks": {
+    "2019": "noise",
+    "2020": "noise",
+    "2021": "noise",
+    "2022": "noise",
+    "2023": "noise",
+    "2024": "noise",
+    "2025": "noise",
+    "2026": "noise"
+   },
+   "n": 1980,
+   "mean": 7.54,
+   "t": 2.19
+  },
+  "MES|O": {
+   "picks": {
+    "2019": "orb_frozen",
+    "2020": "orb_frozen",
+    "2021": "orb_frozen",
+    "2022": "orb_frozen",
+    "2023": "orb_frozen",
+    "2024": "orb_frozen",
+    "2025": "orb_frozen",
+    "2026": "orb_frozen"
+   },
+   "n": 903,
+   "mean": 8.8,
+   "t": 1.57
+  },
+  "MES|R": {
+   "picks": {
+    "2019": "none",
+    "2020": "S60_z0.5",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "S120_z0.5",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 208,
+   "mean": -14.22,
+   "t": -1.36
+  },
+  "MES|V": {
+   "picks": {
+    "2019": "nr4",
+    "2020": "nr4",
+    "2021": "nr4",
+    "2022": "nr4",
+    "2023": "nr4",
+    "2024": "nr4",
+    "2025": "nr4",
+    "2026": "nr4"
+   },
+   "n": 516,
+   "mean": 6.69,
+   "t": 0.69
+  },
+  "MGC|G": {
+   "picks": {
+    "2019": "none",
+    "2020": "g0.6-1.2_m5",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "g0.15-0.6_m5",
+    "2026": "none"
+   },
+   "n": 89,
+   "mean": -10.25,
+   "t": -0.95
+  },
+  "MGC|N": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 0,
+   "mean": null,
+   "t": null
+  },
+  "MGC|O": {
+   "picks": {
+    "2019": "none",
+    "2020": "orb_frozen",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "orb_frozen"
+   },
+   "n": 203,
+   "mean": -5.66,
+   "t": -0.38
+  },
+  "MGC|R": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 0,
+   "mean": null,
+   "t": null
+  },
+  "MGC|V": {
+   "picks": {
+    "2019": "nr4",
+    "2020": "nr7",
+    "2021": "nr4",
+    "2022": "nr7",
+    "2023": "nr7",
+    "2024": "nr7",
+    "2025": "nr7",
+    "2026": "nr7"
+   },
+   "n": 361,
+   "mean": 10.74,
+   "t": 0.97
+  },
+  "MNQ|C": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "turn_of_month",
+    "2022": "turn_of_month",
+    "2023": "turn_of_month",
+    "2024": "turn_of_month",
+    "2025": "turn_of_month",
+    "2026": "turn_of_month"
+   },
+   "n": 284,
+   "mean": 56.12,
+   "t": 1.6
+  },
+  "MNQ|G": {
+   "picks": {
+    "2019": "g0.6-1.2_m5",
+    "2020": "g0.6-1.2_m5",
+    "2021": "g0.6-1.2_m5",
+    "2022": "g0.6-1.2_m5",
+    "2023": "g0.6-1.2_m5",
+    "2024": "g0.6-1.2_m5",
+    "2025": "g0.6-1.2_m5",
+    "2026": "g0.6-1.2_m5"
+   },
+   "n": 163,
+   "mean": 55.43,
+   "t": 1.77
+  },
+  "MNQ|N": {
+   "picks": {
+    "2019": "noise",
+    "2020": "noise",
+    "2021": "noise",
+    "2022": "noise",
+    "2023": "noise",
+    "2024": "noise",
+    "2025": "noise",
+    "2026": "noise"
+   },
+   "n": 1854,
+   "mean": 27.67,
+   "t": 4.0
+  },
+  "MNQ|O": {
+   "picks": {
+    "2019": "orb_frozen",
+    "2020": "orb_frozen",
+    "2021": "orb_frozen",
+    "2022": "orb_frozen",
+    "2023": "orb_frozen",
+    "2024": "orb_frozen",
+    "2025": "orb_frozen",
+    "2026": "orb_frozen"
+   },
+   "n": 863,
+   "mean": 32.84,
+   "t": 2.93
+  },
+  "MNQ|R": {
+   "picks": {
+    "2019": "S120_z0.5",
+    "2020": "S120_z0.5",
+    "2021": "S120_z0.5",
+    "2022": "S120_z0.5",
+    "2023": "S120_z0.5",
+    "2024": "S120_z0.5",
+    "2025": "S120_z0.5",
+    "2026": "S120_z0.5"
+   },
+   "n": 630,
+   "mean": 10.52,
+   "t": 1.08
+  },
+  "MNQ|V": {
+   "picks": {
+    "2019": "nr4",
+    "2020": "nr4",
+    "2021": "nr4",
+    "2022": "nr4",
+    "2023": "nr4",
+    "2024": "nr4",
+    "2025": "nr4",
+    "2026": "nr4"
+   },
+   "n": 494,
+   "mean": 29.72,
+   "t": 1.52
+  },
+  "MYM|C": {
+   "picks": {
+    "2019": "none",
+    "2020": "pre_holiday",
+    "2021": "turn_of_month",
+    "2022": "none",
+    "2023": "turn_of_month",
+    "2024": "pre_holiday",
+    "2025": "pre_holiday",
+    "2026": "turn_of_month"
+   },
+   "n": 166,
+   "mean": 11.62,
+   "t": 1.0
+  },
+  "MYM|G": {
+   "picks": {
+    "2019": "g0.15-0.6_m15",
+    "2020": "g0.15-0.6_m5",
+    "2021": "g0.6-1.2_m15",
+    "2022": "g0.6-1.2_m15",
+    "2023": "g0.6-1.2_m15",
+    "2024": "g0.6-1.2_m15",
+    "2025": "g0.6-1.2_m15",
+    "2026": "g0.6-1.2_m15"
+   },
+   "n": 215,
+   "mean": -2.49,
+   "t": -0.4
+  },
+  "MYM|N": {
+   "picks": {
+    "2019": "noise",
+    "2020": "noise",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 483,
+   "mean": -2.65,
+   "t": -0.45
+  },
+  "MYM|O": {
+   "picks": {
+    "2019": "orb_frozen",
+    "2020": "orb_frozen",
+    "2021": "orb_frozen",
+    "2022": "orb_frozen",
+    "2023": "orb_frozen",
+    "2024": "orb_frozen",
+    "2025": "orb_frozen",
+    "2026": "orb_frozen"
+   },
+   "n": 843,
+   "mean": 0.74,
+   "t": 0.18
+  },
+  "MYM|R": {
+   "picks": {
+    "2019": "none",
+    "2020": "S120_z0.5",
+    "2021": "none",
+    "2022": "none",
+    "2023": "S120_z0.5",
+    "2024": "S120_z0.5",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 260,
+   "mean": -9.38,
+   "t": -1.68
+  },
+  "MYM|V": {
+   "picks": {
+    "2019": "nr4",
+    "2020": "nr7",
+    "2021": "nr7",
+    "2022": "nr7",
+    "2023": "nr7",
+    "2024": "nr7",
+    "2025": "nr7",
+    "2026": "nr7"
+   },
+   "n": 324,
+   "mean": -2.83,
+   "t": -0.32
+  },
+  "SIL|G": {
+   "picks": {
+    "2019": "g0.6-1.2_m5",
+    "2020": "g0.6-1.2_m5",
+    "2021": "g0.6-1.2_m5",
+    "2022": "g0.6-1.2_m5",
+    "2023": "g0.6-1.2_m5",
+    "2024": "g0.6-1.2_m5",
+    "2025": "g0.6-1.2_m5",
+    "2026": "g0.6-1.2_m5"
+   },
+   "n": 204,
+   "mean": 14.44,
+   "t": 0.53
+  },
+  "SIL|N": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 0,
+   "mean": null,
+   "t": null
+  },
+  "SIL|O": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 0,
+   "mean": null,
+   "t": null
+  },
+  "SIL|R": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "S120_z0.5",
+    "2022": "S60_z0.75",
+    "2023": "none",
+    "2024": "none",
+    "2025": "none",
+    "2026": "none"
+   },
+   "n": 112,
+   "mean": -25.79,
+   "t": -1.83
+  },
+  "SIL|V": {
+   "picks": {
+    "2019": "none",
+    "2020": "none",
+    "2021": "nr4",
+    "2022": "nr7",
+    "2023": "nr7",
+    "2024": "nr7",
+    "2025": "none",
+    "2026": "nr4"
+   },
+   "n": 234,
+   "mean": -2.21,
+   "t": -0.06
+  }
+ }
+}
