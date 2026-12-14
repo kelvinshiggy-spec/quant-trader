@@ -2,7 +2,7 @@
 Sun Dec 13 2026, evening (PT). Research only: the Combine bot, Noise and all production code are unchanged.
 ## Bottom line
 * **No new strategy or market beat MNQ Noise.** 120 pre-registered tests on 9 markets. Only 2 passed the 2016-22 screen (MNQ Noise and the old MNQ ORB), and only MNQ Noise also held up in 2023-26.
-* **MGC (gold) and MYM (Dow):** no strategy works on either. Noise loses money on MYM and is flat on MGC. The best gold rule (NR7 breakout) passed 2016-22 but faded to nothing in 2023-26.
+* **MGC (gold) and MYM (Dow):** no strategy works on either. Noise loses money on MYM and is flat on MGC. The best gold rule (NR7 breakout) was positive in 2016-22 but not strong enough once 120 tests are corrected for (BH q 0.23), and it made almost nothing in 2023-26.
 * **Scanning MNQ + MGC + MYM and taking the strongest setup makes things worse.** 2023-26 Combine pass rate: 29%, against 52% for MNQ alone. The extra trades have no edge, so they add risk without adding profit.
 * **Over 65% pass is reachable only by trading smaller, not by adding markets.** MNQ Noise at 2 units passes 66% (2023-26) but takes a median 51 sessions, against 28 at 3 units. Every combination tested lies on or below this size trade-off.
 * **Turn of the month** (a published calendar effect) was strong on all four stock indices in 2023-26 but absent in 2016-22. It fails the rules set in advance, so its verdict is REJECT. It will be logged in the shadow because it costs nothing to watch.
@@ -82,6 +82,7 @@ Zero-edge control (Noise trades with random direction, 3 units): pass 26%, fail 
 * Overlapping losses: on 38% of losing days, two or more of MNQ/MGC/MYM lost together.
 * "Equal split" combinations pass more often only because each trade is smaller. At the same size, MNQ Noise alone is as good or better (compare with the yardstick rows).
 * A trap caught and removed: a first draft of "MNQ first" used "days when Noise did not trade", which is only known after the close. That look-ahead made the range fade look great. With the real-time version the gain disappears.
+Units vs contracts: 1 unit = $438 of initial risk = the median stop of one MNQ Noise trade, so on MNQ 1 unit = 1 MNQ and the Combine plan is 3 units. Other markets: contracts per unit in ranking.csv (MGC Noise 2.25, MYM Noise 3.14). Fractional yardstick rows (1.5/2/2.5 units) are a measuring stick, not a tradable size.
 ## Sizing: 1, 2 or 3 MNQ (2023-26, Noise unchanged)
 | MNQ | Pass | Pass <=20 | Fail <=20 | Median days | Funded alive |
 |---|---|---|---|---|---|

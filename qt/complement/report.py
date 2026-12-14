@@ -73,7 +73,8 @@ def build_md(R, P, I, S):
         f'* **No new strategy or market beat MNQ Noise.** {len(S)} pre-registered tests on 9 markets. Only {nA} passed the '
         f'2016-22 screen (MNQ Noise and the old MNQ ORB), and only MNQ Noise also held up in 2023-26.',
         '* **MGC (gold) and MYM (Dow):** no strategy works on either. Noise loses money on MYM and is flat on MGC. The '
-        'best gold rule (NR7 breakout) passed 2016-22 but faded to nothing in 2023-26.',
+        'best gold rule (NR7 breakout) was positive in 2016-22 but not strong enough once 120 tests are '
+        'corrected for (BH q 0.23), and it made almost nothing in 2023-26.',
         '* **Scanning MNQ + MGC + MYM and taking the strongest setup makes things worse.** 2023-26 Combine pass rate: '
         f"{pct(P['combos']['MNQ+MGC+MYM Noise | strongest-setup scanner']['conf']['pass_final'])}, against "
         f"{pct(b['ts_pass'])} for MNQ alone. The extra trades have no edge, so they add risk without adding profit.",
@@ -149,6 +150,9 @@ def build_md(R, P, I, S):
         'only known after the close. That look-ahead made the range fade look great. With the real-time version the '
         'gain disappears.',
     ]
+    L.append('Units vs contracts: 1 unit = $%.0f of initial risk = the median stop of one MNQ Noise trade, so on MNQ 1 unit = '
+             '1 MNQ and the Combine plan is 3 units. Other markets: contracts per unit in ranking.csv (MGC Noise 2.25, MYM '
+             'Noise 3.14). Fractional yardstick rows (1.5/2/2.5 units) are a measuring stick, not a tradable size.' % P['unit_risk_usd'])
     L.append('## Sizing: 1, 2 or 3 MNQ (2023-26, Noise unchanged)')
     L.append('| MNQ | Pass | Pass <=20 | Fail <=20 | Median days | Funded alive |')
     L.append('|---|---|---|---|---|---|')
