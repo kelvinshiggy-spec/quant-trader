@@ -28,6 +28,8 @@ class AccountRules:
     payout_cushion: float = 0.0       # funded: never withdraw below this balance above start
     monthly_fee: float = 0.0
     activation_fee: float = 0.0
+    one_time_fee: float = 0.0
+    drawdown_lock: float = 0.0        # EOD trailing max loss stops rising at start + this (Topstep 0, Lucid/FundedNext +100)
 
 
 def load_accounts(path: Path | None = None) -> dict[str, AccountRules]:
@@ -61,7 +63,7 @@ class Guard:
         r = self.rules
         if r.drawdown_mode == "static":
             return -r.max_drawdown
-        return min(self.peak - r.max_drawdown, 0.0)
+        return min(self.peak - r.max_drawdown, r.drawdown_lock)
 
     def can_trade(self, day_pnl: float) -> bool:
         r = self.rules
