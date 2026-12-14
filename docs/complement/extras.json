@@ -1,0 +1,42 @@
+{
+ "news": {
+  "fomc": {
+   "trades": 89,
+   "mean": -27.95,
+   "t": -0.74
+  },
+  "cpi": {
+   "trades": 98,
+   "mean": 26.66,
+   "t": 0.8
+  },
+  "nfp": {
+   "trades": 122,
+   "mean": 90.0,
+   "t": 2.95
+  },
+  "other_days": {
+   "trades": 2265,
+   "mean": 27.11
+  },
+  "fomc_entries_in_tier1_window": {
+   "trades": 16,
+   "usd": -2030.0,
+   "note": "50K Combine micro cap in the window is 3: a 3-MNQ market entry is allowed; pending orders do not fill, brackets that reduce are accepted"
+  }
+ },
+ "clustered": {
+  "two_year_paths": 200,
+  "mean_xfa_started": 4.33,
+  "mean_breaches": 0.35,
+  "p_two_or_more_within_10_sessions": 0.085,
+  "p_three_or_more_within_10_sessions": 0.04,
+  "dist_max_in_window": {
+   "0": 169,
+   "1": 14,
+   "2": 9,
+   "3": 4,
+   "4": 4
+  }
+ }
+}

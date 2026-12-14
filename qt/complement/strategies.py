@@ -18,17 +18,42 @@ VARIANTS = {
     'R': {f'S{s}_z{z}': dict(start=s, z=z) for s in (60, 120) for z in (0.5, 0.75)},
     'G': {f'g{a}-{b}_m{m}': dict(gmin=a, gmax=b, m=m) for (a, b) in ((0.15, 0.6), (0.6, 1.2)) for m in (5, 15)},
     'V': {'nr7': dict(nr='nr7'), 'nr4': dict(nr='nr4')},
+    'P': {f'from{e // 60:02d}00': dict(e=e) for e in (240, 360, 480)},
+    'A': {'late_bo': dict(vw=0), 'late_bo_vwap': dict(vw=1)},
     'C': {'turn_of_month': dict(flag='tom', eb=0, xb=389), 'pre_holiday': dict(flag='preholiday', eb=0, xb=389),
           'fomc_day': dict(flag='fomc', eb=30, xb=265)},
 }
 FAMILY_NAME = {'N': 'Noise (frozen rule)', 'O': 'ORB reference (frozen Dec 6)', 'R': 'Range-day fade (new)',
-               'G': 'Gap fade (new)', 'V': 'Compression breakout NR4/NR7 (new)', 'C': 'Calendar long (published)'}
+               'G': 'Gap fade (new)', 'P': 'Pre-open drift 04/06/08 ET -> 09:30 (phase 2)',
+               'A': 'Late breakout on Noise-quiet days (phase 2)', 'V': 'Compression breakout NR4/NR7 (new)', 'C': 'Calendar long (published)'}
 ORB_FROZEN = dict(m=60, entry=0, stop_mode=1, stop_k=0.25, rr=3.0, filter=E.FILTER_BITS['gap'] | E.FILTER_BITS['vwap'],
                   last_entry=150)
 
 
 def families_for(micro):
-    return [f for f in VARIANTS if f != 'C' or micro in CD.EQUITY_INDEX]
+    fams = [f for f in VARIANTS if f != 'C' or micro in CD.EQUITY_INDEX]
+    if micro not in CD.EQUITY_INDEX and micro != 'MGC':
+        fams = [f for f in fams if f != 'P']
+    return fams
+
+
+def _preopen(N, micro, e, hs, tk, delay):
+    pm = CD.premarket(micro, entries=(e,))
+    ent = pm[e]['entry']; low = pm[e]['low']; ex = pm['open930']
+    mv = pd.Series(np.abs(ex / ent - 1))
+    sd = 2.0 * mv.rolling(14, min_periods=10).mean().shift(1).to_numpy()
+    rows = []
+    for i in range(len(ent)):
+        if not N['ok'][i] or not np.isfinite(ent[i]) or not np.isfinite(sd[i]) or not np.isfinite(ex[i]):
+            continue
+        stp = 1.0 - sd[i]
+        lo = low[i] / ent[i]
+        if lo <= stp:
+            xp = stp; pnl = stp - 1.0 - 2 * hs - tk; why = 1; mae = lo - 1.0
+        else:
+            xp = ex[i] / ent[i]; pnl = xp - 1.0 - 2 * hs; why = 4; mae = min(0.0, lo - 1.0)
+        rows.append([i, 1, e - 570, 0, 1.0, xp, sd[i], pnl, mae, max(0.0, xp - 1.0), why, 1.0])
+    return np.array(rows, float).reshape(-1, K.NF)
 
 
 def _noise_strength(N, T):
@@ -75,6 +100,13 @@ def raw(micro, fam, name, cost_mult=1.0, delay=0):
         T = K.compression_breakout(N['o'], N['h'], N['l'], N['c'], N['pdh'], N['pdl'], np.nan_to_num(N['atr']),
                                    N[kw['nr']], N['ok'], 15, 270, 0.5, 2.0, delay, hs, tk, 0, 0)
         extra = dict(tgt_mult=2.0, tex=10 ** 6)
+    elif fam == 'P':
+        T = _preopen(N, micro, kw['e'], hs, tk, delay)
+        extra = dict(tgt_mult=0.0, tex=0)
+    elif fam == 'A':
+        T = K.late_breakout(N['o'], N['h'], N['l'], N['c'], N['v'], N['tp'], N['sig'], N['prev_ref'], N['ok'], kw['vw'],
+                            210, 330, 1.5, delay, hs, tk)
+        extra = dict(tgt_mult=1.5, tex=10 ** 6)
     elif fam == 'C':
         flag = CD.calendar_flags(N)[kw['flag']]
         T = K.window_long(N['o'], N['h'], N['l'], N['c'], N['sig'], flag, N['ok'], kw['eb'], kw['xb'], 2.0, delay,

@@ -206,3 +206,47 @@ def replay_random(o, h, l, c, sess, eb, risk, tgt_dist, tex, hs, tick, seed):
         _, _, p, _, _, _ = _manage(o, h, l, c, i, t, L, s, ent, stp, tgt, tex[j], hs, tick)
         pnl[j] = p
     return pnl
+
+
+@njit(cache=True)
+def late_breakout(o, h, l, c, v, tp, sig, pref, ok, vwap_confirm, start, last, rr, delay, hs, tick):
+    """A family: only on days where no Noise signal (band + VWAP side) has fired at any 30-min check up to the entry,
+    trade the first 1-min close beyond the session high/low made before `start`; stop = midpoint of that range,
+    target rr R, flat at the close."""
+    n, L = o.shape
+    out = np.full((n, NF), np.nan); k = 0
+    for i in range(n):
+        if not ok[i]:
+            continue
+        op = o[i, 0]; prev = pref[i]
+        hi_b = max(op, prev); lo_b = min(op, prev)
+        cv = 0.0; ctv = 0.0; vw = op; fired = False
+        H0 = -1e18; L0 = 1e18
+        for t in range(L):
+            if t >= 30 and t % 30 == 0:
+                d = t - 1; px = c[i, d]
+                if (px > hi_b * (1 + sig[i, d]) and px >= vw) or (px < lo_b * (1 - sig[i, d]) and px <= vw):
+                    fired = True
+            if fired:
+                break
+            if t >= start + 1 and t <= last:
+                px = c[i, t - 1]
+                s = 1 if px > H0 else (-1 if px < L0 else 0)
+                if s != 0 and vwap_confirm > 0 and ((s == 1 and px < vw) or (s == -1 and px > vw)):
+                    s = 0
+                if s != 0:
+                    tf = min(t + delay, L - 1)
+                    ent = o[i, tf]
+                    stp = 0.5 * (H0 + L0)
+                    risk = s * (ent - stp)
+                    if risk <= 0:
+                        break
+                    tgt = ent + s * rr * risk
+                    xb, xp, pnl, mae, mfe, why = _manage(o, h, l, c, i, tf, L, s, ent, stp, tgt, 10 ** 6, hs, tick)
+                    _put(out, k, i, s, tf, xb, ent, xp, risk, pnl, mae, mfe, why, abs(px - stp) / max(sig[i, t - 1] * op, 1e-12)); k += 1
+                    break
+            if t < start:
+                H0 = max(H0, h[i, t]); L0 = min(L0, l[i, t])
+            cv += v[i, t]; ctv += tp[i, t] * v[i, t]
+            vw = ctv / cv if cv > 0 else c[i, t]
+    return out[:k]

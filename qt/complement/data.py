@@ -112,3 +112,32 @@ def available() -> list:
         if (MD.ROOT / f"{sp['proxy']}.parquet").exists():
             out.append(m)
     return out
+
+
+def premarket(micro, entries=(240, 360, 480)) -> dict:
+    """Pre-open path per RTH session (ET minutes after midnight): first print at/after each entry minute (within 30 min),
+    lowest low from that entry to 09:29, and the 09:30 open. Raw proxy prices (returns are taken later)."""
+    sp = SPEC[micro]
+    if sp['proxy'] == 'BTCUSD':
+        raise ValueError('pre-open drift is for exchange-traded proxies')
+    N = load(micro)
+    df = pd.read_parquet(MD.ROOT / f"{sp['proxy']}.parquet", columns=['t', 'o', 'h', 'l', 'c'])
+    et = df['t'].dt.tz_convert('America/New_York')
+    mm = (et.dt.hour * 60 + et.dt.minute).to_numpy()
+    df = df.assign(date=et.dt.date, m=mm)
+    df = df[(df['m'] >= 240) & (df['m'] < 570)]
+    days = pd.Index(N['days'])
+    out = {}
+    g = df.groupby('date')
+    for e in entries:
+        x = df[(df['m'] >= e) & (df['m'] < e + 30)].groupby('date').first()
+        ent = x['o'].reindex(days).to_numpy(float)
+        low = df[df['m'] >= e].groupby('date')['l'].min().reindex(days).to_numpy(float)
+        out[e] = dict(entry=ent, low=low)
+    out['open930'] = N['o'][:, 0] * 0 + load_raw_open(micro)
+    return out
+
+
+def load_raw_open(micro):
+    D = _raw(micro)
+    return D['o'][:, 0]
