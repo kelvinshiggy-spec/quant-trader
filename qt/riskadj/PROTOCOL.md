@@ -38,3 +38,32 @@ Pick the highest pass_final; within 0.5 pts prefer fewer median sessions to pass
 thresholds. Confirm on CONF S1: fail_final <= A1 + 5 pts and pass_final >= A1 - 2 pts; otherwise deploy A1 (stay at
 1 MNQ, no automatic scaling). The allowance rule itself is deployed in every case (owner instruction) unless it raises
 DEV fail_final above B1 by more than 2 pts, in which case this is reported before deploying.
+
+---
+
+## Amendment 1 (2026-12-14 23:40 UTC, written AFTER the first results above, BEFORE any result below)
+
+Disclosure: the first run showed the owner's literal allowance rule (A1) nearly removes failures (DEV/CONF from today
+0.2% / 0.0%) but leaves most attempts stuck (no trade fits the thin cushion; open after 250 sessions 62%), so pass_final
+falls to 36-38% vs 57-63% for plain 1 MNQ. No scale tier confirmed on CONF. The owner's newer brief (Dec 14 3:24 PM PT)
+asks for a full audit, independent tests of loss-streak / cooldown / whipsaw rules, an internal daily limit below
+Topstep's, scaling and daily limits optimised on the real rules, Monte Carlo from $48,990.68, before-vs-after per change,
+and "do not overfit to today's losses or introduce unnecessary restrictions that eliminate profitable opportunities".
+
+Baseline P0 = what production does at 1 MNQ: 1 contract, no allowance skip, own daily cap $950 (no new entries once
+the day is <= -$950), firm DLL $1,000, +$1,350 profit stop, $150 MLL buffer.
+Each candidate changes ONE thing vs P0:
+* A_dll: skip if the full worst loss > own daily room (950 + day P&L).
+* A_mll: skip if the full worst loss > MLL cushion - 150.
+* A_both: both (= A1, the literal rule).
+* CAP700 / CAP500: internal daily limit $700 / $500 instead of $950.
+* STOP1 / STOP2: no new entries after 1 / 2 losing trades in the day.
+* COOL60: skip an entry within 60 minutes after a losing trade's exit (same day).
+* WHIP: skip an entry that reverses a losing trade's direction on the same day.
+* Tiers T(P2,P3): max size 1 / 2 / 3 by start-of-day balance (grid as above), sized DOWN to fit min(daily room,
+  MLL cushion - 150) but never below 1 (no skip).
+Decision rule (DEV, today-state): ADOPT if pass_final +2 pts or more with fail_final up at most 1 pt, OR fail_final -2 pts
+or more with pass_final down at most 1 pt; tiers: best pass_final among those meeting this. CONFIRM on CONF (same
+direction, same thresholds halved). Otherwise keep P0. Reported for every rule: pass/fail within 20/60 and final, open
+after 250, median sessions to pass, mean and p10 final balance change (profitability), worst balance (drawdown).
+Monte Carlo: 5,000 paths of 250 sessions from today's state, sessions resampled in blocks of 20 from 2016-2026.

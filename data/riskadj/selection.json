@@ -1,0 +1,50 @@
+{
+ "check_vs_dual_sim": {
+  "dual": 0.5166,
+  "riskadj": 0.5166
+ },
+ "pick_dev": "allow f1.0 2@0 3@1500",
+ "eligible": [
+  "allow f1.0 2@never 3@never",
+  "allow f1.0 2@-500 3@never",
+  "allow f1.0 2@-500 3@500",
+  "allow f1.0 2@-500 3@1000",
+  "allow f1.0 2@-500 3@1500",
+  "allow f1.0 2@-500 3@2000",
+  "allow f1.0 2@0 3@never",
+  "allow f1.0 2@0 3@500",
+  "allow f1.0 2@0 3@1000",
+  "allow f1.0 2@0 3@1500",
+  "allow f1.0 2@0 3@2000",
+  "allow f0.6 2@never 3@never",
+  "allow f0.6 2@-500 3@never",
+  "allow f0.6 2@-500 3@500",
+  "allow f0.6 2@-500 3@1000",
+  "allow f0.6 2@-500 3@1500",
+  "allow f0.6 2@-500 3@2000",
+  "allow f0.6 2@0 3@never",
+  "allow f0.6 2@0 3@500",
+  "allow f0.6 2@0 3@1000",
+  "allow f0.6 2@0 3@1500",
+  "allow f0.6 2@0 3@2000",
+  "allow f0.6 2@500 3@never",
+  "allow f0.6 2@500 3@1000",
+  "allow f0.6 2@500 3@1500",
+  "allow f0.6 2@500 3@2000",
+  "allow f0.6 2@1000 3@never",
+  "allow f0.6 2@1000 3@1500",
+  "allow f0.6 2@1000 3@2000"
+ ],
+ "top": [
+  "allow f1.0 2@0 3@1500",
+  "allow f1.0 2@0 3@2000",
+  "allow f1.0 2@0 3@never",
+  "allow f1.0 2@never 3@never"
+ ],
+ "confirmed_conf": false,
+ "deploy": "A1 1 MNQ + allowance",
+ "allowance_vs_B1_dev": {
+  "A1_fail": 0.0023,
+  "B1_fail": 0.157
+ }
+}
