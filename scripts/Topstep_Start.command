@@ -1,6 +1,6 @@
 #!/bin/bash
 # Topstep bot: one-click start (double-click in Finder).
-# 1) checks the code is the Dec 13 update (Monday_Update.command installs it), 2) replays your real MNQ trades, 3) waits for the market (3 PM PT),
+# 1) checks the code is the Dec 14 update (START HERE / Tuesday_Update.command installs it), 2) replays your real MNQ trades, 3) waits for the market (3 PM PT),
 # 4) runs the safety self-test on PRACTICE (always Practice, never the Combine), 5) if it passes: asks you to type YES
 # to switch on your 50K Combine (asked once), opens the status page and starts the bot on that ONE account.
 # Live Funded / real money accounts: impossible from here (the code refuses them).
@@ -18,7 +18,7 @@ cd "$DIR" 2>/dev/null || { big "FAIL: folder not found: $DIR"; read -r -p "Press
 
 say "Step 1 of 4: checking the installed code"
 echo "code version: $(cat VERSION 2>/dev/null || echo 'unknown (run Monday_Update.command first)')"
-grep -q "_resync" qt/topstep/runner.py || { big "OLD CODE: run Monday_Update.command first."; read -r -p "Press Enter to close"; exit 1; }
+grep -q "_book_from_balance" qt/topstep/runner.py || { big "OLD CODE: run the START HERE update first."; read -r -p "Press Enter to close"; exit 1; }
 
 say "Step 2 of 4: replaying your real MNQ trades through the 50K Combine rules"
 "$PY" -m qt.topstep replay >> "$OUT" 2>&1 && echo "done" || echo "skipped (not needed to trade)"
@@ -72,7 +72,7 @@ sleep 3
 open "http://127.0.0.1:8765"
 pbcopy < "$OUT"
 big "ALL DONE: the bot is RUNNING on $WHERE. Leave this window open, the Mac plugged in and the lid open."
-echo "It only trades New York hours: first possible trade Monday after 7:00 AM Pacific. To stop it: close this window."
+echo "It only trades New York hours (first check 7:00 AM Pacific), 1 MNQ per trade. Alerts pop up on this Mac. To stop it: close this window."
 caffeinate -dimsu env TOPSTEP_ORDERS=true "$PY" -m qt.topstep run >> "$OUT" 2>&1
 big "The bot stopped. Send a message to Claude and press Cmd+V to paste the details."
 pbcopy < "$OUT"
