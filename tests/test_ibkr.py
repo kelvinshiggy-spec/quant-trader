@@ -306,9 +306,12 @@ class FillingIB(FakeIB):
             q = Decimal(str(order.totalQuantity))
             t.orderStatus.status, t.orderStatus.filled = "Filled", q
             t.orderStatus.avgFillPrice = Decimal(str(self.price))
-            t.fills.append(Fill(contract=contract, execution=Execution(orderRef=order.orderRef),
-                                commissionReport=CommissionReport(commissionAndFees=Decimal("0.62")), time=None))
             m = contract.localSymbol
+            closing = self.held.get(m, 0) * (1 if order.action == "BUY" else -1) < 0
+            realized = Decimal("-10.62") if closing else 1.7976931348623157e308      # IBKR sends UNSET on opening fills
+            t.fills.append(Fill(contract=contract, execution=Execution(orderRef=order.orderRef),
+                                commissionReport=CommissionReport(commissionAndFees=Decimal("0.62"),
+                                                                  realizedPNL=realized), time=None))
             self.held[m] = self.held.get(m, 0) + (int(q) if order.action == "BUY" else -int(q))
             for o in self._trades:
                 if order.ocaGroup and o is not t and o.order.ocaGroup == order.ocaGroup and o.orderStatus.status == "Submitted":
@@ -382,6 +385,9 @@ def test_spread_is_seen_blocks_entries_and_is_flattened_per_month(tmp_path):
     H.go(16, 0, 30)
     msg = [t for k, t in H.notes if k == "daily_summary"][-1]
     assert "PAUSED" in msg
+    # the close of positions the bot did not open is reported with IBKR's numbers, not as a silent $0 day
+    assert "closed positions the bot did not open" in msg and "MNQZ6 @ 20000.00" in msg and "MNQH7 @ 20000.00" in msg
+    assert "IBKR realized $-21.24" in msg
 
 
 def test_summary_reports_positions_left_open(tmp_path):

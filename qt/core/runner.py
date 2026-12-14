@@ -417,8 +417,29 @@ class NoiseRunner:
             if mine and month == mine.get("contract"):
                 continue
             self.event("critical", f"{n:+d} {month} at IBKR not opened by the bot; closing it at the close")
-            self._send(f"{self.cfg.prefix}-{today:%Y%m%d}-eodflat-{month}", "SELL" if n > 0 else "BUY", abs(n),
-                       "close unknown position", contract=month)
+            cid = f"{self.cfg.prefix}-{today:%Y%m%d}-eodflat-{month}"
+            self._send(cid, "SELL" if n > 0 else "BUY", abs(n), "close unknown position", contract=month)
+            st["day"].setdefault("outside_closes", []).append({"cid": cid, "month": month, "qty": n})
+
+    def _outside_report(self, st):
+        """Closes of positions the bot did not open: not in the bot's own P&L, so reported separately with
+        IBKR's fill price and realized P&L (2026-12-14: the summary said $0 on a -$1,798 close)."""
+        out, total, known = [], 0.0, True
+        for c in st["day"].get("outside_closes", []):
+            o = self.ad.order(c["cid"]) or {}
+            side = "SELL" if c["qty"] > 0 else "BUY"
+            px = _f(o.get("avg_price"))
+            r = o.get("realized")
+            if r is None:
+                known = False
+            else:
+                total += _f(r)
+            out.append(f"{side} {abs(c['qty'])} {c['month']} @ {px:.2f}" if px else f"{side} {abs(c['qty'])} {c['month']} "
+                       f"({o.get('status', 'unknown')})")
+        if not out:
+            return None
+        tail = f"IBKR realized ${total:+,.2f}" if known else "realized P&L: check the IBKR statement"
+        return f"closed positions the bot did not open: {', '.join(out)}; {tail} (not in the bot's trade record)"
 
     def summary(self, st, today):
         tr = [t for t in st["trades"] if t["day"] == str(today)]
@@ -432,6 +453,9 @@ class NoiseRunner:
             bits.append(f"{D['errors']} errors today")
         if self.ctl().get("suspended"):
             bits.append(f"PAUSED: {self.ctl().get('reason', '')}")
+        outside = self._outside_report(st) if self.cfg.orders else None
+        if outside:
+            bits.append(outside)
         if held:
             bits.append(f"STILL OPEN AT IBKR AFTER THE CLOSE: {held}")
             self.event("critical", f"positions still open at IBKR after the close: {held}")

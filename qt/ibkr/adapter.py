@@ -146,16 +146,20 @@ class IBKRAdapter:
 
     def _norm(self, t) -> dict:
         s = t.orderStatus
-        comm = 0.0
+        comm, realized = 0.0, None
         for f in (t.fills or []):
             cr = getattr(f, "commissionReport", None)
             if cr is not None:
                 comm += num(getattr(cr, "commissionAndFees", None), None) or 0.0
+                r = num(getattr(cr, "realizedPNL", None))      # IBKR's realized P&L on closing fills (after fees)
+                if r is not None:
+                    realized = (realized or 0.0) + r
         avg = num(s.avgFillPrice)
         return {"cid": t.order.orderRef, "id": t.order.orderId, "status": STATUS.get(s.status, s.status.lower()),
                 "raw_status": s.status, "filled_qty": num(s.filled, 0.0), "qty": num(t.order.totalQuantity, 0.0),
                 "avg_price": avg if avg else None, "side": t.order.action.lower(),
-                "type": t.order.orderType, "commission": round(comm, 2), "contract": getattr(t.contract, "localSymbol", "")}
+                "type": t.order.orderType, "commission": round(comm, 2),
+                "realized": round(realized, 2) if realized is not None else None, "contract": getattr(t.contract, "localSymbol", "")}
 
     def _place(self, order, cid, contract=None):
         existing = self._trade(cid)
