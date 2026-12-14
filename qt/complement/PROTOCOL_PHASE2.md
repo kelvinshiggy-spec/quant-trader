@@ -41,3 +41,13 @@ Free sources: Yahoo MNQ=F / NQ=F / MGC=F / GC=F / YM=F / MYM=F / CL=F / 6E=F (1h
 Dukascopy is on this environment's allow-list but answered HTTP 429 (rate limited) on 2026-12-14.
 Session families on 24h data: Noise and ORB anchored at Tokyo 19:00 ET, London 03:00 ET, plus pre-open drift; the
 same A-D criteria; 1h Yahoo bars are only used to replicate the sign and size of hourly-resolution effects.
+
+## Amendment 2026-12-14 14:10 UTC (before any 24-hour result; Kelvin approved the Mac session at 14:02 UTC)
+24-hour data source on the Mac: Dukascopy 1-minute bid candles (free; the cloud gets HTTP 429), symbols XAUUSD (MGC),
+USA30IDXUSD (MYM), USATECHIDXUSD (MNQ), USA500IDXUSD (MES), LIGHTCMDUSD (MCL), EURUSD (M6E), 2016-01 .. 2026-12-11.
+Sessions inside Topstep's trading day (18:00 ET -> 16:10 ET): **Tokyo** 19:00 ET for 480 min, **London** 03:00 ET for
+390 min (ends 09:30 ET), plus **US** 09:30 ET for 390 min as a CFD-vs-ETF fidelity check. Families on each: N (Noise rule,
+checks every 30 min), O (ORB 60-min, frozen params), R (range fade), V (NR7/NR4 on that session's range). Drift family
+on 24-hour data: long 18:00 -> 09:30, 02:00 -> 09:30, 02:00 -> 04:00 ET (Boyarchenko et al. European-open window).
+Same A/B criteria; BH over all phase-1 + phase-2 tests. Yahoo MNQ=F / MGC=F / MYM=F (1h ~2y, 5m ~60d) are used only to
+measure CFD-vs-futures fidelity (return correlation, sign agreement), never to choose a rule.
