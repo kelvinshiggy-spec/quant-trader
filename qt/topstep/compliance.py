@@ -338,6 +338,23 @@ class ComplianceEngine:
                 # the MLL is allowed (freezing the account instead ends it just the same, see the Dec 6 follow-up
                 # study), but never within mll_buffer_usd of the MLL
                 need(room > 0, "mll_room", f"balance within ${self.bot.get('mll_buffer_usd', 150)} of the MLL")
+        # risk allowance (owner, 2026-12-14): the trade's FULL worst loss (stop + slippage + fees, not capped by the firm
+        # DLL) must fit what is left of the daily limit and/or the cushion above the MLL; the runner sizes down to the
+        # largest size that fits, and skips the trade when even 1 MNQ does not (study: qt/riskadj, PROTOCOL.md)
+        ra = (self.bot.get("risk_allowance") or {}).get(acct.kind) or {}
+        if has_stop and (ra.get("daily_room") or ra.get("mll_cushion")):
+            allow, parts = float("inf"), []
+            if ra.get("daily_room"):
+                if dll:
+                    allow = min(allow, float(dll) + day - float(self.bot.get("dll_buffer_usd", 50)))
+                if cap:
+                    allow = min(allow, float(cap) + day)
+                parts.append("daily room")
+            if ra.get("mll_cushion") and mll is not None and acct.balance is not None:
+                allow = min(allow, acct.balance - mll - float(self.bot.get("mll_buffer_usd", 150)))
+                parts.append("MLL cushion")
+            need(worst <= allow, "risk_allowance",
+                 f"full worst loss ${worst:.0f} (stop + slippage + fees) > allowance ${allow:.0f} ({' / '.join(parts)})")
         dps = self.bot.get("daily_profit_stop_usd", {}).get(acct.kind)
         need(not dps or day < dps, "daily_profit_stop", f"day already +${day:.0f}")
         if acct.kind == "combine":

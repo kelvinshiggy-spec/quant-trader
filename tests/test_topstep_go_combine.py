@@ -59,41 +59,49 @@ class FakeCombine(FakeTopstep):
     def __init__(self):
         super().__init__()
         self.bal = 50000.0
+        self.can_trade = True
 
     def snapshot(self):
         A, Mk = super().snapshot()
-        A.id, A.kind, A.name = "4242", "combine", self.account
+        A.id, A.kind, A.name, A.can_trade = "4242", "combine", self.account, self.can_trade
         return A, Mk
 
 
-def combine_runner(tmp_path, bal=50000.0, day_pnl=0.0):
+def combine_runner(tmp_path, bal=50000.0, day_pnl=0.0, contracts=None, **bot):
     (tmp_path / "AUTHORIZATION.json").write_text(json.dumps({"account_id": "4242", "kind": "combine", "by": "owner",
                                                              "date": DAY.isoformat(),
                                                              "statement": "I authorize the bot to trade this account"}))
     (tmp_path / "selftest_report.json").write_text(json.dumps({"all_critical_passed": True, "date": DAY.isoformat()}))
     b = load_json("topstep_bot.json")
     b.update(allowed_kinds=["practice", "combine"], account_allowlist=["4242"], required_platform=None,
-             authorization_file=str(tmp_path / "AUTHORIZATION.json"), selftest_report=str(tmp_path / "selftest_report.json"))
+             authorization_file=str(tmp_path / "AUTHORIZATION.json"), selftest_report=str(tmp_path / "selftest_report.json"),
+             **bot)
     e = ComplianceEngine(bot=b, env={})
     e.rules["verified_on"] = DAY.isoformat()
     st = AccountState(account_id="4242", kind="combine", start_balance=50000.0, peak_eod=50000.0, expected_balance=bal)
     st.day, st.day_pnl = str(DAY), day_pnl
     fb = FakeCombine()
     fb.bal = bal
-    r = build({"TOPSTEP_ORDERS": "true"}, fb, e, st, tmp_path, contracts=int(b["contracts"]["combine"]))
+    r = build({"TOPSTEP_ORDERS": "true"}, fb, e, st, tmp_path, contracts=int(contracts or b["contracts"]["combine"]))
     r.clock = fb.clock
     return fb, r, st
 
 
-def test_combine_trades_3_mnq_with_a_broker_stop(tmp_path):
-    fb, r, st = combine_runner(tmp_path)
+def test_combine_trades_1_mnq_with_a_broker_stop(tmp_path):
+    fb, r, st = combine_runner(tmp_path)                  # owner 2026-12-14: Combine at 1 MNQ
     r.step()
     assert [x[0] for x in fb.sent][:2] == ["MKT", "PROTECT"], (fb.sent, st.log[-5:])
-    assert fb.sent[0][3] == 3
+    assert fb.sent[0][3] == 1
+
+
+def test_combine_can_still_trade_3_mnq_when_configured(tmp_path):
+    fb, r, st = combine_runner(tmp_path, contracts=3, risk_allowance={})
+    r.step()
+    assert fb.sent and fb.sent[0][3] == 3, (fb.sent, st.log[-5:])
 
 
 def test_combine_drops_to_1_mnq_near_the_target(tmp_path):
-    fb, r, st = combine_runner(tmp_path, bal=52300.0)
+    fb, r, st = combine_runner(tmp_path, bal=52300.0, contracts=3)
     r.step()
     assert fb.sent and fb.sent[0][0] == "MKT" and fb.sent[0][3] == 1, (fb.sent, st.log[-5:])
 
@@ -118,10 +126,128 @@ def test_combine_keeps_away_from_the_maximum_loss_limit(tmp_path):
 
 
 def test_combine_trade_risk_always_fits_the_room_left(tmp_path):
-    fb, r, st = combine_runner(tmp_path, bal=48300.0)              # $300 above the MLL
+    fb, r, st = combine_runner(tmp_path, bal=48300.0, risk_allowance={})   # $300 above the MLL
     r.step()
     if fb.sent:
         _, cid, side, qty = fb.sent[0]
         stop = fb.sent[1][2]
         risk = abs(fb.orders[cid]["avg_price"] - stop) * 2.0 * qty
         assert risk * 1.25 <= 300 - 150 + 1e-6 or risk <= 300, (risk, fb.sent)
+
+
+# ---------------------------------------------------------------- 2026-12-14 owner-approved fixes
+def _worst(fb, qty):
+    cid = fb.sent[0][1]
+    stop = fb.sent[1][2]
+    return qty * ((abs(fb.orders[cid]["avg_price"] - stop) + 2.0) * 2.0 + 1.5)
+
+
+def test_allowance_sizes_down_to_what_fits(tmp_path):
+    # $50 of daily room left (day -$900: firm DLL 1,000 - 900 - 50 buffer; own cap 950 - 900): 3 MNQ planned (the test
+    # bars give a ~$24 worst loss per contract), only the size whose full worst loss fits goes out
+    fb, r, st = combine_runner(tmp_path, bal=49100.0, day_pnl=-900.0, contracts=3)
+    r.step()
+    assert fb.sent, st.log[-6:]
+    q = fb.sent[0][3]
+    assert 1 <= q < 3 and _worst(fb, q) <= 50 + 1e-6 < _worst(fb, q + 1), (q, _worst(fb, q))
+
+
+def test_allowance_skips_a_trade_bigger_than_the_cushion(tmp_path):
+    fb, r, st = combine_runner(tmp_path, bal=48160.0)          # MLL 48,000: cushion 160 - 150 = $10 < 1 MNQ
+    r.step()
+    assert fb.sent == [], fb.sent
+    assert any("risk_allowance" in x for _, x in st.log), st.log[-5:]
+    assert not (r.db.kv_get("topstep_ctl") or {}).get("suspended")
+
+
+def test_allowance_switched_off_trades_the_signal(tmp_path):
+    fb, r, st = combine_runner(tmp_path, bal=48160.0, risk_allowance={})
+    r.step()
+    assert fb.sent and fb.sent[0][3] == 1, (fb.sent, st.log[-5:])
+
+
+def _open_trade(tmp_path, bal=49381.28, **kw):
+    fb, r, st = combine_runner(tmp_path, bal=bal, risk_allowance={}, **kw)
+    r.step()
+    assert fb.sent[:2] and fb.sent[0][0] == "MKT", st.log[-5:]
+    return fb, r, st, fb.sent[0][1]
+
+
+def test_daily_limit_liquidation_is_booked_from_the_balance(tmp_path):
+    fb, r, st, cid = _open_trade(tmp_path)
+    side = 1 if fb.sent[0][2].lower() == "buy" else -1
+    entry = fb.orders[cid]["avg_price"]
+    # Topstep's DLL flattens the account, cancels our stop, locks the account for the day
+    fb.orders[cid + "-s"]["status"] = "canceled"
+    fb.pos, fb.bal, fb.can_trade = 0, 49381.28 - 391.40, False
+    fb.now += dt.timedelta(minutes=1)
+    r.step()
+    rec = r.load()["trades"][-1]
+    assert abs(rec["pnl_usd"] - (-391.40)) < 0.02, rec
+    assert rec["exit_px"] is not None and side * (rec["exit_px"] - entry) < 0 and not rec["price_unknown"]
+    assert "daily loss limit" in rec["why"]
+    assert abs(st.day_pnl - (-391.40)) < 0.02 and st.expected_position == 0
+    assert not (r.db.kv_get("topstep_ctl") or {}).get("suspended"), "a DLL lock is not a reason to suspend"
+    assert "daily loss limit" in (r.load()["day"].get("skip") or "")
+
+
+def test_mll_liquidation_suspends(tmp_path):
+    fb, r, st, cid = _open_trade(tmp_path, bal=48600.0)
+    fb.orders[cid + "-s"]["status"] = "canceled"
+    fb.pos, fb.bal, fb.can_trade = 0, 48000.0, False
+    fb.now += dt.timedelta(minutes=1)
+    r.step()
+    assert "maximum loss" in r.load()["trades"][-1]["why"]
+    assert (r.db.kv_get("topstep_ctl") or {}).get("suspended")
+
+
+def test_stop_canceled_with_position_still_open_closes_and_suspends(tmp_path):
+    fb, r, st, cid = _open_trade(tmp_path)
+    fb.orders[cid + "-s"]["status"] = "canceled"            # position still held at the broker
+    fb.now += dt.timedelta(minutes=1)
+    r.step()
+    assert fb.pos == 0 and (r.db.kv_get("topstep_ctl") or {}).get("suspended")
+
+
+def test_booked_pnl_follows_topstep_balance(tmp_path):
+    fb, r, st, cid = _open_trade(tmp_path)
+    fb.orders[cid + "-s"].update(status="filled", avg_price=fb.orders[cid]["avg_price"] - 50.0, filled_qty=1)
+    fb.pos = 0
+    fb.bal = 49381.28 - 160.0                                # Topstep says -$160 (bot will compute about -$101)
+    fb.now += dt.timedelta(minutes=1)
+    r.step()
+    rec = r.load()["trades"][-1]
+    assert rec["pnl_usd"] == min(rec["pnl_bot_usd"], -160.0) and abs(st.day_pnl - rec["pnl_usd"]) < 0.01, rec
+
+
+def test_day_pnl_resyncs_from_topstep_when_flat(tmp_path):
+    fb, r, st = combine_runner(tmp_path, bal=48990.68 - 300.0, risk_allowance={})
+    st.eod = [("2026-12-07", 48990.68)]                       # previous weekday's close (DAY is Tue 2026-12-08)
+    st.expected_balance, st.day_pnl = 48990.68 - 300.0, 0.0  # books say flat day, Topstep says -$300
+    fb.now = fb.now.replace(minute=0, second=30)              # before the first check
+    r.step()
+    assert abs(st.day_pnl - (-300.0)) < 0.01, st.log[-5:]
+
+
+def test_set_size_and_set_skip_write_bot_local(root):
+    M.set_size(1)
+    M.set_skip("off")
+    b = M.bot_config()
+    assert b["contracts"]["combine"] == 1 and b["contracts"]["practice"] == 1
+    assert b["risk_allowance"]["combine"] == {"daily_room": False, "mll_cushion": False}
+    M.set_skip("on")
+    assert M.bot_config()["risk_allowance"]["combine"]["mll_cushion"] is True
+    with pytest.raises(SystemExit):
+        M.set_size(9)
+
+
+def test_alerts_log_and_mac_notification(tmp_path):
+    from qt.topstep.alerts import make_notify
+    calls = []
+    n = make_notify(tmp_path, run=lambda a, **k: calls.append(a), system=lambda: "Darwin")
+    n("risk_alert", 'Topstep daily loss limit "hit"')
+    n("trade_close", "closed")
+    assert "risk_alert" in (tmp_path / "alerts.log").read_text()
+    assert 'sound name "Basso"' in calls[0][2] and "sound" not in calls[1][2] and '\\"hit\\"' in calls[0][2]
+    make_notify(tmp_path, run=lambda a, **k: calls.append(a), system=lambda: "Linux")("risk_alert", "x")
+    assert len(calls) == 2

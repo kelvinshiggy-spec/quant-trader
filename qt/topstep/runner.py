@@ -19,7 +19,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from ..core import noise_area as na
-from ..core.runner import NoiseRunner, RunnerCfg
+from ..core.runner import LEGS, NoiseRunner, RunnerCfg
 
 log = logging.getLogger("topstep.runner")
 ET = ZoneInfo("America/New_York")
@@ -162,22 +162,105 @@ class TopstepRunner(NoiseRunner):
                 return
             notes.append(f"balance {acct.balance:.2f} vs books {s.expected_balance:.2f} ({diff:+.2f}, unrecorded fills/fees)")
             s.expected_balance = acct.balance
+        # day P&L from Topstep = balance now - last close, only when that close is the previous weekday (a missing
+        # close would otherwise pull an older day's result into today)
+        sod = None
+        if s.day and s.eod:
+            d, b = s.eod[-1]
+            today = dt.date.fromisoformat(s.day)
+            prev = today - dt.timedelta(days=3 if today.weekday() == 0 else 1)
+            if d == prev.isoformat():
+                sod = b
+        if sod is not None and acct.balance is not None:
+            broker_day = round(acct.balance - float(sod), 2)
+            if abs(broker_day - s.day_pnl) > tol:
+                notes.append(f"day P&L {s.day_pnl:+.2f} vs Topstep {broker_day:+.2f} (balance {acct.balance:.2f} - "
+                             f"last close {float(sod):.2f}); using Topstep's")
+                s.day_pnl = broker_day
         if notes:
             for n in notes:
                 s.note(now, "RE-SYNC: " + n)
                 self.event("warning", "re-synced with TopstepX: " + n)
             s.save(self.ad.root)
 
+    def sync(self, st, today):
+        """Recognises a position Topstep closed itself (2026-12-14: the firm Daily Loss Limit liquidated the short and
+        canceled our stop; the bot saw 'stop lost', booked no price, under-counted the day by ~$390 and suspended).
+        When our stop is canceled, none of our legs filled, no exit of ours is working and the account is FLAT, the
+        position was closed outside the bot: book it at the price implied by Topstep's balance change, and if Topstep
+        has locked the account (can_trade false) stop for the day (DLL) or suspend (balance at the MLL = account lost).
+        With a position still open, the base rule applies (close it and suspend)."""
+        p = st.get("pos")
+        if (self.cfg.orders and p and p.get("status") == "open" and p.get("protected") and not p.get("exit_cid")
+                and p.get("day") == str(today)):
+            o = self.ad.order(p["cid"] + "-s")
+            if o and o.get("status") in ("canceled", "rejected") and not any(
+                    (self.ad.order(p["cid"] + leg) or {}).get("status") == "filled" for leg, _ in LEGS):
+                acct, _ = self.ad.snapshot()
+                if acct.position == 0 and acct.balance is not None:
+                    locked = acct.can_trade is False
+                    mll = self.ad.e.mll_level(self.ad.st.kind, self.ad.st)
+                    lost = mll is not None and acct.balance <= mll + 1.0
+                    why = ("Topstep maximum loss limit (account liquidated)" if lost else
+                           "Topstep daily loss limit (firm liquidation)" if locked else
+                           "closed outside the bot (manual or firm)")
+                    self._book_from_balance(st, acct.balance, why)
+                    if lost:
+                        self.suspend(st, "Topstep maximum loss limit reached")
+                    elif locked:
+                        st["day"]["skip"] = "Topstep daily loss limit reached: no new entries until the next session"
+                        self.event("critical", f"{why}: Topstep closed the position and locked the account for today. "
+                                               f"Balance {acct.balance:.2f}. No new entries until the next session.")
+                    else:
+                        self.event("critical", f"position {p['cid']} was closed outside the bot; booked from the balance "
+                                               f"({acct.balance:.2f}). Check TopstepX if this was not you.")
+                    return None
+        return super().sync(st, today)
+
+    def _book_from_balance(self, st, balance, why):
+        """Books the open position at the exit price implied by the broker balance change since the last booked
+        balance (fees included); without a reference balance it falls back to an unknown price (fees only)."""
+        p, s = st["pos"], self.ad.st
+        mult = float(getattr(self.ad, "multiplier", 2.0) or 2.0)
+        fees = float(p.get("fees") or 0.0) or 1.24 * p["qty"]
+        px = None
+        if s.expected_balance is not None and p.get("entry_px"):
+            delta = float(balance) - float(s.expected_balance)
+            px = round(float(p["entry_px"]) + p["side"] * (delta + fees) / (mult * p["qty"]), 2)
+        p["fees"] = fees
+        self._book(st, px, why)
+
     def _book(self, st, px, why):
+        s = self.ad.st
+        before = s.expected_balance
         super()._book(st, px, why)
         rec = st["trades"][-1]
-        s = self.ad.st
         bal = None
         try:
             bal = self.ad.snapshot()[0].balance if self.cfg.orders else None
         except Exception:  # noqa: BLE001
             pass
-        s.on_close(float(rec["pnl_usd"]), bal)
+        pnl = float(rec["pnl_usd"])
+        tol = float(self.ad.e.bot.get("balance_tolerance_usd", 25))
+        for _ in range(3 if self.cfg.orders else 0):          # the balance can lag the fill by a moment
+            if bal is None or before is None or abs((bal - before) - pnl) <= tol:
+                break
+            try:
+                self.ad.sleep(1.0)
+                bal = self.ad.snapshot()[0].balance
+            except Exception:  # noqa: BLE001
+                break
+        if bal is not None and before is not None and abs((bal - before) - pnl) > tol:
+            # Topstep's balance decides the daily limit, the MLL and the target. A balance that has not caught up yet
+            # must not make the day look better: take the worse of the two now; _resync() sets the exact day P&L
+            # from Topstep once flat
+            broker = round(bal - before, 2)
+            use = min(pnl, broker)
+            self.event("warning", f"P&L reconciled with Topstep: bot booked ${pnl:+.2f}, balance changed ${broker:+.2f}"
+                                  f" ({why}); using ${use:+.2f}")
+            rec["pnl_bot_usd"], rec["pnl_broker_usd"], rec["pnl_usd"] = pnl, broker, use
+            pnl = use
+        s.on_close(pnl, bal)
         s.save(self.ad.root)
 
     def step(self):

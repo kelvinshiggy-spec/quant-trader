@@ -215,7 +215,7 @@ Live (real-money) trading: <span class="tag bad">DISABLED</span></p>"""]
         st = "running" if a["running"] else "NOT RUNNING"
         rows = [("Bot status", f"<span class='tag {'ok' if a['running'] else 'bad'}'>{st}</span> (last report "
                  f"{_fmt(int(a['status_age_s'])) if a['status_age_s'] is not None else '-'} s ago; step {_fmt(a['step'])})"),
-                ("Connection", _fmt(a["connected"])), ("Orders", "ON (Practice)" if a["orders"] else "OFF (dry run)"),
+                ("Connection", _fmt(a["connected"])), ("Orders", f"ON ({a['kind'].capitalize()})" if a["orders"] else "OFF (dry run)"),
                 ("Active strategy", _fmt(a["strategy"])), ("Contract / size", f"{_fmt(a['contract'])} / {_fmt(a['contracts'])} MNQ"),
                 ("Last price", f"{_fmt(a['last'])} ({_fmt(int(a['price_age_s'])) if a['price_age_s'] is not None else '-'} s old)"),
                 ("Balance", _fmt(a["balance"], True)), ("Today's P&L", _fmt(a["day_pnl"], True)),

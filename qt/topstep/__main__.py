@@ -20,6 +20,9 @@
   python -m qt.topstep authorize ID KIND  owner authorizes a Combine/XFA account (after a passed self-test)
   python -m qt.topstep go-combine   find the 50K Combine, typed YES, authorize it and make it the bot's account
   python -m qt.topstep resume       clear a bot suspension (owner)
+  python -m qt.topstep set-size N [KIND]   contracts per trade for the account kind (default combine)
+  python -m qt.topstep set-skip on|off [KIND]  risk-allowance rule: skip/size down entries whose full worst loss does
+                                    not fit the daily room and the MLL cushion (owner rule 2026-12-14)
 """
 from __future__ import annotations
 
@@ -201,6 +204,27 @@ def resume():
     print("resumed: new entries allowed again (kill switch untouched)")
 
 
+def set_size(n, kind="combine"):
+    n = int(n)
+    cap = int(load_json("topstep_bot.json")["max_contracts"].get(kind, 1))
+    if not 1 <= n <= cap:
+        raise SystemExit(f"size must be 1..{cap} for {kind}")
+    loc = _local()
+    loc["contracts"] = dict(load_json("topstep_bot.json").get("contracts", {}), **loc.get("contracts", {}), **{kind: n})
+    _save_local(loc)
+    print(f"{kind}: {n} MNQ per trade (takes effect when the bot starts)")
+
+
+def set_skip(on, kind="combine"):
+    on = str(on).lower() in ("on", "true", "1", "yes")
+    loc = _local()
+    ra = dict(load_json("topstep_bot.json").get("risk_allowance", {}), **loc.get("risk_allowance", {}))
+    ra[kind] = {"daily_room": on, "mll_cushion": on}
+    loc["risk_allowance"] = ra
+    _save_local(loc)
+    print(f"{kind}: skip trades that do not fit the room left = {'ON' if on else 'OFF'} (takes effect when the bot starts)")
+
+
 def set_mll(aid, level):
     st = AccountState.load(aid, ROOT)
     kind = _local().get("kinds", {}).get(aid, st.kind)
@@ -340,9 +364,13 @@ def run():
     contracts = int(loc.get("contracts", {}).get(st.kind, e.bot.get("contracts", {}).get(st.kind, contracts)))
     from . import fleet
     from .runner import build
-    r = build(env, b, e, st, ROOT, contracts, others=lambda: fleet.peers(ROOT, str(b.account_id)))
+    from .alerts import make_notify
+    notify = make_notify(ROOT, title=f"Topstep bot ({st.kind})")
+    r = build(env, b, e, st, ROOT, contracts, notify=notify, others=lambda: fleet.peers(ROOT, str(b.account_id)))
     last_pub = 0.0
+    fails = 0
     log.info("Topstep bot on %s (%s), %d MNQ, orders %s", b.account, st.kind, contracts, r.cfg.orders)
+    notify("info", f"bot started on {b.account} ({st.kind}), {contracts} MNQ, orders {'ON' if r.cfg.orders else 'OFF'}")
     while True:
         try:
             res = r.step()
@@ -351,9 +379,21 @@ def run():
                 fleet.publish(ROOT, A, st)
                 _status(b, A, M, r, contracts, res)
                 last_pub = time.time()
+            if fails >= 3:
+                notify("info", f"connection back after {fails} failed cycles")
+            fails = 0
         except Exception as ex:  # noqa: BLE001 - connection loss etc.: log, back off, keep the stop at the broker
             log.exception("step failed: %s", ex)
             res = "error"
+            fails += 1
+            if fails == 3:
+                notify("disconnect", f"3 cycles failed in a row ({type(ex).__name__}: {str(ex)[:120]}); retrying. "
+                                     "Stops and targets stay at Topstep.")
+            if fails >= 3 and fails % 3 == 0:
+                try:
+                    b.token = None                      # force a fresh login on the next call
+                except Exception:  # noqa: BLE001
+                    pass
             time.sleep(10)
         time.sleep(5 if res == "session" else 30)
 
@@ -391,6 +431,10 @@ def main():
         return set_mll(a[1], a[2])
     if cmd == "authorize":
         return authorize(a[1], a[2])
+    if cmd == "set-size":
+        return set_size(*a[1:3])
+    if cmd == "set-skip":
+        return set_skip(*a[1:3])
     print(__doc__)
 
 

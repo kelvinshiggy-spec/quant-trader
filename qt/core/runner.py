@@ -109,6 +109,11 @@ class NoiseRunner:
         st["trades"] = st["trades"][-200:]
         self.db.kv_set(self.k + "_state", st)
 
+    @property
+    def where(self):
+        """Broker name for messages (the Topstep bot reuses this runner)."""
+        return "Topstep" if self.cfg.prefix == "topstep" else "IBKR"
+
     def ctl(self):
         return self.db.kv_get(self.cfg.prefix + "_ctl") or {"suspended": False}
 
@@ -116,7 +121,7 @@ class NoiseRunner:
         log.log(logging.WARNING if level in ("warning", "critical", "error") else logging.INFO, msg)
         self.db.event(level, self.cfg.prefix, msg)
         if level in ("critical", "error"):
-            self.notify("risk_alert", f"IBKR MNQ: {msg}")
+            self.notify("risk_alert", f"{self.where} MNQ: {msg}")
 
     def suspend(self, st, reason):
         self.db.kv_set(self.cfg.prefix + "_ctl", {"suspended": True, "reason": reason, "at": self.clock().isoformat(), "by": "bot"})
@@ -210,7 +215,7 @@ class NoiseRunner:
             p["protected"] = True
             c = self.ad.order(p["cid"] + "-c") if self._flat_at else None
             p["timed_exit"] = bool(c and c["status"] in ("accepted", "filled"))
-            self.event("info", f"stop {p['stop_px']} / target {p['tgt_px']} placed at IBKR (one cancels the other); "
+            self.event("info", f"stop {p['stop_px']} / target {p['tgt_px']} placed at {self.where} (one cancels the other); "
                                f"broker-side 3:59 PM exit {'placed' if p['timed_exit'] else 'NOT accepted (bot closes instead)'}")
             return True
         self.event("critical", f"protective stop not confirmed ({r.get('error', 'no acknowledgement')}); closing the position")
@@ -278,7 +283,7 @@ class NoiseRunner:
                 log.warning("trade CSV append failed: %s", e)
         self.event("info", f"closed {rec['side']} {rec['qty']} {rec['contract']} ({why}): {rec['points']:+.2f} pts, "
                            f"${rec['pnl_usd']:+.2f} after fees")
-        self.notify("trade_close", f"IBKR MNQ {rec['side']} closed ({why}): ${rec['pnl_usd']:+.2f}")
+        self.notify("trade_close", f"{self.where} MNQ {rec['side']} closed ({why}): ${rec['pnl_usd']:+.2f}")
 
     def day_pnl(self, st, today):
         return sum(_f(t.get("pnl_usd")) for t in st["trades"] if t["day"] == str(today))
@@ -313,7 +318,7 @@ class NoiseRunner:
             self.suspend(st, f"{D['entries']} entries today (cap {self.cfg.max_entries}): possible duplicate-order loop"); return
         held = self.ad.positions() if self.cfg.orders else {}
         if held:
-            self.suspend(st, f"unexpected MNQ position at IBKR before an entry: {held}"); return
+            self.suspend(st, f"unexpected MNQ position at {self.where} before an entry: {held}"); return
         cid = f"{self.cfg.prefix}-{today:%Y%m%d}-{t}"
         side = "BUY" if new > 0 else "SELL"
         D["entries"] += 1
@@ -411,7 +416,7 @@ class NoiseRunner:
         D = st["day"]
         if extra and D.get("unexpected") != extra:
             D["unexpected"] = extra
-            self.suspend(st, f"MNQ positions at IBKR not opened by the bot: {extra}")
+            self.suspend(st, f"MNQ positions at {self.where} not opened by the bot: {extra}")
         return extra
 
     def flatten_unknown(self, st, today):
@@ -420,7 +425,7 @@ class NoiseRunner:
         for month, n in self.ad.positions().items():
             if mine and month == mine.get("contract"):
                 continue
-            self.event("critical", f"{n:+d} {month} at IBKR not opened by the bot; closing it at the close")
+            self.event("critical", f"{n:+d} {month} at {self.where} not opened by the bot; closing it at the close")
             self._send(f"{self.cfg.prefix}-{today:%Y%m%d}-eodflat-{month}", "SELL" if n > 0 else "BUY", abs(n),
                        "close unknown position", contract=month)
 
@@ -428,7 +433,7 @@ class NoiseRunner:
         tr = [t for t in st["trades"] if t["day"] == str(today)]
         D = st["day"]
         held = self.ad.positions() if self.cfg.orders else {}
-        bits = [f"IBKR MNQ {today}: {len(tr)} trades, ${self.day_pnl(st, today):+.2f} after fees "
+        bits = [f"{self.where} MNQ {today}: {len(tr)} trades, ${self.day_pnl(st, today):+.2f} after fees "
                 f"({'paper' if self.cfg.orders else 'dry run'})"]
         if any(t.get("price_unknown") for t in tr):
             bits.append("some P&L unknown (check the IBKR statement)")
@@ -438,7 +443,7 @@ class NoiseRunner:
             bits.append(f"PAUSED: {self.ctl().get('reason', '')}")
         if held:
             bits.append(f"STILL OPEN AT IBKR AFTER THE CLOSE: {held}")
-            self.event("critical", f"positions still open at IBKR after the close: {held}")
+            self.event("critical", f"positions still open at {self.where} after the close: {held}")
         msg = "; ".join(bits)
         self.event("info", msg)
         self.notify("daily_summary", msg)

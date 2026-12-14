@@ -83,7 +83,7 @@ class GuardedBroker:
         d, acct = self._check(cid, sgn, qty, "MKT", purpose, **kw)
         if not d.allow:
             if purpose == "entry":
-                self.notify("risk_alert", f"Topstep entry blocked: {'; '.join(d.reasons)[:300]}")
+                self.notify("entry_blocked", f"Topstep entry blocked: {'; '.join(d.reasons)[:300]}")
             return {"cid": cid, "status": "rejected", "blocked": d.reasons}
         if purpose == "entry":
             self.st.on_entry_sent(cid, self._now(), d.worst_loss)

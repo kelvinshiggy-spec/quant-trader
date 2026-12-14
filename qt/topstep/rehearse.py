@@ -9,6 +9,8 @@ Scenarios (each starts from its own empty data folder):
   C  restart in the middle of a trade (new process)     -> the bracket is found again and the exit is booked
   D  six refused signals in one day (size limit 0)      -> nothing sent, never suspended
   E  kill switch file during a trade                    -> flattened, no new entries
+  F  Topstep's daily loss limit liquidates a trade (Dec 14) -> booked at Topstep's balance, no suspension, no more
+                                                           entries that day, trading resumes the next day
 
 python -m qt.topstep.rehearse  -> data/topstep/rehearsal/rehearsal_dec7_11.json"""
 from __future__ import annotations
@@ -52,6 +54,7 @@ class SimTopstepX:
         self.pos, self.orders, self.sent, self.bal = 0, {}, [], 150000.0
         self.brk = None                          # (cid, side, qty, stop, tgt)
         self.fills = []
+        self.can_trade = True
 
     # ---- data
     def clock(self):
@@ -92,7 +95,8 @@ class SimTopstepX:
         return {self.front(): self.pos} if self.pos else {}
 
     def snapshot(self):
-        return (Account(id="111", kind="practice", name=self.account, balance=self.bal, balance_at=self.now, position=self.pos),
+        return (Account(id="111", kind="practice", name=self.account, balance=self.bal, balance_at=self.now, position=self.pos,
+                        can_trade=self.can_trade),
                 Market(last=self._px(), last_at=self.now, connected=True, last_api_ok_at=self.now))
 
     # ---- orders
@@ -139,6 +143,15 @@ class SimTopstepX:
                 o["status"] = "canceled"
         self.brk = None
         return {}
+
+    def firm_liquidate(self):
+        """Topstep's Daily Loss Limit: flattens at the market, cancels every working order, locks the account."""
+        if self.pos:
+            self._fill("sell" if self.pos > 0 else "buy", abs(self.pos), self._px(), "TOPSTEP DLL liquidation")
+        for o in self.orders.values():
+            if o["status"] == "accepted":
+                o["status"] = "canceled"
+        self.brk, self.can_trade = None, False
 
     # ---- the exchange: brackets work on their own, between the bot's checks
     def advance(self, to):
@@ -253,6 +266,31 @@ def main():
             (Path(r.data_dir) / "KILL").write_text("rehearsal")
     res["E_kill_switch"] = scenario("E", DAYS[2:3], hook=kill)
 
+    seen = {}
+
+    def dll(fb, r, m):                                   # firm liquidation 7 minutes into the first trade of a day
+        day = fb.now.astimezone(ET).date()
+        if m == 0:
+            fb.can_trade = True                          # Topstep unlocks the account at the next session
+        if fb.pos and day not in seen:
+            seen.setdefault(("t", day), m)
+            if m - seen[("t", day)] >= 7:
+                seen[day] = (m, len(fb.sent))
+                fb.firm_liquidate()
+    res["F_dll_liquidation"] = scenario("F", DAYS[1:4], hook=dll)
+    f = res["F_dll_liquidation"]
+    liq = [x for x in f["bot_trades"] if "daily loss limit" in x.get("why", "")]
+    after = [x for x in f["bot_trades"] if x["day"] in [str(d) for d in seen if not isinstance(d, tuple)]
+             and x is not None]
+    f["liquidations"] = len([d for d in seen if not isinstance(d, tuple)])
+    f["liquidations_booked"] = len(liq)
+    f["entries_after_liquidation_same_day"] = sum(
+        1 for x in f["broker_fills"] if x["why"] == "market" and any(
+            x["t"][:10] == str(d) and x["t"] > (dt.datetime.combine(d, dt.time(9, 30), ET).astimezone(UTC)
+                                                + dt.timedelta(minutes=seen[d][0])).isoformat(timespec="minutes")
+            for d in seen if not isinstance(d, tuple)))
+    del after
+
     ok = {
         "A": not res["A_clean_week"]["suspended"] and res["A_clean_week"]["final_broker_position"] == 0
              and len(res["A_clean_week"]["bot_trades"]) > 0,
@@ -261,6 +299,9 @@ def main():
         "C": not res["C_restarts"]["suspended"] and res["C_restarts"]["final_broker_position"] == 0,
         "D": res["D_refused_signals"]["orders_sent"] == 0 and not res["D_refused_signals"]["suspended"],
         "E": res["E_kill_switch"]["final_broker_position"] == 0 and res["E_kill_switch"]["kill"],
+        "F": f["liquidations"] > 0 and f["liquidations_booked"] == f["liquidations"] and not f["suspended"]
+             and abs((f["bot_expected_balance"] or 0) - f["broker_balance"]) <= 1.0
+             and f["entries_after_liquidation_same_day"] == 0 and f["final_broker_position"] == 0,
     }
     res["passed"] = ok
     (OUT / "rehearsal_dec7_11.json").write_text(json.dumps(res, indent=1, default=str))
