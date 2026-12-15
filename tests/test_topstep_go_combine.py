@@ -250,6 +250,15 @@ def test_set_size_and_set_skip_write_bot_local(root):
         M.set_size(9)
 
 
+def test_set_size_rerun_when_size_already_saved(root):
+    # Dec 15 06:04 PT: re-running the update crashed with "dict() got multiple
+    # values for keyword argument 'combine'" once bot_local had a combine size.
+    M.set_size(1)
+    M.set_size(1)
+    M.set_size(2)
+    assert M.bot_config()["contracts"]["combine"] == 2
+
+
 def test_alerts_log_and_mac_notification(tmp_path):
     from qt.topstep.alerts import make_notify
     calls = []

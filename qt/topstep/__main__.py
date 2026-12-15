@@ -214,7 +214,7 @@ def set_size(n, kind="combine"):
     if not 1 <= n <= cap:
         raise SystemExit(f"size must be 1..{cap} for {kind}")
     loc = _local()
-    loc["contracts"] = dict(load_json("topstep_bot.json").get("contracts", {}), **loc.get("contracts", {}), **{kind: n})
+    loc["contracts"] = {**load_json("topstep_bot.json").get("contracts", {}), **loc.get("contracts", {}), kind: n}
     _save_local(loc)
     print(f"{kind}: {n} MNQ per trade (takes effect when the bot starts)")
 
