@@ -20,6 +20,7 @@
   python -m qt.topstep authorize ID KIND  owner authorizes a Combine/XFA account (after a passed self-test)
   python -m qt.topstep go-combine   find the 50K Combine, typed YES, authorize it and make it the bot's account
   python -m qt.topstep resume       clear a bot suspension (owner)
+  python -m qt.topstep repair-day DATE   fill in a trade booked without an exit price from Topstep's balances
   python -m qt.topstep set-size N [KIND]   contracts per trade for the account kind (default combine)
   python -m qt.topstep set-skip on|off [KIND]  risk-allowance rule: skip/size down entries whose full worst loss does
                                     not fit the daily room and the MLL cushion (owner rule 2026-12-14)
@@ -223,6 +224,55 @@ def set_skip(on, kind="combine"):
     loc["risk_allowance"] = ra
     _save_local(loc)
     print(f"{kind}: skip trades that do not fit the room left = {'ON' if on else 'OFF'} (takes effect when the bot starts)")
+
+
+def repair_day(day, aid=None):
+    """Fills in a trade the bot booked without an exit price (2026-12-14: Topstep's daily limit liquidated the short)
+    from Topstep's own end-of-day balances: that trade's P&L = day's balance change - the other trades' P&L. Updates the
+    trade ledger, the bot state and trades.csv. Safe to run twice."""
+    import pandas as pd
+    from .runner import FileDB
+    aid = str(aid or _local().get("active_account", ""))
+    st = AccountState.load(aid, ROOT)
+    eod = dict(st.eod)
+    if day not in eod:
+        print(f"no end-of-day balance recorded for {day}; nothing repaired"); return 0
+    prev = [b for d, b in st.eod if d < day]
+    start = prev[-1] if prev else st.start_balance
+    db = FileDB(ROOT)
+    allt = db.kv_get("topstep_noise_trades") or []
+    state = db.kv_get("topstep_noise_state") or {}
+    mine = [t for t in allt if t.get("day") == day]
+    unknown = [t for t in mine if t.get("price_unknown")]
+    if len(unknown) != 1 or start is None:
+        print(f"{day}: {len(unknown)} trades without a price; repair needs exactly one"); return 0
+    t = unknown[0]
+    pnl = round(float(eod[day]) - float(start) - sum(float(x["pnl_usd"]) for x in mine if x is not t), 2)
+    side = 1 if t["side"] == "long" else -1
+    fees = float(t.get("fees") or 0.0)
+    px = round(float(t["entry_px"]) + side * (pnl + fees) / (2.0 * int(t["qty"])), 2)
+    fix = dict(exit_px=px, pnl_usd=pnl, points=round(side * (px - float(t["entry_px"])), 2), price_unknown=False,
+               why=f"{t['why']} (repaired from Topstep balance)", repaired_at=dt.datetime.now(dt.timezone.utc).isoformat())
+
+    def same(x):
+        return x.get("day") == t["day"] and x.get("entry_time") == t.get("entry_time") and x.get("side") == t["side"]
+    for lst in (allt, state.get("trades", [])):
+        for x in lst:
+            if same(x):
+                x.update(fix)
+    db.kv_set("topstep_noise_trades", allt)
+    if state:
+        db.kv_set("topstep_noise_state", state)
+    f = ROOT / "topstep" / "trades.csv"
+    if f.exists():
+        T = pd.read_csv(f)
+        m = (T["day"].astype(str) == t["day"]) & (T["entry_time"].astype(str) == str(t.get("entry_time")))
+        for k, v in fix.items():
+            T.loc[m, k] = v
+        T.to_csv(f, index=False)
+    print(f"{day}: {t['side']} {t['qty']} @ {t['entry_px']} -> exit {px}, P&L {pnl:+.2f} "
+          f"(day {float(eod[day]) - float(start):+.2f} from Topstep balances)")
+    return 1
 
 
 def set_mll(aid, level):
@@ -431,6 +481,8 @@ def main():
         return set_mll(a[1], a[2])
     if cmd == "authorize":
         return authorize(a[1], a[2])
+    if cmd == "repair-day":
+        return repair_day(*a[1:3])
     if cmd == "set-size":
         return set_size(*a[1:3])
     if cmd == "set-skip":

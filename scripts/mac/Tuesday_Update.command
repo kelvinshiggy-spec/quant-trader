@@ -13,7 +13,7 @@ QT="$HOME/quant-trader"
 TS="$HOME/Downloads/quant-trader-topstep/quant-trader-topstep"
 PY="$QT/.venv/bin/python"
 OUT="$HOME/Downloads/tuesday_update_results.txt"
-SKIP="${SKIP:-on}"                           # owner's choice on the Dec 14 card (on = skip trades that do not fit)
+SKIP="${SKIP:-off}"                          # owner chose OFF on Dec 14 (trade every 1 MNQ signal); on = skip trades that do not fit
 STAMP=$(date +%Y%m%d-%H%M)
 
 exec 3>&1                                  # 3 = the screen; everything else goes to the log file

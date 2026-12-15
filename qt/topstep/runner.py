@@ -100,9 +100,96 @@ class TopstepRunner(NoiseRunner):
                     qty = fit
                 D["qty"] = qty
         o = super()._send(cid, side, qty, why, contract=contract)
-        if why.startswith("entry") and o.get("status") == "rejected":
-            self.event("warning", f"entry refused by compliance: {'; '.join(o.get('blocked', []))[:400]}")
+        if why.startswith("entry"):
+            row = ((self._st or {}).get("day") or {}).get("checks") or [{}]
+            if o.get("status") == "rejected":
+                self.event("warning", f"entry refused by compliance: {'; '.join(o.get('blocked', []))[:400]}")
+                row[-1]["blocked"] = "; ".join(o.get("blocked", []))[:300] or "rejected"
+            else:
+                row[-1]["entered"] = int(qty)
         return o
+
+    # ------------------------------------------------------------ owner's record + daily report (Dec 15)
+    @staticmethod
+    def _action(c):
+        if c.get("entered"):
+            return "ENTERED", f"{'long' if (c.get('new') or 0) > 0 else 'short'} {c['entered']} MNQ"
+        if c.get("blocked"):
+            return "REJECTED (risk check)", c["blocked"]
+        if c.get("skip"):
+            return ("MISSED" if c.get("new") else "SKIPPED"), c["skip"]
+        if c.get("new"):
+            return "SIGNAL NOT TAKEN", "position or exit still working"
+        return "NO SIGNAL", ""
+
+    def summary(self, st, today):
+        super().summary(st, today)
+        if not self.data_dir:
+            return
+        import csv
+        root = Path(self.data_dir)
+        D, s = st.get("day") or {}, self.ad.st
+        rows = []
+        for c in D.get("checks", []):
+            a, why = self._action(c)
+            rows.append({"date": str(today), "check_min": c.get("t"), "signal": c.get("new"), "price": c.get("price"),
+                         "upper": c.get("ub"), "lower": c.get("lb"), "vwap": c.get("vwap"), "position": c.get("pos"),
+                         "action": a, "detail": why})
+        f = root / "decisions.csv"
+        new = not f.exists()
+        with open(f, "a", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["date"])
+            if new:
+                w.writeheader()
+            w.writerows(rows)
+        tr = [t for t in st["trades"] if t["day"] == str(today)]
+        bal = None
+        try:
+            bal = self.ad.snapshot()[0].balance if self.cfg.orders else None
+        except Exception:  # noqa: BLE001
+            pass
+        e = self.ad.e
+        mll = e.mll_level(s.kind, s)
+        c = e.plan.get("combine", {})
+        target = max(c.get("profit_target", 3000), s.best_day / c.get("consistency_max_best_day_share", 0.55))
+        prof = (bal - s.start_balance) if (bal is not None and s.start_balance is not None) else None
+        ev = []
+        try:
+            ev = [x for x in (root / "events.log").read_text().splitlines() if x.startswith(str(today))]
+        except OSError:
+            pass
+        n = {k: sum(1 for r in rows if r["action"].startswith(k)) for k in ("ENTERED", "REJECTED", "MISSED", "SKIPPED",
+                                                                            "SIGNAL NOT", "NO SIGNAL")}
+        wins = [t for t in tr if float(t.get("pnl_usd") or 0) > 0]
+        L = [f"# Topstep {s.kind} daily report {today}", "",
+             f"* Balance: {bal if bal is None else f'{bal:,.2f}'}  |  day P&L (Topstep-checked): {s.day_pnl:+,.2f}",
+             f"* Profit so far: {prof if prof is None else f'{prof:+,.2f}'} of the {target:,.0f} target"
+             f"  |  still needed: {('%.2f' % (target - prof)) if prof is not None else '?'}",
+             f"* Loss limit (MLL): {mll if mll is None else f'{mll:,.2f}'}  |  cushion: "
+             f"{('%.2f' % (bal - mll)) if (bal is not None and mll is not None) else '?'}",
+             f"* Trading days: {s.trading_days + (1 if s.traded_today else 0)} (min 2)  |  best day {s.best_day:+,.2f}"
+             f"  |  drawdown from best close: {('%.2f' % (bal - s.peak_eod)) if (bal is not None and s.peak_eod) else '?'}",
+             f"* Trades: {len(tr)} ({len(wins)} wins)  |  signals checked {len(rows)}: entered {n['ENTERED']}, "
+             f"rejected {n['REJECTED']}, missed {n['MISSED']}, skipped {n['SKIPPED']}, not taken {n['SIGNAL NOT']}, "
+             f"no signal {n['NO SIGNAL']}",
+             f"* Execution: {sum('P&L reconciled' in x for x in ev)} P&L corrections, "
+             f"{sum('re-synced' in x for x in ev)} re-syncs, {D.get('errors', 0)} errors, "
+             f"{sum(' CRITICAL ' in x for x in ev)} critical events"
+             f"{'  |  day stopped: ' + D['skip'] if D.get('skip') else ''}"
+             f"{'  |  PAUSED: ' + self.ctl().get('reason', '') if self.ctl().get('suspended') else ''}", "",
+             "## Trades", ""]
+        for t in tr:
+            L.append(f"* {t['side']} {t['qty']} {t.get('contract') or ''} in {t.get('entry_time', '')[11:16]} @ "
+                     f"{t.get('entry_px')} -> out {t.get('exit_time', '')[11:16]} @ {t.get('exit_px')} ({t.get('why')}): "
+                     f"{float(t.get('pnl_usd') or 0):+.2f}")
+        L += ["", "## Every check", ""] + [f"* {r['check_min']:>3} min: {r['action']} {r['detail']}" for r in rows]
+        L += ["", "## Risk and execution events", ""] + [f"* {x[11:19]} {x[26:]}" for x in ev
+                                                          if any(k in x for k in (" WARNING ", " CRITICAL ", " ERROR "))]
+        d = root / "reports"
+        d.mkdir(exist_ok=True)
+        (d / f"daily_{today}.md").write_text("\n".join(L) + "\n")
+        self.notify("daily_summary", f"{today}: day {s.day_pnl:+.2f}, balance {bal}, {len(tr)} trades; report in "
+                                     f"data-local/topstep/reports/daily_{today}.md")
 
     def _taper_cap(self, plan: int) -> int:
         """Combine: 1 MNQ once the profit still needed is <= near_target_taper.within_usd (Dec 6 follow-up pick)."""

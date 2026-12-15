@@ -74,10 +74,10 @@
   }
  },
  "risk_allowance": {
-  "_note": "Owner rule 2026-12-14: skip/size down any entry whose full worst loss (stop + 8 ticks slippage + fees) exceeds the daily room (min of firm DLL - buffer, own daily cap) and/or the MLL cushion - mll_buffer. Backtest qt/riskadj: removes nearly all failures but ~6 in 10 attempts stall (pass 36-38% vs 57-63% without). Switch: python -m qt.topstep set-skip on|off.",
+  "_note": "Owner rule 2026-12-14: skip/size down any entry whose full worst loss (stop + 8 ticks slippage + fees) exceeds the daily room (min of firm DLL - buffer, own daily cap) and/or the MLL cushion - mll_buffer. Backtest qt/riskadj: removes nearly all failures but ~6 in 10 attempts stall (pass 36-38% vs 57-63% without). Switch: python -m qt.topstep set-skip on|off. 2026-12-14 7 PM PT owner chose OFF (trade every 1 MNQ signal).",
   "combine": {
-   "daily_room": true,
-   "mll_cushion": true
+   "daily_room": false,
+   "mll_cushion": false
   }
  }
 }

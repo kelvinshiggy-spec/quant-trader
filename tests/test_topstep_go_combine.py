@@ -136,6 +136,15 @@ def test_combine_trade_risk_always_fits_the_room_left(tmp_path):
 
 
 # ---------------------------------------------------------------- 2026-12-14 owner-approved fixes
+ON = {"combine": {"daily_room": True, "mll_cushion": True}}
+
+
+def test_shipped_config_is_1_mnq_skip_off():
+    b = load_json("topstep_bot.json")
+    assert b["contracts"]["combine"] == 1
+    assert b["risk_allowance"]["combine"] == {"daily_room": False, "mll_cushion": False}   # owner choice Dec 14
+    assert load_json("topstep_rules.json")["verified_on"] >= "2026-12-15"
+
 def _worst(fb, qty):
     cid = fb.sent[0][1]
     stop = fb.sent[1][2]
@@ -145,7 +154,7 @@ def _worst(fb, qty):
 def test_allowance_sizes_down_to_what_fits(tmp_path):
     # $50 of daily room left (day -$900: firm DLL 1,000 - 900 - 50 buffer; own cap 950 - 900): 3 MNQ planned (the test
     # bars give a ~$24 worst loss per contract), only the size whose full worst loss fits goes out
-    fb, r, st = combine_runner(tmp_path, bal=49100.0, day_pnl=-900.0, contracts=3)
+    fb, r, st = combine_runner(tmp_path, bal=49100.0, day_pnl=-900.0, contracts=3, risk_allowance=ON)
     r.step()
     assert fb.sent, st.log[-6:]
     q = fb.sent[0][3]
@@ -153,7 +162,7 @@ def test_allowance_sizes_down_to_what_fits(tmp_path):
 
 
 def test_allowance_skips_a_trade_bigger_than_the_cushion(tmp_path):
-    fb, r, st = combine_runner(tmp_path, bal=48160.0)          # MLL 48,000: cushion 160 - 150 = $10 < 1 MNQ
+    fb, r, st = combine_runner(tmp_path, bal=48160.0, risk_allowance=ON)   # cushion 160 - 150 = $10 < 1 MNQ
     r.step()
     assert fb.sent == [], fb.sent
     assert any("risk_allowance" in x for _, x in st.log), st.log[-5:]
@@ -251,3 +260,39 @@ def test_alerts_log_and_mac_notification(tmp_path):
     assert 'sound name "Basso"' in calls[0][2] and "sound" not in calls[1][2] and '\\"hit\\"' in calls[0][2]
     make_notify(tmp_path, run=lambda a, **k: calls.append(a), system=lambda: "Linux")("risk_alert", "x")
     assert len(calls) == 2
+
+
+def test_repair_day_fills_the_dec14_liquidation_from_balances(root):
+    from qt.topstep.runner import FileDB
+    st = AccountState(account_id="30532196", kind="combine", start_balance=50000.0, peak_eod=50000.0)
+    st.eod = [("2026-12-14", 48990.68)]
+    st.save(root)
+    t1 = dict(day="2026-12-14", side="long", qty=3, entry_time="2026-12-14T10:30:05-05:00", entry_px=26911.75,
+              exit_px=26809.25, why="signal exit 60", points=-102.5, fees=3.72, pnl_usd=-618.72, price_unknown=False)
+    t2 = dict(day="2026-12-14", side="short", qty=3, entry_time="2026-12-14T12:30:05-05:00", entry_px=26358.75,
+              exit_px=None, why="stop lost", points=0.0, fees=3.72, pnl_usd=-3.72, price_unknown=True)
+    db = FileDB(root)
+    db.kv_set("topstep_noise_trades", [t1, dict(t2)])
+    db.kv_set("topstep_noise_state", {"trades": [t1, dict(t2)], "pos": None})
+    (root / "topstep").mkdir()
+    import pandas as pd
+    pd.DataFrame([t1, t2]).to_csv(root / "topstep" / "trades.csv", index=False)
+    assert M.repair_day("2026-12-14") == 1
+    fixed = db.kv_get("topstep_noise_trades")[1]
+    assert fixed["pnl_usd"] == -390.60 and not fixed["price_unknown"]
+    assert abs(fixed["exit_px"] - (26358.75 + (390.60 - 3.72) / 6)) < 0.01        # short lost: exit above entry
+    assert sum(t["pnl_usd"] for t in db.kv_get("topstep_noise_trades")) == -1009.32
+    assert db.kv_get("topstep_noise_state")["trades"][1]["pnl_usd"] == -390.60
+    assert pd.read_csv(root / "topstep" / "trades.csv")["pnl_usd"].sum().round(2) == -1009.32
+    assert M.repair_day("2026-12-14") == 0                                         # second run: nothing to do
+
+
+def test_daily_report_and_decision_log_after_the_close(tmp_path):
+    fb, r, st = combine_runner(tmp_path, bal=49381.28, risk_allowance={})
+    r.step()                                                  # 10:01 check -> entry
+    fb.now = dt.datetime.combine(DAY, dt.time(16, 1), ET).astimezone(UTC)
+    r.step(); r.step()                                        # end-of-day close + report
+    rep = (tmp_path / "reports" / f"daily_{DAY}.md").read_text()
+    assert "daily report" in rep and "Trades: 1" in rep and "cushion" in rep and "still needed" in rep
+    dec = (tmp_path / "decisions.csv").read_text().splitlines()
+    assert dec[0].startswith("date,check_min") and any("ENTERED" in x for x in dec[1:])
