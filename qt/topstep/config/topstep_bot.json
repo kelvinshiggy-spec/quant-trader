@@ -79,5 +79,9 @@
    "daily_room": false,
    "mll_cushion": false
   }
+ },
+ "pause_below_balance_usd": {
+  "_note": "Owner agreed Dec 14 7 PM PT: below this balance the bot pauses before its next trade and waits for him (resume = Topstep_Resume.command / qt.topstep resume, which acknowledges it once).",
+  "combine": 48400
  }
 }

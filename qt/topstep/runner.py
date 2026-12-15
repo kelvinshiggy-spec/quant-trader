@@ -317,6 +317,20 @@ class TopstepRunner(NoiseRunner):
         p["fees"] = fees
         self._book(st, px, why)
 
+    def _floor_check(self, now):
+        """Owner's pre-agreed checkpoint (Dec 14): when the balance is below pause_below_balance_usd[kind] and the bot
+        is flat, it pauses (suspends) before the next trade and waits for the owner. Resuming (`qt.topstep resume`)
+        acknowledges it; the checkpoint then does not fire again."""
+        floor = (self.ad.e.bot.get("pause_below_balance_usd") or {}).get(self.ad.st.kind)
+        if not floor or self.db.kv_get("topstep_floor_ack") or self.ctl().get("suspended"):
+            return
+        if self.load().get("pos") or self.ad.st.pending_entry:
+            return
+        acct, _ = self.ad.snapshot()
+        if acct.balance is not None and acct.position == 0 and acct.balance < float(floor):
+            self.suspend(self.load(), f"balance {acct.balance:,.2f} is below the agreed ${float(floor):,.0f} checkpoint: "
+                                      "paused before the next trade until Kelvin decides")
+
     def _book(self, st, px, why):
         s = self.ad.st
         before = s.expected_balance
@@ -370,6 +384,10 @@ class TopstepRunner(NoiseRunner):
                 self._resync(now)
             except Exception as e:  # noqa: BLE001 - a failed re-sync only delays it; the compliance engine still blocks
                 log.warning("re-sync failed: %s", e)
+            try:
+                self._floor_check(now)
+            except Exception as e:  # noqa: BLE001
+                log.warning("balance floor check failed: %s", e)
         r = super().step()
         if r == "after-close" and self.cfg.orders:
             day = s.day

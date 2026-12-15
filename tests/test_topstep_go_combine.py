@@ -120,13 +120,13 @@ def test_combine_stops_at_the_daily_loss_cap(tmp_path):
 
 
 def test_combine_keeps_away_from_the_maximum_loss_limit(tmp_path):
-    fb, r, st = combine_runner(tmp_path, bal=48100.0)              # MLL $48,000: inside the $150 buffer
+    fb, r, st = combine_runner(tmp_path, bal=48100.0, pause_below_balance_usd={})              # MLL $48,000: inside the $150 buffer
     r.step()
     assert fb.sent == [] and any("mll_room" in x for _, x in st.log)
 
 
 def test_combine_trade_risk_always_fits_the_room_left(tmp_path):
-    fb, r, st = combine_runner(tmp_path, bal=48300.0, risk_allowance={})   # $300 above the MLL
+    fb, r, st = combine_runner(tmp_path, bal=48300.0, risk_allowance={}, pause_below_balance_usd={})   # $300 above the MLL
     r.step()
     if fb.sent:
         _, cid, side, qty = fb.sent[0]
@@ -162,7 +162,7 @@ def test_allowance_sizes_down_to_what_fits(tmp_path):
 
 
 def test_allowance_skips_a_trade_bigger_than_the_cushion(tmp_path):
-    fb, r, st = combine_runner(tmp_path, bal=48160.0, risk_allowance=ON)   # cushion 160 - 150 = $10 < 1 MNQ
+    fb, r, st = combine_runner(tmp_path, bal=48160.0, risk_allowance=ON, pause_below_balance_usd={})   # cushion 160 - 150 = $10 < 1 MNQ
     r.step()
     assert fb.sent == [], fb.sent
     assert any("risk_allowance" in x for _, x in st.log), st.log[-5:]
@@ -170,7 +170,7 @@ def test_allowance_skips_a_trade_bigger_than_the_cushion(tmp_path):
 
 
 def test_allowance_switched_off_trades_the_signal(tmp_path):
-    fb, r, st = combine_runner(tmp_path, bal=48160.0, risk_allowance={})
+    fb, r, st = combine_runner(tmp_path, bal=48160.0, risk_allowance={}, pause_below_balance_usd={})
     r.step()
     assert fb.sent and fb.sent[0][3] == 1, (fb.sent, st.log[-5:])
 
@@ -296,3 +296,21 @@ def test_daily_report_and_decision_log_after_the_close(tmp_path):
     assert "daily report" in rep and "Trades: 1" in rep and "cushion" in rep and "still needed" in rep
     dec = (tmp_path / "decisions.csv").read_text().splitlines()
     assert dec[0].startswith("date,check_min") and any("ENTERED" in x for x in dec[1:])
+
+
+def test_balance_checkpoint_pauses_before_the_next_trade_and_resume_acknowledges(tmp_path, monkeypatch):
+    fb, r, st = combine_runner(tmp_path, bal=48350.0, risk_allowance={})
+    r.step()
+    assert fb.sent == [] and "checkpoint" in (r.db.kv_get("topstep_ctl") or {}).get("reason", "")
+    monkeypatch.setattr(M, "ROOT", tmp_path)
+    M.resume()
+    assert r.db.kv_get("topstep_floor_ack")
+    fb.now += dt.timedelta(minutes=30)
+    r.step()
+    assert not (r.db.kv_get("topstep_ctl") or {}).get("suspended") and fb.sent and fb.sent[0][3] == 1
+
+
+def test_balance_checkpoint_quiet_above_the_level(tmp_path):
+    fb, r, st = combine_runner(tmp_path, bal=48990.68, risk_allowance={})
+    r.step()
+    assert fb.sent and not (r.db.kv_get("topstep_ctl") or {}).get("suspended")

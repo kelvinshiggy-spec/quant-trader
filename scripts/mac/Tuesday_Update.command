@@ -66,6 +66,8 @@ for f in "$SRC"/scripts/mac/*.command; do
 done
 cp "$SRC/scripts/Topstep_Start.command" "$HOME/Downloads/.ts.new.command" && chmod +x "$HOME/Downloads/.ts.new.command" \
   && mv -f "$HOME/Downloads/.ts.new.command" "$HOME/Downloads/Topstep_Start.command" && echo "Topstep_Start.command updated"
+cp "$SRC/scripts/Topstep_Resume.command" "$HOME/Downloads/.tr.new.command" && chmod +x "$HOME/Downloads/.tr.new.command" \
+  && mv -f "$HOME/Downloads/.tr.new.command" "$HOME/Downloads/Topstep_Resume.command" && echo "Topstep_Resume.command installed"
 # The Dec 6 patch zip would put the OLD code back: retire it.
 [ -f "$HOME/Downloads/topstep_patch_dec6.zip" ] && mv -f "$HOME/Downloads/topstep_patch_dec6.zip" "$HOME/Downloads/topstep_patch_dec6.zip.old" \
   && echo "old Dec 6 patch retired"

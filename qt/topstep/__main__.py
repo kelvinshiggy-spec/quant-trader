@@ -202,6 +202,9 @@ def resume():
             print(f"account {aid}: clearing suspension ({st.suspend_reason})")
         st.suspended, st.suspend_reason = False, ""
         st.save(ROOT)
+    if (ctl.get("reason") or "").find("checkpoint") >= 0:
+        db.kv_set("topstep_floor_ack", {"at": dt.datetime.now(dt.timezone.utc).isoformat(), "by": "owner"})
+        print("balance checkpoint acknowledged: it will not pause again")
     print("resumed: new entries allowed again (kill switch untouched)")
 
 
