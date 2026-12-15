@@ -20,21 +20,23 @@ MODES = {'fixed': 0, 'allow': 1, 'fit': 2}
 
 def pol(mode='allow', n=1, P2=NEVER, P3=NEVER, f=1.0, dps=1350.0, firm_dll=1000.0, own_cap=950.0, near_x=1000.0,
         near_n=1, consec_L=2, consec_mult=0.5, floor_buf=150.0, dll_buf=50.0, slipfee=4.0 + 0.26, stop_k=0, cool=0.0,
-        whip=0, use_day=1, use_mll=1, C2=NEVER, C3=NEVER):
+        whip=0, use_day=1, use_mll=1, C2=NEVER, C3=NEVER, streak=0):
     """mode 'fixed' = n contracts; 'allow' = allowance sizing, skip when 0 fit; 'fit' = allowance sizing, at least 1.
     n_max = 1 below balance P2, 2 below P3, else 3 (and never above n in 'fixed').
     use_day / use_mll: which allowance terms apply (daily room = min(firm DLL room - buffer, own cap room);
     MLL = f x cushion - floor_buf). stop_k: no entries after k losing trades today. cool: minutes after a losing exit
     with no new entry. whip: no entry against the direction of a losing trade the same day.
-    C2 / C3: n_max by start-of-day cushion (balance - MLL) instead of balance (Amendment 2)."""
+    C2 / C3: n_max by start-of-day cushion (balance - MLL) instead of balance (Amendment 2).
+    streak: no entries after this many losing trades IN A ROW in the session (production: 3; 0 = off, as in the
+    Dec 13-14 studies)."""
     return np.array([MODES[mode], n, P2, P3, f, dps, firm_dll, own_cap, near_x, near_n, consec_L, consec_mult, floor_buf,
-                     dll_buf, slipfee, stop_k, cool, whip, use_day, use_mll, C2, C3], float)
+                     dll_buf, slipfee, stop_k, cool, whip, use_day, use_mll, C2, C3, streak], float)
 
 
 @njit(cache=True)
 def _day(p, s, ptr, pnl, mae, risk, side, eb, xb, bal, mll, target, consec):
     """Returns (day P&L, breached, traded, skipped trades)."""
-    day = 0.0; traded = False; skipped = 0; losers = 0
+    day = 0.0; traded = False; skipped = 0; losers = 0; run = 0
     last_loss_x = -1.0; last_loss_side = 0
     nmax = 1.0 if bal < p[2] else (2.0 if bal < p[3] else 3.0)
     if p[20] < NEVER:
@@ -52,6 +54,8 @@ def _day(p, s, ptr, pnl, mae, risk, side, eb, xb, bal, mll, target, consec):
             break                                       # own (internal) daily loss limit
         if p[15] > 0 and losers >= p[15]:
             break                                       # loss-streak stop for the day
+        if p[22] > 0 and run >= p[22]:
+            break                                       # production breaker: N losing trades in a row
         if p[16] > 0 and last_loss_x >= 0 and eb[j] - last_loss_x < p[16]:
             skipped += 1
             continue                                    # re-entry cooldown
@@ -90,7 +94,9 @@ def _day(p, s, ptr, pnl, mae, risk, side, eb, xb, bal, mll, target, consec):
         r = n * pnl[j]
         day += r
         if r < 0:
-            losers += 1; last_loss_x = xb[j]; last_loss_side = side[j]
+            losers += 1; run += 1; last_loss_x = xb[j]; last_loss_side = side[j]
+        else:
+            run = 0
     return day, False, traded, skipped
 
 
@@ -160,7 +166,7 @@ def monte_carlo(H, p, state='today', n=5000, horizon=250, block=20, seed=11, lo=
     return pd.DataFrame(rows, columns=['st', 'used', 'skipped', 'bal', 'low'])
 
 
-def stats(Rr, within=(20, 60)) -> dict:
+def stats(Rr, within=(5, 10, 20, 30, 60)) -> dict:
     st = Rr['st'].to_numpy(); u = Rr['used'].to_numpy()
     out = dict(n=int(len(Rr)))
     for w in within:

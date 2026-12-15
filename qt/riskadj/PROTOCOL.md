@@ -81,3 +81,12 @@ Grid: C2 in {1500, 1800, 2000, 2500, 3000}; C3 in {never, 3000}. Also each C2 wi
 Decision (DEV 2016-22, today-state): same adoption test as Amendment 1 vs P0 (vs A_both for the skip variants); best
 pass_final among the adoptable; confirm on CONF 2023-26 at half thresholds. Monte Carlo for the pick. Fresh-start
 results reported, not used to choose.
+
+---
+
+## Amendment 3 (2026-12-15 03:10 UTC): model correction, no selection
+
+The simulator now includes the production breaker (no entries after 3 losing trades in a row in a session;
+compliance.loss_streak_breaker) and reports pass/fail within 5, 10, 20, 30 and 60 sessions. Re-run for the deployed
+configuration (1 MNQ + skip rule), plain 1 MNQ, and the old 3 MNQ plan, from today's state and fresh, DEV / CONF /
+Monte Carlo. Nothing is selected from this run.
