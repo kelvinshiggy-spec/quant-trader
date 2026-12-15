@@ -14,18 +14,34 @@ big() { printf "\n\033[1;7m  %s  \033[0m\n\n" "$*"; }
 
 cd "$DIR" 2>/dev/null || { big "FAIL: folder not found: $DIR"; read -r -p "Press Enter to close"; exit 1; }
 [ -x "$PY" ] || { big "FAIL: Python not found at $PY"; read -r -p "Press Enter to close"; exit 1; }
+
+# --- only ONE bot: if it is already running (or another window is still starting it), do nothing
+LP="data-local/topstep/launcher.pid"
+other=$(cat "$LP" 2>/dev/null)
+if pgrep -f -- "-m qt.topstep run" >/dev/null \
+   || { [ -n "$other" ] && [ "$other" != "$$" ] && ps -p "$other" -o command= 2>/dev/null | grep -q "Topstep_"; }; then
+  big "The bot is ALREADY RUNNING. Nothing to do: this window closes by itself."
+  sleep 8; exit 0
+fi
+mkdir -p data-local/topstep
+echo $$ > "$LP"
+trap 'rm -f "$LP"' EXIT
+# a double-click means "I want it running": undo Stop_Topstep_Bot (the automatic start keeps the owner's choice)
+[ -z "$QT_AUTOSTART" ] && rm -f data-local/topstep/AUTOSTART_OFF
+# watchdog: battery / bot-down / trade alerts to this Mac and the phone; keeps running if this window is closed
+[ -f qt/topstep/watchdog.py ] && nohup "$PY" -m qt.topstep.watchdog > /dev/null 2>&1 &
 : > "$OUT"
 
 say "Step 1 of 4: checking the installed code"
 echo "code version: $(cat VERSION 2>/dev/null || echo 'unknown (run Monday_Update.command first)')"
-grep -q "_book_from_balance" qt/topstep/runner.py || { big "OLD CODE: run the START HERE update first."; read -r -p "Press Enter to close"; exit 1; }
+grep -q "_book_from_balance" qt/topstep/runner.py || { big "OLD CODE: run the START HERE update first."; rm -f "$LP"; read -r -p "Press Enter to close"; exit 1; }
 
 say "Step 2 of 4: replaying your real MNQ trades through the 50K Combine rules"
 "$PY" -m qt.topstep replay >> "$OUT" 2>&1 && echo "done" || echo "skipped (not needed to trade)"
 
 if [ -f data-local/topstep/KILL ]; then
   big "STOPPED: the kill switch is ON. Tell Claude before doing anything else."
-  read -r -p "Press Enter to close"; exit 1
+  rm -f "$LP"; read -r -p "Press Enter to close"; exit 1
 fi
 
 # --- wait for CME: Sun 3 PM PT to Fri 2:10 PM PT, closed 2:10-3:00 PM PT each day
@@ -39,7 +55,7 @@ while true; do
   [ "$open" = 1 ] && break
   if [ "$dow" = 6 ] || { [ "$dow" = 5 ] && [ "$hm" -ge 1410 ]; }; then
     big "Market closed for the weekend. Double-click this file again on Sunday after 3 PM Pacific."
-    read -r -p "Press Enter to close"; exit 0
+    rm -f "$LP"; read -r -p "Press Enter to close"; exit 0
   fi
   printf "\rMarket opens at 3:00 PM Pacific. Waiting... (now %s PT). Leave this window open.   " "$(TZ=America/Los_Angeles date +%H:%M)"
   caffeinate -i sleep 60
@@ -58,7 +74,7 @@ else
   echo "SELF-TEST: FAIL" >> "$OUT"
   pbcopy < "$OUT"
   echo "Nothing else was started. Send a message to Claude and press Cmd+V to paste the details."
-  read -r -p "Press Enter to close"; exit 1
+  rm -f "$LP"; read -r -p "Press Enter to close"; exit 1
 fi
 
 say "Step 4 of 4: switching on your Topstep 50K Combine"
@@ -67,13 +83,15 @@ if "$PY" -m qt.topstep go-combine; then WHERE="your 50K COMBINE"; fi
 echo "account: $WHERE" >> "$OUT"
 "$PY" -m qt.topstep dashboard > /dev/null 2>&1 &
 DASH=$!
-trap 'kill $DASH 2>/dev/null' EXIT
+trap 'kill $DASH 2>/dev/null; rm -f "$LP"' EXIT
 sleep 3
 open "http://127.0.0.1:8765"
 pbcopy < "$OUT"
 big "ALL DONE: the bot is RUNNING on $WHERE. Leave this window open, the Mac plugged in and the lid open."
-echo "It only trades New York hours (first check 7:00 AM Pacific), 1 MNQ per trade. Alerts pop up on this Mac. To stop it: close this window."
+echo "It only trades New York hours (first check 7:00 AM Pacific), 1 MNQ per trade. Alerts pop up on this Mac and your phone."
+echo "If it stops, it starts again by itself. To stop it for good: double-click Stop_Topstep_Bot in Downloads."
 caffeinate -dimsu env TOPSTEP_ORDERS=true "$PY" -m qt.topstep run >> "$OUT" 2>&1
+rm -f "$LP"   # stopped: let the watchdog start it again
 big "The bot stopped. Send a message to Claude and press Cmd+V to paste the details."
 pbcopy < "$OUT"
-read -r -p "Press Enter to close"
+rm -f "$LP"; read -r -p "Press Enter to close"
