@@ -273,6 +273,9 @@ def repair_day(day, aid=None):
         for k, v in fix.items():
             T.loc[m, k] = v
         T.to_csv(f, index=False)
+    if st.day == day:                                   # the bot's own day P&L for that session, too
+        st.day_pnl = round(float(eod[day]) - float(start), 2)
+        st.save(ROOT)
     print(f"{day}: {t['side']} {t['qty']} @ {t['entry_px']} -> exit {px}, P&L {pnl:+.2f} "
           f"(day {float(eod[day]) - float(start):+.2f} from Topstep balances)")
     return 1
