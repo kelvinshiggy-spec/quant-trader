@@ -11,9 +11,9 @@ TMP=$(mktemp -d)
 unzip -q "$ZIP" -d "$TMP"
 SRC=$(find "$TMP" -maxdepth 1 -mindepth 1 -type d | head -1)
 echo "Stopping the bot..."
-pkill -f "python -m qt.local" || true
-pkill -f "python -m qt.ibkr" || true
-pkill -f "python -m qt.api.app" || true
+pkill -if "python -m qt.local" || true
+pkill -if "python -m qt.ibkr" || true
+pkill -if "python -m qt.api.app" || true
 sleep 3
 rsync -a --exclude ".env.local" --exclude "data-local" --exclude ".venv" --exclude "*.command" "$SRC"/ ~/quant-trader/
 # Replace launchers via a temp copy + mv so this running script is never overwritten in place.
