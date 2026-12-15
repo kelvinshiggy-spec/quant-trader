@@ -1,7 +1,8 @@
 #!/bin/bash
 # One-click update for BOTH bots on this Mac (IBKR paper + Topstep), Dec 14 2026 fixes approved by Kelvin:
 # Combine at 1 MNQ, Topstep daily-limit liquidations recognised and booked from Topstep's balance, P&L checked against
-# Topstep, skip rule for trades that do not fit the room left (SKIP below), Mac pop-up alerts. Cannot trade real money.
+# Topstep, skip rule OFF (owner's choice; SKIP below), Topstep rules re-verified Dec 15, Dec 14 record repaired,
+# decision log + daily report, Mac pop-up alerts. Cannot trade real money.
 # Keeps your passwords (.env files), history (data-local) and Python setup (.venv).
 # What it does: stops both bots, backs up their history, installs the new code in both folders, checks it,
 # clears the Topstep suspension, restarts the IBKR bot, then opens Topstep_Start (which waits for the market,
@@ -92,7 +93,10 @@ if [ -f data-local/topstep/KILL ]; then
 fi
 "$PY" -m qt.topstep set-size 1 combine || fail "could not set 1 MNQ"
 "$PY" -m qt.topstep set-skip "$SKIP" combine || fail "could not set the skip rule"
+"$PY" -m qt.topstep repair-day 2026-12-14 || echo "(Dec 14 record: nothing to repair)"
 "$PY" -m qt.topstep resume || fail "could not clear the suspension"
+# real MNQ check (Topstep's own MNQ bars on this Mac), in the background; results in ~/Downloads/real_mnq_check.txt
+nohup "$PY" -m qt.topstep real-backtest > "$HOME/Downloads/real_mnq_check.txt" 2>&1 &
 echo "On start, the bot re-syncs its expected position and balance with TopstepX by itself (only when the account is flat)."
 
 cd "$QT" || fail "~/quant-trader"

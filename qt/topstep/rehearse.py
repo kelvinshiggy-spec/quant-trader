@@ -11,6 +11,10 @@ Scenarios (each starts from its own empty data folder):
   E  kill switch file during a trade                    -> flattened, no new entries
   F  Topstep's daily loss limit liquidates a trade (Dec 14) -> booked at Topstep's balance, no suspension, no more
                                                            entries that day, trading resumes the next day
+  G  the real Combine set-up from $48,990.68 (Dec 15 config: 1 MNQ, skip rule off, $950 cap) -> every entry 1 MNQ
+     with a broker stop, bot books = broker balance, daily report + decision log written, no duplicates
+  H  the connection drops for 12 minutes during a trade      -> errors caught like the Mac loop, broker stop keeps
+                                                           protecting, exit booked after reconnect, no duplicate entry
 
 python -m qt.topstep.rehearse  -> data/topstep/rehearsal/rehearsal_dec7_11.json"""
 from __future__ import annotations
@@ -49,6 +53,9 @@ class SimTopstepX:
     account, account_id = "PRACTICE-REHEARSAL", 111
     fee = 0.62                                   # per side per MNQ (TopstepX: $1.24 round turn incl. exchange fees)
 
+    kind = "practice"
+    down = False                                 # scenario H: TopstepX unreachable
+
     def __init__(self, B, now):
         self.B, self.now = B, now
         self.pos, self.orders, self.sent, self.bal = 0, {}, [], 150000.0
@@ -86,7 +93,7 @@ class SimTopstepX:
         pass
 
     def connected(self):
-        return True
+        return not self.down
 
     def position(self, contract=None):
         return self.pos if contract in (None, self.front()) else 0
@@ -95,7 +102,9 @@ class SimTopstepX:
         return {self.front(): self.pos} if self.pos else {}
 
     def snapshot(self):
-        return (Account(id="111", kind="practice", name=self.account, balance=self.bal, balance_at=self.now, position=self.pos,
+        if self.down:
+            raise ConnectionError("TopstepX unreachable (rehearsal)")
+        return (Account(id="111", kind=self.kind, name=self.account, balance=self.bal, balance_at=self.now, position=self.pos,
                         can_trade=self.can_trade),
                 Market(last=self._px(), last_at=self.now, connected=True, last_api_ok_at=self.now))
 
@@ -185,10 +194,16 @@ class SimTopstepX:
 
 def _runner(fb, root, st, **bot):
     b = load_json("topstep_bot.json")
-    b.update(allowed_kinds=["practice"], account_allowlist=["111"], required_platform=None, **bot)
+    b.update(allowed_kinds=["practice", "combine"], account_allowlist=["111"], required_platform=None,
+             authorization_file=str(Path(root) / "AUTHORIZATION.json"), selftest_report=str(Path(root) / "selftest_report.json"),
+             **bot)
+    if st.kind == "combine":
+        (Path(root) / "AUTHORIZATION.json").write_text(json.dumps({"account_id": "111", "kind": "combine", "by": "owner",
+            "date": DAYS[0].isoformat(), "statement": "I authorize the bot to trade this account"}))
+        (Path(root) / "selftest_report.json").write_text(json.dumps({"all_critical_passed": True, "date": DAYS[0].isoformat()}))
     e = ComplianceEngine(bot=b, env={})
     e.rules["verified_on"] = DAYS[0].isoformat()          # the rules were re-read that week
-    r = build({"TOPSTEP_ORDERS": "true"}, fb, e, st, root, contracts=1)
+    r = build({"TOPSTEP_ORDERS": "true"}, fb, e, st, root, contracts=int(b["contracts"].get(st.kind, 1)))
     r.clock = fb.clock
     return r
 
@@ -206,7 +221,10 @@ def _run_day(fb, r, day, hook=None):
             fb.now = target
         if hook:
             r = hook(fb, r, m) or r
-        out.add(r.step())
+        try:
+            out.add(r.step())
+        except Exception as ex:  # noqa: BLE001 - the Mac run loop catches, logs and retries the same way
+            out.add(f"error: {type(ex).__name__}")
     return r, out
 
 
@@ -219,11 +237,12 @@ def _trades(root):
     return st
 
 
-def scenario(name, days, st_mod=None, hook=None, **bot):
+def scenario(name, days, st_mod=None, hook=None, kind="practice", **bot):
     B = load_bars()
     root = Path(tempfile.mkdtemp(prefix=f"reh{name}_"))
-    st = AccountState(account_id="111", kind="practice", start_balance=150000.0, peak_eod=150000.0, expected_balance=150000.0)
+    st = AccountState(account_id="111", kind=kind, start_balance=150000.0, peak_eod=150000.0, expected_balance=150000.0)
     fb = SimTopstepX(B, dt.datetime.combine(days[0], dt.time(9, 0), ET).astimezone(UTC))
+    fb.kind = kind
     if st_mod:
         st_mod(st, fb)
     r = _runner(fb, root, st, **bot)
@@ -240,7 +259,12 @@ def scenario(name, days, st_mod=None, hook=None, **bot):
             "suspended": bool(ctl.get("suspended")), "suspend_reason": ctl.get("reason"),
             "kill": st.kill_switch, "resync_notes": [x for x in log if "RE-SYNC" in x],
             "blocked": sum("BLOCK entry" in x for x in log), "allowed": sum("ALLOW entry" in x for x in log),
-            "statuses": statuses, "events_tail": (root / "events.log").read_text().splitlines()[-12:]
+            "statuses": statuses, "start_balance": st.start_balance,
+            "reports": sorted(p.name for p in (root / "reports").glob("*.md")) if (root / "reports").exists() else [],
+            "decisions_rows": max(0, len((root / "decisions.csv").read_text().splitlines()) - 1)
+            if (root / "decisions.csv").exists() else 0,
+            "entries_sent": [x for x in fb.sent if x[0] == "MKT" and not x[1].endswith(("-x", "eod")) and "-x" not in x[1]],
+            "protects": sum(1 for x in fb.sent if x[0] == "PROTECT"), "events_tail": (root / "events.log").read_text().splitlines()[-12:]
             if (root / "events.log").exists() else []}
 
 
@@ -291,6 +315,29 @@ def main():
             for d in seen if not isinstance(d, tuple)))
     del after
 
+    def combine(st, fb):                                 # Kelvin's Combine after Dec 14
+        st.start_balance, st.peak_eod, st.expected_balance = 50000.0, 50000.0, 48990.68
+        st.eod = [("2026-12-04", 48990.68)]
+        st.consec_loss_days, st.trading_days = 1, 1
+        fb.bal = 48990.68
+    res["G_combine_from_48990"] = scenario("G", DAYS, st_mod=combine, kind="combine")
+    g = res["G_combine_from_48990"]
+    g["broker_pnl_usd"] = round(g["broker_balance"] - 48990.68, 2)
+
+    cut = {}
+
+    def drop(fb, r, m):                                  # TopstepX down for 12 minutes, 5 minutes into a trade
+        if fb.pos and "at" not in cut:
+            cut["at"] = m
+        if "at" in cut and cut["at"] + 5 <= m < cut["at"] + 17:
+            fb.down = True
+            cut["errors"] = cut.get("errors", 0) + 1
+        else:
+            fb.down = False
+    res["H_disconnect"] = scenario("H", DAYS[1:3], hook=drop)
+    h = res["H_disconnect"]
+    h["minutes_down"] = cut.get("errors", 0)
+
     ok = {
         "A": not res["A_clean_week"]["suspended"] and res["A_clean_week"]["final_broker_position"] == 0
              and len(res["A_clean_week"]["bot_trades"]) > 0,
@@ -302,6 +349,14 @@ def main():
         "F": f["liquidations"] > 0 and f["liquidations_booked"] == f["liquidations"] and not f["suspended"]
              and abs((f["bot_expected_balance"] or 0) - f["broker_balance"]) <= 1.0
              and f["entries_after_liquidation_same_day"] == 0 and f["final_broker_position"] == 0,
+        "G": len(g["bot_trades"]) > 0 and not g["suspended"] and g["final_broker_position"] == 0
+             and all(x[3] == 1 for x in g["entries_sent"]) and g["protects"] >= len(g["entries_sent"])
+             and abs((g["bot_expected_balance"] or 0) - g["broker_balance"]) <= 1.0
+             and len(g["reports"]) == len(DAYS) and g["decisions_rows"] > 0
+             and len({x[1] for x in g["entries_sent"]}) == len(g["entries_sent"]),
+        "H": h["minutes_down"] >= 10 and not h["suspended"] and h["final_broker_position"] == 0
+             and abs((h["bot_expected_balance"] or 0) - h["broker_balance"]) <= 1.0
+             and len({x[1] for x in h["entries_sent"]}) == len(h["entries_sent"]),
     }
     res["passed"] = ok
     (OUT / "rehearsal_dec7_11.json").write_text(json.dumps(res, indent=1, default=str))
