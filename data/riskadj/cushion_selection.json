@@ -1,0 +1,64 @@
+{
+ "no_skip": {
+  "base": "P0 1 MNQ",
+  "adoptable_dev": [
+   "2@cushion2000 3@never",
+   "2@cushion2000 3@3000"
+  ],
+  "pick": "2@cushion2000 3@never",
+  "confirmed": false
+ },
+ "skip": {
+  "base": "A_both skip rule 1 MNQ",
+  "adoptable_dev": [],
+  "pick": null,
+  "confirmed": false
+ },
+ "monte_carlo": {
+  "P0 1 MNQ": {
+   "n": 5000,
+   "pass_20": 0.007,
+   "fail_20": 0.0648,
+   "pass_60": 0.0882,
+   "fail_60": 0.139,
+   "pass_final": 0.4694,
+   "fail_final": 0.2108,
+   "open_250": 0.3198,
+   "median_sessions_to_pass": 100.0,
+   "skipped_per_attempt": 0.0,
+   "mean_end_pnl": 967.0,
+   "p10_end_pnl": -2000.0,
+   "p10_low_bal": -2000.0
+  },
+  "A_both skip rule 1 MNQ": {
+   "n": 5000,
+   "pass_20": 0.007,
+   "fail_20": 0.001,
+   "pass_60": 0.0526,
+   "fail_60": 0.0022,
+   "pass_final": 0.3054,
+   "fail_final": 0.0038,
+   "open_250": 0.6908,
+   "median_sessions_to_pass": 107.0,
+   "skipped_per_attempt": 132.2,
+   "mean_end_pnl": 150.0,
+   "p10_end_pnl": -1812.0,
+   "p10_low_bal": -1812.0
+  },
+  "2@cushion2000 3@never": {
+   "n": 5000,
+   "pass_20": 0.0068,
+   "fail_20": 0.0648,
+   "pass_60": 0.1158,
+   "fail_60": 0.1416,
+   "pass_final": 0.466,
+   "fail_final": 0.2076,
+   "open_250": 0.3264,
+   "median_sessions_to_pass": 94.0,
+   "skipped_per_attempt": 0.0,
+   "mean_end_pnl": 983.0,
+   "p10_end_pnl": -2000.0,
+   "p10_low_bal": -2000.0
+  }
+ }
+}

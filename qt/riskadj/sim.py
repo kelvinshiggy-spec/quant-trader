@@ -20,14 +20,15 @@ MODES = {'fixed': 0, 'allow': 1, 'fit': 2}
 
 def pol(mode='allow', n=1, P2=NEVER, P3=NEVER, f=1.0, dps=1350.0, firm_dll=1000.0, own_cap=950.0, near_x=1000.0,
         near_n=1, consec_L=2, consec_mult=0.5, floor_buf=150.0, dll_buf=50.0, slipfee=4.0 + 0.26, stop_k=0, cool=0.0,
-        whip=0, use_day=1, use_mll=1):
+        whip=0, use_day=1, use_mll=1, C2=NEVER, C3=NEVER):
     """mode 'fixed' = n contracts; 'allow' = allowance sizing, skip when 0 fit; 'fit' = allowance sizing, at least 1.
     n_max = 1 below balance P2, 2 below P3, else 3 (and never above n in 'fixed').
     use_day / use_mll: which allowance terms apply (daily room = min(firm DLL room - buffer, own cap room);
     MLL = f x cushion - floor_buf). stop_k: no entries after k losing trades today. cool: minutes after a losing exit
-    with no new entry. whip: no entry against the direction of a losing trade the same day."""
+    with no new entry. whip: no entry against the direction of a losing trade the same day.
+    C2 / C3: n_max by start-of-day cushion (balance - MLL) instead of balance (Amendment 2)."""
     return np.array([MODES[mode], n, P2, P3, f, dps, firm_dll, own_cap, near_x, near_n, consec_L, consec_mult, floor_buf,
-                     dll_buf, slipfee, stop_k, cool, whip, use_day, use_mll], float)
+                     dll_buf, slipfee, stop_k, cool, whip, use_day, use_mll, C2, C3], float)
 
 
 @njit(cache=True)
@@ -36,6 +37,9 @@ def _day(p, s, ptr, pnl, mae, risk, side, eb, xb, bal, mll, target, consec):
     day = 0.0; traded = False; skipped = 0; losers = 0
     last_loss_x = -1.0; last_loss_side = 0
     nmax = 1.0 if bal < p[2] else (2.0 if bal < p[3] else 3.0)
+    if p[20] < NEVER:
+        cush = bal - mll
+        nmax = 1.0 if cush < p[20] else (2.0 if cush < p[21] else 3.0)
     if p[0] == 0:
         nmax = min(nmax, p[1]) if p[2] < NEVER or p[3] < NEVER else p[1]
     for j in range(ptr[s], ptr[s + 1]):
