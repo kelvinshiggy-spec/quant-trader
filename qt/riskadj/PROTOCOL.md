@@ -67,3 +67,17 @@ or more with pass_final down at most 1 pt; tiers: best pass_final among those me
 direction, same thresholds halved). Otherwise keep P0. Reported for every rule: pass/fail within 20/60 and final, open
 after 250, median sessions to pass, mean and p10 final balance change (profitability), worst balance (drawdown).
 Monte Carlo: 5,000 paths of 250 sessions from today's state, sessions resampled in blocks of 20 from 2016-2026.
+
+---
+
+## Amendment 2 (2026-12-15 03:00 UTC, research only, written BEFORE its results)
+
+Owner question (Dec 14 6:53 PM PT): can the bot use 2 MNQ when a trade has room? Production stays 1 MNQ unless he
+approves. Rule family "2 MNQ once the cushion is rebuilt": start-of-day cushion = balance - MLL (max $2,000 until the
+MLL locks at $50,000, larger after). n_max = 2 when cushion >= C2 (3 when >= C3), else 1; the 2-MNQ size is used only
+if its full worst loss fits min(daily room, cushion - 150), otherwise 1 (never skip, as P0).
+Grid: C2 in {1500, 1800, 2000, 2500, 3000}; C3 in {never, 3000}. Also each C2 with the owner's skip rule on
+(baseline A_both instead of P0).
+Decision (DEV 2016-22, today-state): same adoption test as Amendment 1 vs P0 (vs A_both for the skip variants); best
+pass_final among the adoptable; confirm on CONF 2023-26 at half thresholds. Monte Carlo for the pick. Fresh-start
+results reported, not used to choose.
