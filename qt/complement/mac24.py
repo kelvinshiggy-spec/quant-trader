@@ -56,8 +56,10 @@ def _get(url, tries=6):
 def _duka_day(sym, d: date, div):
     url = f'https://datafeed.dukascopy.com/datafeed/{sym}/{d.year}/{d.month - 1:02d}/{d.day:02d}/BID_candles_min_1.bi5'
     raw = _get(url)
-    if not raw:
+    if raw is None:              # download failed (throttled / network)
         return None
+    if not raw:                  # 404 = no data that day (holiday)
+        return pd.DataFrame()
     b = lzma.decompress(raw)
     n = len(b) // 24
     a = np.frombuffer(b[:n * 24], dtype='>i4').reshape(n, 6)
@@ -76,13 +78,18 @@ def fetch_duka(sym, y0=2016, end=date(2026, 12, 11)):
             continue
         days = [date(y, 1, 1) + timedelta(i) for i in range(366)]
         days = [d for d in days if d.year == y and d <= end and d.weekday() != 5]
-        with ThreadPoolExecutor(6) as ex:
-            parts = [x for x in ex.map(lambda d: _duka_day(sym, d, div), days) if x is not None and len(x)]
+        with ThreadPoolExecutor(2) as ex:      # Dukascopy bans fast clients (HTTP 429); keep it gentle
+            got = list(ex.map(lambda d: _duka_day(sym, d, div), days))
+        parts = [x for x in got if x is not None and len(x)]
+        failed = sum(1 for x in got if x is None)
+        if failed > 20 and y < end.year:          # incomplete year: do not cache it, a re-run retries
+            print('duka', sym, y, 'INCOMPLETE failed days', failed, flush=True)
+            continue
         if parts:
             df = pd.concat(parts)
             df = df[df['v'] > 0].sort_values('t')       # Dukascopy fills closed minutes with zero-volume candles
             df.to_parquet(p)
-        print('duka', sym, y, sum(len(x) for x in parts), flush=True)
+        print('duka', sym, y, sum(len(x) for x in parts), 'failed', failed, flush=True)
 
 
 def fetch_yahoo():
