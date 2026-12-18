@@ -39,9 +39,12 @@ def in_market_hours(now_pt: dt.datetime) -> bool:
 
 
 def cme_weekend(now_pt: dt.datetime) -> bool:
-    """CME closed Fri 2:10 PM - Sun 3:00 PM Pacific (Topstep_Start would just say 'closed for the weekend')."""
+    """Topstep closed: weekdays 1:08-3:00 PM Pacific (flattening from 3:08 PM CT, no orders until 5 PM CT) and
+    Fri 1:08 PM - Sun 3:00 PM. A restart then would only fail its Practice self-test (2026-12-18), so wait."""
     d, t = now_pt.weekday(), now_pt.time()
-    return d == 5 or (d == 4 and t >= dt.time(14, 10)) or (d == 6 and t < dt.time(15, 0))
+    if d == 5 or (d == 6 and t < dt.time(15, 0)) or (d == 4 and t >= dt.time(13, 8)):
+        return True
+    return d < 5 and dt.time(13, 8) <= t < dt.time(15, 0)
 
 
 def parse_pmset(out: str):

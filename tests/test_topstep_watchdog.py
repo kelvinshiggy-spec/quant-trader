@@ -47,7 +47,9 @@ def test_pmset_and_hours():
     assert parse_pmset("Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t42%; charging") == (True, 42)
     assert in_market_hours(pt(7, 0).astimezone(PT)) and not in_market_hours(pt(13, 30).astimezone(PT))
     assert not in_market_hours(dt.datetime(2026, 12, 19, 8, 0, tzinfo=PT))          # Saturday
-    assert cme_weekend(dt.datetime(2026, 12, 18, 14, 30, tzinfo=PT))                # Fri after 2:10 PM
+    assert cme_weekend(dt.datetime(2026, 12, 18, 13, 41, tzinfo=PT))                # Fri after 1:08 PM (Dec 18 fail)
+    assert cme_weekend(dt.datetime(2026, 12, 16, 14, 0, tzinfo=PT))                 # weekday Topstep break
+    assert not cme_weekend(dt.datetime(2026, 12, 16, 12, 0, tzinfo=PT))
     assert not cme_weekend(dt.datetime(2026, 12, 20, 15, 30, tzinfo=PT))           # Sun after 3 PM
 
 

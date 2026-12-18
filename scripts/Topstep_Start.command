@@ -44,16 +44,17 @@ if [ -f data-local/topstep/KILL ]; then
   rm -f "$LP"; read -r -p "Press Enter to close"; exit 1
 fi
 
-# --- wait for CME: Sun 3 PM PT to Fri 2:10 PM PT, closed 2:10-3:00 PM PT each day
+# --- wait for Topstep trading hours: Sun 3 PM PT to Fri 1:08 PM PT; closed 1:08-3:00 PM PT each day
+#     (Topstep flattens from 3:08 PM CT and refuses orders until 5 PM CT; checked 2026-12-18)
 while true; do
   dow=$(TZ=America/Los_Angeles date +%u); hm=$(TZ=America/Los_Angeles date +%H%M)
   open=1
   [ "$dow" = 6 ] && open=0
   [ "$dow" = 7 ] && [ "$hm" -lt 1502 ] && open=0
-  [ "$dow" = 5 ] && [ "$hm" -ge 1410 ] && open=0
-  [ "$dow" -lt 5 ] && [ "$hm" -ge 1410 ] && [ "$hm" -lt 1502 ] && open=0
+  [ "$dow" = 5 ] && [ "$hm" -ge 1308 ] && open=0
+  [ "$dow" -lt 5 ] && [ "$hm" -ge 1308 ] && [ "$hm" -lt 1502 ] && open=0
   [ "$open" = 1 ] && break
-  if [ "$dow" = 6 ] || { [ "$dow" = 5 ] && [ "$hm" -ge 1410 ]; }; then
+  if [ "$dow" = 6 ] || { [ "$dow" = 5 ] && [ "$hm" -ge 1308 ]; }; then
     big "Market closed for the weekend. Double-click this file again on Sunday after 3 PM Pacific."
     rm -f "$LP"; read -r -p "Press Enter to close"; exit 0
   fi
