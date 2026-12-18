@@ -342,7 +342,7 @@ class ComplianceEngine:
         # DLL) must fit what is left of the daily limit and/or the cushion above the MLL; the runner sizes down to the
         # largest size that fits, and skips the trade when even 1 MNQ does not (study: qt/riskadj, PROTOCOL.md)
         ra = (self.bot.get("risk_allowance") or {}).get(acct.kind) or {}
-        if has_stop and (ra.get("daily_room") or ra.get("mll_cushion")):
+        if has_stop and (ra.get("daily_room") or ra.get("mll_cushion") or ra.get("floor_usd")):
             allow, parts = float("inf"), []
             if ra.get("daily_room"):
                 if dll:
@@ -353,6 +353,10 @@ class ComplianceEngine:
             if ra.get("mll_cushion") and mll is not None and acct.balance is not None:
                 allow = min(allow, acct.balance - mll - float(self.bot.get("mll_buffer_usd", 150)))
                 parts.append("MLL cushion")
+            if ra.get("floor_usd") and acct.balance is not None:
+                # owner's internal floor (e.g. the agreed $48,400 checkpoint): a full stop may not take the balance below it
+                allow = min(allow, acct.balance - float(ra["floor_usd"]))
+                parts.append(f"floor ${float(ra['floor_usd']):,.0f}")
             need(worst <= allow, "risk_allowance",
                  f"full worst loss ${worst:.0f} (stop + slippage + fees) > allowance ${allow:.0f} ({' / '.join(parts)})")
         dps = self.bot.get("daily_profit_stop_usd", {}).get(acct.kind)

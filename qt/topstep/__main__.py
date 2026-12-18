@@ -22,6 +22,8 @@
   python -m qt.topstep resume       clear a bot suspension (owner)
   python -m qt.topstep repair-day DATE   fill in a trade booked without an exit price from Topstep's balances
   python -m qt.topstep set-size N [KIND]   contracts per trade for the account kind (default combine)
+  python -m qt.topstep set-guard mll|checkpoint|off [KIND]  pre-trade guard: skip an entry whose full stop + slippage
+                                              + fees could reach the MLL (mll) or the owner's checkpoint floor
   python -m qt.topstep set-skip on|off [KIND]  risk-allowance rule: skip/size down entries whose full worst loss does
                                     not fit the daily room and the MLL cushion (owner rule 2026-12-14)
 """
@@ -227,6 +229,27 @@ def set_skip(on, kind="combine"):
     loc["risk_allowance"] = ra
     _save_local(loc)
     print(f"{kind}: skip trades that do not fit the room left = {'ON' if on else 'OFF'} (takes effect when the bot starts)")
+
+
+def set_guard(mode, kind="combine"):
+    """Pre-trade guard (owner, 2026-12-18): skip an entry whose FULL stop loss + slippage + fees could reach
+    mll  = the Maximum Loss Limit (with mll_buffer_usd), checkpoint = the owner's pause_below_balance_usd floor
+    (and the MLL), off = no guard (trade every signal)."""
+    mode = str(mode).lower()
+    if mode not in ("mll", "checkpoint", "off"):
+        raise SystemExit("guard must be mll, checkpoint or off")
+    loc = _local()
+    ra = dict(load_json("topstep_bot.json").get("risk_allowance", {}), **loc.get("risk_allowance", {}))
+    g = {"daily_room": False, "mll_cushion": mode != "off"}
+    if mode == "checkpoint":
+        floor = bot_config().get("pause_below_balance_usd", {}).get(kind)
+        if not floor:
+            raise SystemExit(f"no checkpoint balance set for {kind}")
+        g["floor_usd"] = float(floor)
+    ra[kind] = g
+    loc["risk_allowance"] = ra
+    _save_local(loc)
+    print(f"{kind}: pre-trade guard = {mode.upper()} (takes effect when the bot starts)")
 
 
 def repair_day(day, aid=None):
@@ -493,6 +516,8 @@ def main():
         return set_size(*a[1:3])
     if cmd == "set-skip":
         return set_skip(*a[1:3])
+    if cmd == "set-guard":
+        return set_guard(*a[1:3])
     print(__doc__)
 
 

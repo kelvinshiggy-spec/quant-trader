@@ -323,3 +323,38 @@ def test_balance_checkpoint_quiet_above_the_level(tmp_path):
     fb, r, st = combine_runner(tmp_path, bal=48990.68, risk_allowance={})
     r.step()
     assert fb.sent and not (r.db.kv_get("topstep_ctl") or {}).get("suspended")
+
+
+def test_checkpoint_guard_skips_a_stop_that_could_break_the_floor(tmp_path):
+    # floor $48,400: $15 of room < the ~$24 full worst loss of 1 MNQ on the test bars -> skipped, not suspended
+    g = {"combine": {"daily_room": False, "mll_cushion": True, "floor_usd": 48400.0}}
+    fb, r, st = combine_runner(tmp_path, bal=48415.0, risk_allowance=g)
+    r.step()
+    assert fb.sent == [], fb.sent
+    assert any("floor $48,400" in x for _, x in st.log), st.log[-5:]
+    assert not (r.db.kv_get("topstep_ctl") or {}).get("suspended")
+
+
+def test_checkpoint_guard_lets_a_trade_that_fits_through(tmp_path):
+    g = {"combine": {"daily_room": False, "mll_cushion": True, "floor_usd": 48400.0}}
+    fb, r, st = combine_runner(tmp_path, bal=48440.0, risk_allowance=g)
+    r.step()
+    assert fb.sent and fb.sent[0][3] == 1, (fb.sent, st.log[-5:])
+
+
+def test_mll_guard_alone_trades_when_the_cushion_fits(tmp_path):
+    g = {"combine": {"daily_room": False, "mll_cushion": True}}
+    fb, r, st = combine_runner(tmp_path, bal=48990.68, risk_allowance=g)
+    r.step()
+    assert fb.sent and fb.sent[0][3] == 1, (fb.sent, st.log[-5:])
+
+
+def test_set_guard_writes_bot_local(root):
+    M.set_guard("mll")
+    assert M.bot_config()["risk_allowance"]["combine"] == {"daily_room": False, "mll_cushion": True}
+    M.set_guard("checkpoint")
+    assert M.bot_config()["risk_allowance"]["combine"]["floor_usd"] == 48400.0
+    M.set_guard("off")
+    assert M.bot_config()["risk_allowance"]["combine"] == {"daily_room": False, "mll_cushion": False}
+    with pytest.raises(SystemExit):
+        M.set_guard("maybe")
