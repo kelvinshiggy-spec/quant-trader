@@ -209,18 +209,18 @@
   ],
   "protects": 4,
   "events_tail": [
-   "2026-12-15T03:02:49+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
-   "2026-12-15T03:02:49+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
-   "2026-12-15T03:02:49+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:02:49+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
-   "2026-12-15T03:02:49+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
-   "2026-12-15T03:02:49+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
-   "2026-12-15T03:02:49+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
-   "2026-12-15T03:02:49+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
-   "2026-12-15T03:02:49+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:02:50+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
-   "2026-12-15T03:02:50+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
-   "2026-12-15T03:02:50+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
+   "2026-12-18T20:35:05+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
+   "2026-12-18T20:35:05+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
+   "2026-12-18T20:35:05+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:05+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:05+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
+   "2026-12-18T20:35:05+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
+   "2026-12-18T20:35:05+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:05+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:05+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:06+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:06+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
+   "2026-12-18T20:35:06+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
   ]
  },
  "B_dec10_incident": {
@@ -377,18 +377,18 @@
   ],
   "protects": 3,
   "events_tail": [
-   "2026-12-15T03:02:50+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
-   "2026-12-15T03:02:51+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
-   "2026-12-15T03:02:51+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:02:51+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
-   "2026-12-15T03:02:51+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
-   "2026-12-15T03:02:51+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
-   "2026-12-15T03:02:51+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
-   "2026-12-15T03:02:51+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
-   "2026-12-15T03:02:51+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:02:52+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
-   "2026-12-15T03:02:52+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
-   "2026-12-15T03:02:52+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
+   "2026-12-18T20:35:06+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
+   "2026-12-18T20:35:06+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
+   "2026-12-18T20:35:06+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:07+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:07+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
+   "2026-12-18T20:35:07+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
+   "2026-12-18T20:35:07+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:07+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:07+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:07+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:07+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
+   "2026-12-18T20:35:07+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
   ]
  },
  "C_restarts": {
@@ -599,18 +599,18 @@
   ],
   "protects": 4,
   "events_tail": [
-   "2026-12-15T03:02:55+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
-   "2026-12-15T03:02:56+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
-   "2026-12-15T03:02:56+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:02:56+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
-   "2026-12-15T03:02:56+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
-   "2026-12-15T03:02:56+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
-   "2026-12-15T03:02:56+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
-   "2026-12-15T03:02:56+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
-   "2026-12-15T03:02:56+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:02:57+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
-   "2026-12-15T03:02:57+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
-   "2026-12-15T03:02:57+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
+   "2026-12-18T20:35:11+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
+   "2026-12-18T20:35:11+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
+   "2026-12-18T20:35:11+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:11+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:11+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
+   "2026-12-18T20:35:11+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
+   "2026-12-18T20:35:11+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:11+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:11+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:12+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:12+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
+   "2026-12-18T20:35:12+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
   ]
  },
  "D_refused_signals": {
@@ -674,18 +674,18 @@
   "entries_sent": [],
   "protects": 0,
   "events_tail": [
-   "2026-12-15T03:03:01+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
-   "2026-12-15T03:03:01+00:00 WARNING topstep entry topstep-20261211-239 unknown; no position",
-   "2026-12-15T03:03:02+00:00 INFO topstep entry long (QQQ 26944.00 vs UB 26818.37 / LB 26230.65, VWAP 26774.77): BUY 1 MNQH7 -> rejected",
-   "2026-12-15T03:03:02+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
-   "2026-12-15T03:03:02+00:00 WARNING topstep entry topstep-20261211-269 unknown; no position",
-   "2026-12-15T03:03:02+00:00 INFO topstep entry long (QQQ 26891.25 vs UB 26829.77 / LB 26219.27, VWAP 26784.99): BUY 1 MNQH7 -> rejected",
-   "2026-12-15T03:03:02+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
-   "2026-12-15T03:03:02+00:00 WARNING topstep entry topstep-20261211-299 unknown; no position",
-   "2026-12-15T03:03:02+00:00 INFO topstep entry long (QQQ 26863.25 vs UB 26852.06 / LB 26197.03, VWAP 26789.17): BUY 1 MNQH7 -> rejected",
-   "2026-12-15T03:03:02+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
-   "2026-12-15T03:03:02+00:00 WARNING topstep entry topstep-20261211-329 unknown; no position",
-   "2026-12-15T03:03:02+00:00 INFO topstep Topstep MNQ 2026-12-11: 0 trades, $+0.00 after fees (paper)"
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry topstep-20261211-239 unknown; no position",
+   "2026-12-18T20:35:16+00:00 INFO topstep entry long (QQQ 26944.00 vs UB 26818.37 / LB 26230.65, VWAP 26774.77): BUY 1 MNQH7 -> rejected",
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry topstep-20261211-269 unknown; no position",
+   "2026-12-18T20:35:16+00:00 INFO topstep entry long (QQQ 26891.25 vs UB 26829.77 / LB 26219.27, VWAP 26784.99): BUY 1 MNQH7 -> rejected",
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry topstep-20261211-299 unknown; no position",
+   "2026-12-18T20:35:17+00:00 INFO topstep entry long (QQQ 26863.25 vs UB 26852.06 / LB 26197.03, VWAP 26789.17): BUY 1 MNQH7 -> rejected",
+   "2026-12-18T20:35:17+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
+   "2026-12-18T20:35:17+00:00 WARNING topstep entry topstep-20261211-329 unknown; no position",
+   "2026-12-18T20:35:17+00:00 INFO topstep Topstep MNQ 2026-12-11: 0 trades, $+0.00 after fees (paper)"
   ]
  },
  "E_kill_switch": {
@@ -741,10 +741,10 @@
   ],
   "protects": 1,
   "events_tail": [
-   "2026-12-15T03:03:02+00:00 INFO topstep ready 2026-12-09: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
-   "2026-12-15T03:03:02+00:00 INFO topstep entry long (QQQ 27378.75 vs UB 27333.20 / LB 26984.07, VWAP 27295.93): BUY 1 MNQH7 -> filled",
-   "2026-12-15T03:03:02+00:00 INFO topstep stop 27152.68 / target 27718.17 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:03:02+00:00 CRITICAL topstep KILL SWITCH: canceled orders and flattened: {}"
+   "2026-12-18T20:35:17+00:00 INFO topstep ready 2026-12-09: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:17+00:00 INFO topstep entry long (QQQ 27378.75 vs UB 27333.20 / LB 26984.07, VWAP 27295.93): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:17+00:00 INFO topstep stop 27152.68 / target 27718.17 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:17+00:00 CRITICAL topstep KILL SWITCH: canceled orders and flattened: {}"
   ]
  },
  "F_dll_liquidation": {
@@ -871,18 +871,18 @@
   ],
   "protects": 2,
   "events_tail": [
-   "2026-12-15T03:03:03+00:00 INFO topstep ready 2026-12-09: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
-   "2026-12-15T03:03:03+00:00 INFO topstep entry long (QQQ 27378.75 vs UB 27333.20 / LB 26984.07, VWAP 27295.93): BUY 1 MNQH7 -> filled",
-   "2026-12-15T03:03:03+00:00 INFO topstep stop 27152.68 / target 27718.17 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:03:03+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (Topstep daily loss limit (firm liquidation)): +39.31 pts, $+78.01 after fees",
-   "2026-12-15T03:03:03+00:00 CRITICAL topstep Topstep daily loss limit (firm liquidation): Topstep closed the position and locked the account for today. Balance 150078.01. No new entries until the next session.",
-   "2026-12-15T03:03:04+00:00 INFO topstep Topstep MNQ 2026-12-09: 1 trades, $+78.01 after fees (paper)",
-   "2026-12-15T03:03:04+00:00 INFO topstep ready 2026-12-10: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
-   "2026-12-15T03:03:04+00:00 INFO topstep entry short (QQQ 26862.50 vs UB 27598.92 / LB 26896.54, VWAP 27223.58): SELL 1 MNQH7 -> filled",
-   "2026-12-15T03:03:04+00:00 INFO topstep stop 27260.32 / target 26265.46 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:03:04+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (Topstep daily loss limit (firm liquidation)): -23.19 pts, $-46.99 after fees",
-   "2026-12-15T03:03:04+00:00 CRITICAL topstep Topstep daily loss limit (firm liquidation): Topstep closed the position and locked the account for today. Balance 150031.02. No new entries until the next session.",
-   "2026-12-15T03:03:05+00:00 INFO topstep Topstep MNQ 2026-12-10: 1 trades, $-46.99 after fees (paper)"
+   "2026-12-18T20:35:18+00:00 INFO topstep ready 2026-12-09: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:18+00:00 INFO topstep entry long (QQQ 27378.75 vs UB 27333.20 / LB 26984.07, VWAP 27295.93): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:18+00:00 INFO topstep stop 27152.68 / target 27718.17 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:18+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (Topstep daily loss limit (firm liquidation)): +39.31 pts, $+78.01 after fees",
+   "2026-12-18T20:35:18+00:00 CRITICAL topstep Topstep daily loss limit (firm liquidation): Topstep closed the position and locked the account for today. Balance 150078.01. No new entries until the next session.",
+   "2026-12-18T20:35:19+00:00 INFO topstep Topstep MNQ 2026-12-09: 1 trades, $+78.01 after fees (paper)",
+   "2026-12-18T20:35:19+00:00 INFO topstep ready 2026-12-10: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:19+00:00 INFO topstep entry short (QQQ 26862.50 vs UB 27598.92 / LB 26896.54, VWAP 27223.58): SELL 1 MNQH7 -> filled",
+   "2026-12-18T20:35:19+00:00 INFO topstep stop 27260.32 / target 26265.46 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:19+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (Topstep daily loss limit (firm liquidation)): -23.19 pts, $-46.99 after fees",
+   "2026-12-18T20:35:19+00:00 CRITICAL topstep Topstep daily loss limit (firm liquidation): Topstep closed the position and locked the account for today. Balance 150031.02. No new entries until the next session.",
+   "2026-12-18T20:35:20+00:00 INFO topstep Topstep MNQ 2026-12-10: 1 trades, $-46.99 after fees (paper)"
   ],
   "liquidations": 2,
   "liquidations_booked": 2,
@@ -1096,18 +1096,18 @@
   ],
   "protects": 4,
   "events_tail": [
-   "2026-12-15T03:03:09+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
-   "2026-12-15T03:03:09+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
-   "2026-12-15T03:03:09+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:03:09+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
-   "2026-12-15T03:03:09+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
-   "2026-12-15T03:03:09+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
-   "2026-12-15T03:03:09+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
-   "2026-12-15T03:03:10+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
-   "2026-12-15T03:03:10+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:03:10+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
-   "2026-12-15T03:03:10+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
-   "2026-12-15T03:03:10+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
+   "2026-12-18T20:35:23+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
+   "2026-12-18T20:35:24+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
+   "2026-12-18T20:35:24+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:24+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:24+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
+   "2026-12-18T20:35:24+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
+   "2026-12-18T20:35:24+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:24+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:24+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:25+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:25+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
+   "2026-12-18T20:35:25+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
   ]
  },
  "H_disconnect": {
@@ -1189,14 +1189,14 @@
   ],
   "protects": 1,
   "events_tail": [
-   "2026-12-15T03:03:10+00:00 INFO topstep ready 2026-12-08: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
-   "2026-12-15T03:03:11+00:00 INFO topstep Topstep MNQ 2026-12-08: 0 trades, $+0.00 after fees (paper)",
-   "2026-12-15T03:03:11+00:00 INFO topstep ready 2026-12-09: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
-   "2026-12-15T03:03:11+00:00 INFO topstep entry long (QQQ 27378.75 vs UB 27333.20 / LB 26984.07, VWAP 27295.93): BUY 1 MNQH7 -> filled",
-   "2026-12-15T03:03:11+00:00 INFO topstep stop 27152.68 / target 27718.17 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
-   "2026-12-15T03:03:11+00:00 INFO topstep exit (signal exit 59): SELL 1 CON.F.US.MNQ.H27 -> filled",
-   "2026-12-15T03:03:11+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 59): -51.75 pts, $-104.74 after fees",
-   "2026-12-15T03:03:12+00:00 INFO topstep Topstep MNQ 2026-12-09: 1 trades, $-104.74 after fees (paper)"
+   "2026-12-18T20:35:25+00:00 INFO topstep ready 2026-12-08: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:26+00:00 INFO topstep Topstep MNQ 2026-12-08: 0 trades, $+0.00 after fees (paper)",
+   "2026-12-18T20:35:26+00:00 INFO topstep ready 2026-12-09: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:26+00:00 INFO topstep entry long (QQQ 27378.75 vs UB 27333.20 / LB 26984.07, VWAP 27295.93): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:26+00:00 INFO topstep stop 27152.68 / target 27718.17 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:26+00:00 INFO topstep exit (signal exit 59): SELL 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:26+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 59): -51.75 pts, $-104.74 after fees",
+   "2026-12-18T20:35:27+00:00 INFO topstep Topstep MNQ 2026-12-09: 1 trades, $-104.74 after fees (paper)"
   ],
   "minutes_down": 12
  },
