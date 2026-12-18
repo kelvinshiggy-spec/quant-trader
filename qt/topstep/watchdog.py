@@ -84,7 +84,11 @@ class Mac:
         p = self.root.parents[1] / "Topstep_AutoStart.command"
         if not p.exists():
             return False
-        return subprocess.run(["open", "-a", "Terminal", str(p)], capture_output=True).returncode == 0
+        r = subprocess.run(["open", "-a", "Terminal", str(p)], capture_output=True, text=True)
+        if r.returncode != 0:
+            with open(self.root / "watchdog.log", "a") as f:
+                f.write(f"relaunch: open failed ({r.returncode}): {(r.stderr or '').strip()[:300]}\n")
+        return r.returncode == 0
 
     def mac_notify(self, title: str, text: str, loud: bool) -> None:
         esc = lambda s: s.replace("\\", "\\\\").replace('"', '\\"')[:220]  # noqa: E731

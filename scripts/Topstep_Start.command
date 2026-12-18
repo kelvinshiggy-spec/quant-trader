@@ -54,11 +54,11 @@ while true; do
   [ "$dow" = 5 ] && [ "$hm" -ge 1308 ] && open=0
   [ "$dow" -lt 5 ] && [ "$hm" -ge 1308 ] && [ "$hm" -lt 1502 ] && open=0
   [ "$open" = 1 ] && break
-  if [ "$dow" = 6 ] || { [ "$dow" = 5 ] && [ "$hm" -ge 1308 ]; }; then
-    big "Market closed for the weekend. Double-click this file again on Sunday after 3 PM Pacific."
-    rm -f "$LP"; read -r -p "Press Enter to close"; exit 0
+  if [ "$dow" = 6 ] || [ "$dow" = 7 ] || { [ "$dow" = 5 ] && [ "$hm" -ge 1308 ]; }; then
+    printf "\rWeekend: the bot starts here by itself on Sunday at 3:00 PM Pacific. Leave this window open (now %s PT).   " "$(TZ=America/Los_Angeles date '+%a %H:%M')"
+  else
+    printf "\rTopstep reopens at 3:00 PM Pacific. Waiting... (now %s PT). Leave this window open.   " "$(TZ=America/Los_Angeles date +%H:%M)"
   fi
-  printf "\rMarket opens at 3:00 PM Pacific. Waiting... (now %s PT). Leave this window open.   " "$(TZ=America/Los_Angeles date +%H:%M)"
   caffeinate -i sleep 60
 done
 
