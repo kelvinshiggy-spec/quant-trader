@@ -1,114 +1,100 @@
-# Weekly research report: Dec 14-18
+# Weekly research report: Dec 14-18 (final)
 
-Complementary strategies, shadow tests and Combine odds. Written Fri Dec 18, 12:30 PM PT, before Friday's close. Friday's Combine result will be added once the bot sends it. Research only: nothing here changed the Combine bot.
+Complementary strategies, a real-MNQ check, Combine odds from today's balance, and sizing and risk rules. Research only: nothing here changed the Combine bot.
 
-## Bottom line
+## Actionable findings
 
-* **Nothing is eligible for approval.** MNQ Noise is still the only strategy that passes both test periods (2016-22 and 2023-26). It stays the only active strategy.
-* **No validated way to trade more often yet.** The best extra ideas (month-end index trades, a Nasdaq range fade) worked in 2023-26 but not in 2016-22. They would add about 1 to 1.5 trades a week. They stay in shadow.
-* **The Combine is alive.** It is down $285 for the week through Thursday: balance $49,714.74, $1,714.74 above the loss limit, 3 trading days.
-* **From here at 1 MNQ:** about 71% pass and 20% fail, but the median time to pass is about 94 trading days (roughly 4 to 5 months).
-* **Real fills look fine.** Thursday's entry filled 13 points better than the signal price. Monday's extra loss came from Topstep's $1,000 daily loss limit closing the second trade early, not from slippage. The real concern is that the QQQ stand-in does not always match real MNQ: on Wednesday the bot correctly traded a real MNQ signal that QQQ never gave. Next week's comparisons will use real MNQ prices.
+* **The Combine is up slightly for the week.** Friday made +$303.26. Balance is $50,018.02, the loss limit is now $48,018.02, the target is $2,981.98 away, and there are 4 trading days.
+* **The biggest risk to the plan is that the real MNQ edge looks smaller than the QQQ backtest.** Two overlapping real-MNQ checks from Oct to Dec cover 31 and 49 trades. In both, the QQQ stand-in overstated profit by about $10 to $19 per trade, while trades lined up almost every time.
+* With a $10 haircut, the 1 MNQ pass odds from today fall from about 67% to 53%. With $19 they fall to about 22%. Measuring this gap properly is the top research priority.
+* **No sizing or risk rule beats plain 1 MNQ.** Ten rules were pre-registered and tested from today's balance: bigger size with a cushion, size by stop distance, two safety checks, stopping after a loss, and combinations. None was better in both test periods.
+* Rules that pass faster also fail more often. The safety checks cut failures but leave between about 1 in 5 and 3 in 4 accounts stalled.
+* **There is still no validated way to trade more often.** Noise is the only strategy that works in both periods. The month-end and range-fade ideas stay in shadow.
+* **Recommendation:** keep 1 MNQ Noise unchanged, and approve one read-only step. The bot's own Topstep data connection would download as much real MNQ 1-minute history as TopstepX provides, with no orders and saving only to the research folder. It is the only $0 way to replace the QQQ stand-in with real futures over a longer period.
 
-## Actual Combine this week
+## Actual Combine this week (bot files, reconciled)
 
-| Day | Contracts | Real result | Shadow model (QQQ proxy) | Note |
-|---|---|---|---|---|
-| Mon Dec 14 | 3 MNQ | -$1,009.32 | 2 trades, -$285 per MNQ (x3 = -$854) | 2nd trade closed by Topstep's $1,000 daily loss limit |
-| Tue Dec 15 | 1 MNQ | $0 | no Noise trade | match |
-| Wed Dec 16 | 1 MNQ | -$105.74 | no Noise trade | real MNQ signalled at 15:30 ET, QQQ did not |
-| Thu Dec 17 | 1 MNQ | +$829.76 | +$853 per MNQ | filled 13 pts better than signal; gap is QQQ vs MNQ |
-| Fri Dec 18 | 1 MNQ | pending | pending | added after the close |
-| **Week to Thu** | | **-$285.30** | | |
-
-* Balance before Friday: $49,714.74. Target $53,000 (needs $3,285.26). Loss limit $48,000 (room $1,714.74). Trading days: 3 (minimum met).
-* No bot errors on the trading days. Wednesday and Thursday were read from the Mac files afterwards, because monitoring was paused by usage limits. The Mac also slept overnight twice, so keep it plugged in with the lid open.
-
-## Combine odds from today's balance (1 MNQ)
-
-Replay of every historical start date from the current state: $49,714.74, best day $829.76, 3 trading days. Same trade stream and breach model as the original plan. "Stuck" means neither passed nor failed after 250 trading days (the safety check skips almost every signal once the room is small).
-
-| System | Pass | Fail | Stuck | Median days to pass | Pass within 40 days | Trades skipped |
-|---|---|---|---|---|---|---|
-| No safety check, 2023-26 | 71% | 20% | 9% | 94 | 2% | 0% |
-| No safety check, 2017-22 | 84% | 13% | 3% | 106 | 13% | 0% |
-| Never reach $48,000, 2023-26 | 69% | 1% | 30% | 95 | 2% | 38% |
-| Never reach $48,000, 2017-22 | 74% | 6% | 20% | 106 | 11% | 29% |
-| Never below $48,400, 2023-26 | 68% | 7% | 25% | 92 | 2% | 34% |
-| Never below $48,400, 2017-22 | 78% | 6% | 16% | 102 | 13% | 25% |
-
-* Compared with Thursday morning (balance $48,990), Thursday's win moved the no-check pass odds from 57% to 71% and the fail odds from 33% to 20%.
-* At 1 MNQ the account needs about 26 weeks of average results to make $3,285. Passing within 20 trading days is close to 0% in every version. The Combine fee keeps running meanwhile.
-* The safety-check choice is open in the bot thread. Both checks cut failures sharply, but they leave about 1 in 4 accounts stalled.
-
-## Funded stage and payouts (unchanged)
-
-* The current funded plan (1 MNQ, keep a $2,500 cushion, no daily stop) is still the best tested. In 2023-26: 83% still alive after 120 days, 78% get at least one payout, and the average paid out is $2,822 over 250 days.
-* With five copied accounts, 8.5% of two-year paths see 2 or more accounts breached within the same 10 days, because they all take the same trades.
-* Income odds from the first report still stand. In a steady second year: about 68% chance of $1k a month, 34% of $2.5k, 4% of $5k, and about 0% of $10k (pre-tax, five copied accounts).
-
-## Shadow test: Mon-Thu, priority markets
-
-Every opportunity was logged, including days when Noise did not trade. Profit is per risk unit ($438 of risk, about 1 MNQ Noise trade). Four days prove nothing on their own; this is a log, not evidence.
-
-| Candidate | Trades | Result per unit | Trades on Noise-quiet days |
+| Day | Contracts | Result | Note |
 |---|---|---|---|
-| MNQ Noise (active) | 3 | +$336 | 0 |
-| MNQ ORB (shadow) | 1 | +$666 | 0 |
-| MNQ late breakout | 2 | +$531 | 2 |
-| MNQ gap fade 5m | 1 | +$671 | 1 |
-| MNQ range fade 120m | 2 | +$54 | 2 |
-| MYM Noise | 6 | +$1,628 | 2 |
-| MYM range fade 60m | 2 | -$888 | 1 |
-| MGC Noise | 6 | -$5 | 3 |
-| MGC ORB | 3 | +$1,074 | 1 |
-| MGC range fade 60m | 3 | -$1,347 | 2 |
+| Mon Dec 14 | 3 MNQ | -$1,009.32 | 2 losing trades; the 2nd was closed by Topstep's $1,000 daily loss limit |
+| Tue Dec 15 | 1 MNQ | $0 | no signal |
+| Wed Dec 16 | 1 MNQ | -$105.74 | 15:30 ET long; the QQQ stand-in gave no signal |
+| Thu Dec 17 | 1 MNQ | +$829.76 | filled 13 points better than the signal |
+| Fri Dec 18 | 1 MNQ | +$303.26 | 11:30 ET long, exit 15:59 ET, fees $1.24 |
+| **Week** | | **+$18.02** | Friday's balance reconciles to within $0.02 |
 
-* MYM Noise had a good week (+$1,628 per unit). Over 2016-26 it is about zero per trade, so one good week does not change its verdict.
-* The shadow log is recomputable at any time and is stored with the report files (shadow/ledger.csv).
+* There were no errors and no P&L corrections, only two internet blips outside trading hours.
+* Forward count: 5 Combine trades of the 20 needed for the preliminary review. Even 20 trades will not prove profitability.
 
-## Searching for more trades per week
+## Real MNQ vs the QQQ stand-in
 
-All 153 pre-registered tests, ranked by 2023-26 strength. To qualify, a candidate has to work in 2016-22 first (selection period) and then again in 2023-26.
-
-| Candidate | Trades / week | 2016-22 t-stat | 2023-26 t-stat | 2023-26 $ per unit | Verdict |
+| Check | Trades | Real MNQ | QQQ stand-in | Gap per trade | Agreement |
 |---|---|---|---|---|---|
-| MNQ Noise | 4.7 | 3.98 | 3.06 | +$27 | ACTIVE |
-| MES turn of month | 1.0 | 0.63 | 2.46 | +$59 | SHADOW |
-| MNQ turn of month | 1.0 | 0.82 | 2.30 | +$55 | SHADOW |
-| MYM turn of month | 1.0 | 0.23 | 1.79 | +$42 | SHADOW |
-| M2K gap fade 5m | 1.3 | -0.27 | 1.76 | +$44 | REJECT |
-| MGC ORB | 2.1 | -1.15 | 1.71 | +$59 | REJECT |
-| MNQ range fade 120m | 1.6 | 0.69 | 1.56 | +$38 | SHADOW |
-| MNQ ORB | 2.2 | 3.66 | 0.82 | +$26 | SHADOW |
-| MES Noise | 5.1 | 2.37 | 0.77 | +$7 | REJECT |
-| MGC Noise | 4.7 | -1.15 | 0.79 | +$7 | REJECT |
+| Oct 7 - Dec 4, TopstepX 1-min | 31 | +$2,027 | +$2,613 | -$19 | first direction 100% |
+| Oct - Dec 4, Yahoo 1/5-min | 49 | +$3,559 | +$4,069 | -$10 | win/loss 96% |
 
-* A t-stat around 2 or more is needed to trust a result. Only Noise clears it in both periods.
-* More frequent Noise checks were tested on Dec 13 and lost money, so 12 decision checks a day stays as designed.
-* Scanning MNQ, MGC and MYM and taking only the strongest setup lowered the Combine pass rate (29% vs 52% for MNQ alone at equal risk).
+* Real MNQ Noise made money in both checks: on the 31 trades, profit factor 1.47 and 48% wins. Two big days (Nov 5 and Nov 20) carried it, and the other 16 days lost about $1,826.
+* Two months cannot revalidate 2016-22 and 2023-26. Long MNQ history is not available for free. Dukascopy (downloading on your Mac now) is Nasdaq index CFD data: it trades closer to futures hours than QQQ, but it is still not futures.
 
-## Verdicts
+## Combine odds from today's balance: 1 MNQ, by cost assumption
 
-| Candidate | Verdict | Why |
-|---|---|---|
-| MNQ Noise | ACTIVE (unchanged) | Passes both periods and beats random entries |
-| MNQ ORB | SHADOW TEST | Passed 2016-22, failed 2023-26 |
-| Turn of month (MNQ, MES, MYM) | SHADOW TEST | Strong in 2023-26 only; may be a recent pattern |
-| MNQ range fade 120m | SHADOW TEST | 2023-26 only, weak |
-| Asia/London sessions, real futures | CONTINUE RESEARCH | Not run yet: needs the Mac online and your go-ahead message |
-| MNQ+MGC+MYM scanner | REJECT | Lower pass rate than MNQ alone |
-| MGC, MYM, MES, M2K, MCL, M6E, SIL, MBT strategies | REJECT | Nothing passes both periods |
-| MGC NR7 | REJECT | Failed the multiple-testing check; about $7 per trade in 2023-26 |
-| Pre-open drift, late breakout | REJECT | No edge after costs |
-| 2 MNQ / step-sizing Combine plans | NOT PROPOSED | None reached 65% pass with a similar timeline; you chose 1 MNQ |
+Every historical start date is replayed from today's state: $50,018.02, loss limit $48,018.02, best day $829.76, 4 trading days. Stall means neither passed nor failed within 250 trading days. Fees are $49 for the Combine plus $14.50 for the API per month, until the attempt ends.
 
-* **ELIGIBLE FOR APPROVAL: none.**
+| System | Pass | Fail | Stall | Median days | Pass in 10/20/40/60 days | Fees |
+|---|---|---|---|---|---|---|
+| Backtest costs, 2023-26 | 67% | 23% | 10% | 89 | 0 / 0 / 1 / 16% | $332 |
+| Backtest costs, 2017-22 | 89% | 9% | 2% | 96 | 1 / 5 / 15 / 25% | $292 |
+| Real-MNQ gap $10, 2023-26 | 53% | 32% | 15% | 118 | 0 / 0 / 0 / 3% | $411 |
+| Real-MNQ gap $10, 2017-22 | 63% | 34% | 2% | 92 | 1 / 4 / 13 / 20% | $311 |
+| Real-MNQ gap $19, 2023-26 | 22% | 49% | 29% | 132 | 0 / 0 / 0 / 0% | $453 |
+| Real-MNQ gap $19, 2017-22 | 49% | 47% | 4% | 94 | 1 / 4 / 12 / 17% | $306 |
+
+* The bot takes about 4.5 trades a week. The typical worst drawdown along the way is about $1,500. The 90th percentile is about $2,100 to $4,200, counting give-back after new highs.
+* At 1 MNQ a pass takes months in every scenario: about 4 to 6 months at the median.
+* These odds use only start dates with a full year of data after them. That is slightly lower than the 71% in Thursday's preview, which used a less strict sample.
+
+## Sizing and risk rules vs 1 MNQ (backtest costs)
+
+The rules were pre-registered in PROTOCOL_PHASE3.md. To qualify, a rule had to beat 1 MNQ in BOTH periods in one of two ways:
+* pass at least 3 points more often without failing more than 2 points more often, or
+* pass 20% faster without a lower pass rate.
+
+In addition, its stall rate could be no more than 5 points worse, and a bootstrap interval had to show the gain is not chance.
+
+| Candidate | 2023-26 pass / fail / stall | Median days | Pass within 60 | 2017-22 pass / fail | Verdict |
+|---|---|---|---|---|---|
+| 1 MNQ (now) | 67 / 23 / 10% | 89 | 16% | 89 / 9% | baseline |
+| Never reach the loss limit | 64 / 1 / 35% | 84 | 16% | 77 / 4% | REJECT (stalls) |
+| Never below $48,400 | 65 / 13 / 22% | 86 | 16% | 86 / 6% | REJECT |
+| 2 MNQ if room >= $2.5k | 64 / 23 / 13% | 90 | 19% | 70 / 27% | REJECT |
+| 2 MNQ if room >= $3k | 65 / 23 / 11% | 93 | 13% | 86 / 11% | REJECT |
+| Risk 25% of room (1-3) | 67 / 29 / 4% | 71 | 24% | 84 / 13% | REJECT (more fails) |
+| Risk 33% of room (1-3) | 67 / 31 / 1% | 63 | 32% | 82 / 15% | REJECT (more fails) |
+| 2 MNQ if stop < $300 | 47 / 46 / 7% | 46 | 35% | 81 / 19% | REJECT |
+| Stop after a loss | 58 / 32 / 10% | 98 | 9% | 67 / 26% | REJECT |
+| Risk 25% + loss-limit check | 64 / 1 / 35% | 71 | 24% | 77 / 5% | REJECT (stalls) |
+| 2 MNQ small stop + stop after loss | 46 / 53 / 1% | 49 | 33% | 71 / 29% | REJECT |
+
+* The verdict is the same with the $10 and $19 real-MNQ haircuts: nothing qualifies. Bigger size only trades failure risk for speed.
+* More frequent Noise checks were tested on Dec 13 and lost money, so they were not tested again.
+
+## Shadow test and other markets
+
+* Mon-Thu shadow results, per $438 risk unit: MNQ Noise +$336, MNQ ORB +$666, MYM Noise +$1,628, MGC Noise -$5. Friday's shadow will be added when the free data feed posts it. One week is a log, not evidence.
+* Verdicts are unchanged:
+  * MNQ Noise stays ACTIVE.
+  * ORB, turn-of-month and the MNQ range fade stay in SHADOW.
+  * The multi-market scanner and every MGC/MYM/MES/M2K/MCL/M6E/SIL/MBT strategy stay REJECTED.
+* Nothing is ELIGIBLE FOR APPROVAL.
+
+## Mac research status
+
+* It runs on your Mac in ~/Downloads/qt-research only, at the lowest priority, and never touches the bots. It is downloading 10 years of 24-hour prices for gold, the Dow, the Nasdaq, the S&P, oil and the euro from Dukascopy for the Asia/London/New York tests.
+* The source is slow, about 15 seconds per day-file, so the download takes about 2 days (until around Sunday afternoon). The analysis runs after that.
+* It may still be running at low priority at Monday's open. If it is stopped, finished years are kept. Keep the Mac on the charger.
 
 ## Next week
 
-* Compare every Combine trade with the model on real MNQ prices from the bot instead of the QQQ stand-in. The Wednesday mismatch is the priority.
-* Note for the odds: at 3 MNQ on Monday, two losing trades hit the $1,000 daily loss limit in one day. At 1 MNQ that would take a much larger move.
-* Keep shadow-logging every candidate above, including on Noise-quiet days.
-* Run the real-futures and Asia/London tests on the Mac when it's online and you send "start the Mac research".
-* Make sure the bot's Topstep rule check is renewed before Monday. Its rule file was dated Dec 6 and blocks new entries after Dec 20 unless it is re-verified (the bot thread owns this).
+* With your OK, download the read-only real-MNQ history and re-run every number above on real futures.
+* Asia/London/New York results from the Mac when the download finishes.
+* Keep logging the Combine and the shadow candidates, with a preliminary review at 20 Combine trades.

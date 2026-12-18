@@ -129,11 +129,13 @@ def boot(Rc, Rb, n=2000, block=60, seed=7):
                 ratio_lo=float(np.nanpercentile(rat, 5)), ratio_hi=float(np.nanpercentile(rat, 95)))
 
 
-def main(balance, days, best):
+def main(balance, days, best, haircut=0.0, out_name='phase3.json', peak_balance=None):
+    """haircut: $ per contract per trade taken off the QQQ-proxy P&L (real-MNQ checks: proxy overstated by $10-19/trade)."""
     X = P.load_trades('MNQ', 'N', 'noise')
     H = S.prepare(P.to_stream(X, 1.0, 'MNQ Noise'), P.sessions_all())
-    st = dict(bal=balance - START, peak=0.0, days=days, best=best)
-    res = dict(state=dict(balance=balance, trading_days=days, best_day=best, mll=START - MDD), periods={})
+    H['pnl'] = H['pnl'] - haircut
+    st = dict(bal=balance - START, peak=max(0.0, (peak_balance or balance) - START), days=days, best=best)
+    res = dict(state=dict(balance=balance, trading_days=days, best_day=best, mll=START - MDD), haircut=haircut, periods={})
     for lab, per in (('dev', TS_DEV), ('conf', CONF)):
         raw = {k: per_start(H, *per, c, st) for k, c in CANDS.items()}
         b = raw['B0 baseline 1 MNQ']; sb = summarize(b)
@@ -151,13 +153,14 @@ def main(balance, days, best):
         res['periods'][lab] = rows
     res['eligible'] = [k for k in CANDS if k != 'B0 baseline 1 MNQ'
                        and res['periods']['dev'][k]['meets'] and res['periods']['conf'][k]['meets']]
-    (OUT / 'phase3.json').write_text(json.dumps(res, indent=1))
+    (OUT / out_name).write_text(json.dumps(res, indent=1))
     return res
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    r = main(float(a[0]), int(a[1]), float(a[2]))
+    r = main(float(a[0]), int(a[1]), float(a[2]), float(a[3]) if len(a) > 3 else 0.0,
+             f'phase3_h{int(float(a[3]))}.json' if len(a) > 3 else 'phase3.json')
     for lab, rows in r['periods'].items():
         print(lab)
         print(pd.DataFrame(rows).T.drop(columns=['starts'], errors='ignore').to_string())
