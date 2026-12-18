@@ -75,6 +75,8 @@ def run(start, end):
               (pd.to_datetime(pd.Series(N['days'])) <= pd.Timestamp(end))
         days_seen[m] = [str(d) for d, ok, w in zip(N['days'], N['ok'], win) if w]
         for fam in ST.families_for(m):
+            if fam == 'P':          # pre-open drift needs the full premarket history file; rejected in phase 2
+                continue
             for name in ST.VARIANTS[fam]:
                 X = ST.run(m, fam, name)
                 if len(X) == 0:
