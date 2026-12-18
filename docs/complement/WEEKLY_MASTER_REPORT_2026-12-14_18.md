@@ -8,16 +8,16 @@ Complementary strategies, shadow tests and Combine odds. Written Fri Dec 18, 12:
 * **No validated way to trade more often yet.** The best extra ideas (month-end index trades, a Nasdaq range fade) worked in 2023-26 but not in 2016-22. They would add about 1 to 1.5 trades a week. They stay in shadow.
 * **The Combine is alive.** It is down $285 for the week through Thursday: balance $49,714.74, $1,714.74 above the loss limit, 3 trading days.
 * **From here at 1 MNQ:** about 71% pass and 20% fail, but the median time to pass is about 94 trading days (roughly 4 to 5 months).
-* **Watch item: real fills vs the backtest.** On the two days that can be compared, real results were about $25 per contract per trade worse than the model. The average backtest edge is only about $27 per trade. Three trades are far too few to conclude anything, but this is the most important thing to measure next week.
+* **Real fills look fine.** Thursday's entry filled 13 points better than the signal price. Monday's extra loss came from Topstep's $1,000 daily loss limit closing the second trade early, not from slippage. The real concern is that the QQQ stand-in does not always match real MNQ: on Wednesday the bot correctly traded a real MNQ signal that QQQ never gave. Next week's comparisons will use real MNQ prices.
 
 ## Actual Combine this week
 
 | Day | Contracts | Real result | Shadow model (QQQ proxy) | Note |
 |---|---|---|---|---|
-| Mon Dec 14 | 3 MNQ | -$1,009.32 | 2 trades, -$285 per MNQ (x3 = -$854) | real $155 worse (6 contract-trades) |
+| Mon Dec 14 | 3 MNQ | -$1,009.32 | 2 trades, -$285 per MNQ (x3 = -$854) | 2nd trade closed by Topstep's $1,000 daily loss limit |
 | Tue Dec 15 | 1 MNQ | $0 | no Noise trade | match |
-| Wed Dec 16 | 1 MNQ | -$105.74 | no Noise trade | real MNQ signalled, QQQ proxy did not |
-| Thu Dec 17 | 1 MNQ | +$829.76 | +$853 per MNQ | real $23 worse |
+| Wed Dec 16 | 1 MNQ | -$105.74 | no Noise trade | real MNQ signalled at 15:30 ET, QQQ did not |
+| Thu Dec 17 | 1 MNQ | +$829.76 | +$853 per MNQ | filled 13 pts better than signal; gap is QQQ vs MNQ |
 | Fri Dec 18 | 1 MNQ | pending | pending | added after the close |
 | **Week to Thu** | | **-$285.30** | | |
 
@@ -107,7 +107,8 @@ All 153 pre-registered tests, ranked by 2023-26 strength. To qualify, a candidat
 
 ## Next week
 
-* Measure real fills against the model on every Combine trade, using real MNQ bars from the bot rather than the QQQ proxy. The Wednesday mismatch and the $25 per contract gap are the priority.
+* Compare every Combine trade with the model on real MNQ prices from the bot instead of the QQQ stand-in. The Wednesday mismatch is the priority.
+* Note for the odds: at 3 MNQ on Monday, two losing trades hit the $1,000 daily loss limit in one day. At 1 MNQ that would take a much larger move.
 * Keep shadow-logging every candidate above, including on Noise-quiet days.
 * Run the real-futures and Asia/London tests on the Mac when it's online and you send "start the Mac research".
 * Make sure the bot's Topstep rule check is renewed before Monday. Its rule file was dated Dec 6 and blocks new entries after Dec 20 unless it is re-verified (the bot thread owns this).
