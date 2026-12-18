@@ -210,10 +210,10 @@ def build_md(R, P, I, S):
     return '\n'.join(L)
 
 
-def md_to_pdf(md: str, path: Path):
+def md_to_pdf(md: str, path: Path, title='Complementary strategies: preliminary'):
     W, H = 6 * inch, 10.5 * inch
     doc = SimpleDocTemplate(str(path), pagesize=(W, H), leftMargin=0.3 * inch, rightMargin=0.3 * inch,
-                            topMargin=0.35 * inch, bottomMargin=0.35 * inch, title='Complementary strategies: preliminary')
+                            topMargin=0.35 * inch, bottomMargin=0.35 * inch, title=title)
     h1 = ParagraphStyle('h1', fontName='Helvetica-Bold', fontSize=15, leading=18, spaceAfter=6)
     h2 = ParagraphStyle('h2', fontName='Helvetica-Bold', fontSize=11.5, leading=14, spaceBefore=8, spaceAfter=4,
                         textColor=colors.HexColor('#1f3b63'))
