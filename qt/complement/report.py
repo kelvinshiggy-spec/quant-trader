@@ -259,6 +259,9 @@ def md_to_pdf(md: str, path: Path, title='Complementary strategies: preliminary'
             flow.append(Paragraph(fmt(line[3:]), h2))
         elif line.startswith('* '):
             flow.append(Paragraph(fmt(line[2:]), bul, bulletText='•'))
+        elif line.startswith('  * '):
+            flow.append(Paragraph(fmt(line[4:]), ParagraphStyle('bl2', parent=bul, leftIndent=20, bulletIndent=10),
+                                  bulletText='–'))
         elif line.strip():
             flow.append(Paragraph(fmt(line), body))
     flush()
