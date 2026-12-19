@@ -38,7 +38,7 @@ settings and execution are untouched). Topstep only: Lucid and the scalping proj
 * An opposite entry signal reverses the position. Everything is flat at the last bar's close. One position per config.
 * MAE (worst open P&L) is measured from bar highs/lows while in the trade, for the Combine's intraday MLL test.
 
-## Pre-registered strategy families and grids (1,229 configs)
+## Pre-registered strategy families and grids (1,255 configs)
 Kevin Davey (Topstep-compatible intraday versions of the published rules):
 * K1 Moving-average cross, long only (Backtest ep01 "golden cross"): SMA fast f in {5,10,20,40}, slow = f x {2.5,5};
   trail m in {3,6,9}. 24 x 4 bar sizes = 96.
@@ -63,7 +63,7 @@ Kevin Davey (Topstep-compatible intraday versions of the published rules):
   the lower band; n {20,30,40}, k {1,2,3} SD, hold h {1,5,10,20} bars. 36 x 4 = 144.
 Robot Wealth (intraday seasonality of US equity index futures; the overnight leg cannot be held on Topstep):
 * W1 Intraday momentum: direction = sign of the return over a signal window {prior close->10:00, 09:30->10:00,
-  09:30->12:00, 09:30->14:00}; enter at {14:00, 15:00, 15:30} (after the window ends); exit at the close. 11 valid.
+  09:30->12:00, 09:30->14:00}; enter at {14:00, 15:00, 15:30} (not before the window ends); exit at the close. 12 valid.
 * W2 Time-of-day seasonality: long or short in one fixed 30-minute window every day (13 windows x 2). 26.
 * W3 Open-to-close long every day (the intraday leg). 1. The close-to-open (overnight) leg is shown for information.
 * End-of-month / turn-of-month flows were tested on Dec 13 (REJECT); not retested.
@@ -71,8 +71,8 @@ MatFinOg (order-flow "delta dislocation", NQ):
 * F1 Proxy only (no free bid/ask volume): bar delta = volume x (2 x (close-low)/(high-low) - 1). Over the last n bars,
   when price change and summed delta disagree in sign and |delta sum| >= z x its trailing 100-bar SD, trade in the
   direction of delta ("dislocation resolves toward delta") or of price (the opposite reading). n {6,12,24},
-  z {1,2}, hold {3,6,12 bars, to the close}, bars {5,15}, direction {delta, price}. 72 (2 x 3 x 2 x 4 x 2 = 96; with
-  the close-exit counted once per n/z/dir/bar: 72 distinct). Result is about the proxy, not true order flow.
+  z {1,2}, hold {3,6,12 bars, to the close}, bars {5,15}, direction {delta, price}. 96. The result is about the proxy,
+  not true order flow.
 
 ## Splits, selection, controls (holdout untouched until selection.json is written)
 * IS 2016-03-01..2020-12-31 selection; OOS 2021-01-01..2022-12-31 confirmation; HOLDOUT 2023-01-01..2026-12-18.
