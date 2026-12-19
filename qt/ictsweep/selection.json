@@ -1,0 +1,70 @@
+{
+ "written": "before any holdout number",
+ "qualified": false,
+ "n_configs": 1890,
+ "n_is_rule": 0,
+ "n_bh": 0,
+ "n_is_and_oos": 0,
+ "frozen": [
+  {
+   "tf": 5,
+   "model": "M7 full confluence",
+   "sess": "NY AM",
+   "xi": 27,
+   "exit": "ATR/3R/time60",
+   "is_t": 2.359392889075902,
+   "is_mean": 36.229989899797886,
+   "is_n": 157,
+   "oos_mean": -1.761691179937036,
+   "oos_n": 48
+  },
+  {
+   "tf": 1,
+   "model": "M4 sweep+MSS",
+   "sess": "NY AM",
+   "xi": 22,
+   "exit": "ATR/3R/BE@1R",
+   "is_t": 2.320660950265441,
+   "is_mean": 25.774161281775868,
+   "is_n": 547,
+   "oos_mean": -8.786462578795948,
+   "oos_n": 258
+  },
+  {
+   "tf": 5,
+   "model": "M4 sweep+MSS",
+   "sess": "NY AM",
+   "xi": 27,
+   "exit": "ATR/3R/time60",
+   "is_t": 2.1493347801042275,
+   "is_mean": 28.82452755315589,
+   "is_n": 228,
+   "oos_mean": -8.596385859070292,
+   "oos_n": 99
+  },
+  {
+   "tf": 5,
+   "model": "M7 full confluence",
+   "sess": "NY AM",
+   "xi": 17,
+   "exit": "ATR/2R/none",
+   "is_t": 1.982609978019381,
+   "is_mean": 32.37554843080044,
+   "is_n": 157,
+   "oos_mean": 4.595454446539837,
+   "oos_n": 48
+  },
+  {
+   "tf": 5,
+   "model": "M2 sweep+IFVG",
+   "sess": "NY AM",
+   "xi": 27,
+   "exit": "ATR/3R/time60",
+   "is_t": 1.9816313649867792,
+   "is_mean": 22.5742298389252,
+   "is_n": 442,
+   "oos_mean": 3.329031966736446,
+   "oos_n": 197
+  }
+ ]
+}
