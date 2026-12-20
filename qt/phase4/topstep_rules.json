@@ -1,0 +1,57 @@
+{
+ "verified_on": "2026-12-20",
+ "account": "Kelvin: Topstep 50K Trading Combine, No Activation Fee path, Daily Loss Limit added at checkout (50KTC-SKU-V2-DLL-767400, id 30532168), TopstepX + ProjectX API",
+ "combine_50k": {
+  "profit_target": 3000, "maximum_loss_limit": 2000,
+  "mll_mechanics": "trails the highest end-of-day balance, never moves down, locks at the $50,000 start; touching it intraday (incl. unrealized) liquidates",
+  "daily_loss_limit": "optional $1,000 chosen at checkout (Kelvin has it): flatten + no trading until 5 PM CT; not a rule violation",
+  "consistency": "best day must stay under 55% of the target ($1,650); a larger best day raises the target to best/0.55; best day locks at 3:10 PM CT",
+  "min_trading_days": 2,
+  "max_position": "5 minis or 50 micros (10:1)",
+  "trading_day": "5:00 PM CT to 3:10 PM CT; flat by 3:10 PM CT (Risk Managers flatten from 3:08); Fri close 3:10 PM CT, Sun open 5 PM CT",
+  "tier1_news": "CPI, PPI, NFP 7:25-7:35 CT; FOMC 12:55-13:05 and 13:25-13:35 CT: equity index/metals pending orders don't fill, new orders blocked; 50K Standard capped at 3 micros (Static 2) during the window; existing positions may stay with their stops/targets",
+  "source": "https://help.topstep.com/topstep-llc/en/articles/8284197-trading-combine-parameters ; https://intercom.help/topstep-llc/en/articles/13613539-risk-adjustments-high-risk-high-volatility"
+ },
+ "pricing_50k": {
+  "standard_path": {"monthly": 49, "reset": 49, "activation_per_xfa": 149},
+  "no_activation_fee_path": {"monthly": 95, "reset": 95, "activation_per_xfa": 0, "dll_discount": 10},
+  "kelvin_monthly_estimate": 85, "api_monthly": 14.5,
+  "notes": "path cannot be changed after purchase; reset available after an MLL breach; API fee from earlier project notes (ProjectX), not on the pricing page",
+  "source": "https://help.topstep.com/en/articles/14289835-topstep-pricing-and-payment-questions"
+ },
+ "xfa_50k": {
+  "start_balance": 0, "maximum_loss_limit": 2000,
+  "mll_mechanics": "trails highest EOD balance, locks at $0; MLL becomes $0 permanently after the first payout",
+  "daily_loss_limit": "DLL chosen at Combine checkout carries into the XFA (pricing page); topstep.com rules page says DLL applies to non-TopstepX platforms (conflict noted)",
+  "scaling": "50K starts on a 2-lot plan (2 minis / 20 micros); tiers by balance, no mid-session increase; excess fixed within 10 s ignored (tier table is an image on the site)",
+  "max_xfas": 5,
+  "payout_standard": "5 winning days of $150+ net (not consecutive), positive net since last payout (first exempt); up to 50% of balance; cap $2,000 per request on the help article ($4,000 with the DLL offer for Combines bought with a DLL) vs $5,000 on topstep.com rules page (conflict); min $125; 90/10 split",
+  "payout_consistency": "3 trading days, best day <= 40% of net profit, up to 50%, cap $3,000 (help) / $6,000 (rules page / DLL offer)",
+  "back2funded": "up to 2 reactivations, $599 each for 50K, decide within 7 days",
+  "inactivity": "no trade for 30+ days may close the account",
+  "flat_time": "3:10 PM CT",
+  "source": "https://help.topstep.com/en/articles/8284233-topstep-payout-policy.md ; https://topstep.com/express-funded-account-rules ; https://help.topstep.com/en/articles/8284223-what-is-the-scaling-plan ; https://help.topstep.com/en/articles/8284216-express-funded-account-live-funded-account-faq-s"
+ },
+ "live_funded": {
+  "call_up": "all open XFAs are closed; only one LFA; cannot decline or return to XFA",
+  "size": "average tier of eligible XFAs with a payout, rounded up to 50K/100K/150K; 20% tradable (min $10,000), 80% reserve unlocked in steps (25% per help article / 20% per FAQ: conflict)",
+  "dll": "$2,000 for 50K (lower when tradable balance is small)",
+  "api": "NOT available on Live: the API gateway is for the simulated environment only, so this bot cannot trade a Live Funded Account",
+  "source": "https://help.topstep.com/en/articles/10657969-live-funded-account-parameters.md"
+ },
+ "automation_and_conduct": {
+  "allowed": "API trading on Combine / XFA / Practice (simulated environment)",
+  "prohibited": "software/AI/high-speed systems that manipulate or abuse the platform; exploiting SIM fills (HFT bursts, tight brackets for SIM fills); trading outside the best bid/offer; trading full max size into scheduled major news; account stacking",
+  "hedging": "opposite positions in the same or correlated instruments across accounts (MNQ/NQ, MES/ES named) are prohibited; MNQ vs MES not named. This research never holds opposite MNQ/MES positions.",
+  "copy_trading": "copier across own accounts allowed; copier errors still count",
+  "source": "https://help.topstep.com/en/articles/10305426-prohibited-trading-strategies-at-topstep ; https://intercom.help/topstep-llc/en/articles/13747047-understanding-cross-account-hedging"
+ },
+ "permitted_products_seen": "ES, MES, NQ, MNQ, MGC, Micro Silver (5:1 weighting), Micro Bitcoin / Ether (capped 5/10/15); full list not on the page read",
+ "simulator_findings": [
+  "Combine simulator (qt/complement/phase3): target, trailing EOD MLL with intraday breach on MAE, DLL $1,000, 55% consistency, 2 days, flat by close: match.",
+  "Fees in phase3 used the Standard path ($49 + $14.50 API). Kelvin is on the No Activation Fee + DLL path (~$85 + $14.50): Phase 4 uses $99.50/month and $95 resets.",
+  "Funded simulator (qt/dual/sim.funded_all): MLL to $0 after first payout, 5 x $150 days, 50% up to the cap, 90% split: match; cap run at $2,000 / $4,000 / $5,000 because Topstep's pages disagree.",
+  "Tier-1 news windows: Noise checks at HH:00/HH:30 ET; 8:30 ET releases are before the open; FOMC 2:00 PM ET decision falls on the 14:00 ET check (window 1:55-2:05 PM ET): entries at that check would be blocked. Modelled as a sensitivity (skip the 14:00 check on FOMC days).",
+  "XFA scaling: 1 MNQ is always within the 2-lot start, so scaling never binds for this bot."
+ ]
+}
