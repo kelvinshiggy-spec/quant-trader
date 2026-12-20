@@ -1,0 +1,529 @@
+{
+ "source": "proxy QQQ log (today's MNQ $)",
+ "sessions": 2731,
+ "first": "2016-01-27",
+ "last": "2026-12-04",
+ "trades": 2562,
+ "verify": {
+  "total_usd_1mnq": 71459.0,
+  "trades": 2562,
+  "worst_day_1mnq": -2609.0
+ },
+ "from_first_session": [
+  {
+   "size": 1,
+   "start": "2016-01-27",
+   "status": "FAILED",
+   "when": "2016-06-24 15:30 ET",
+   "trading_days": 59,
+   "sessions": 105,
+   "net_profit": 0.0,
+   "max_drawdown": 2423.0,
+   "lowest_buffer_to_mll": -58.0,
+   "worst_day": -649.0,
+   "best_day": 1155.0,
+   "profit_factor": 1.03,
+   "win_rate": 0.38,
+   "avg_win": 242.0,
+   "avg_loss": -144.0,
+   "reward_risk": 1.68,
+   "consistency": null,
+   "target_at_end": 3000.0,
+   "violations": [
+    "MLL"
+   ],
+   "reason": "Maximum Loss Limit touched intraday (1 MNQ, open loss -341)",
+   "contracts_used": [
+    1
+   ]
+  },
+  {
+   "size": 2,
+   "start": "2016-01-27",
+   "status": "PASSED",
+   "when": "2016-03-01 16:00 ET (close of the 10th trading day)",
+   "trading_days": 10,
+   "sessions": 24,
+   "net_profit": 4471.0,
+   "max_drawdown": 1632.0,
+   "lowest_buffer_to_mll": 382.0,
+   "worst_day": -1000.0,
+   "best_day": 2310.0,
+   "profit_factor": 2.13,
+   "win_rate": 0.5,
+   "avg_win": 1028.0,
+   "avg_loss": -484.0,
+   "reward_risk": 2.13,
+   "consistency": 0.517,
+   "target_at_end": 4200.0,
+   "violations": [
+    "DLL hit 2016-02-03 (day stopped, account continues)"
+   ],
+   "reason": "",
+   "contracts_used": [
+    2
+   ]
+  },
+  {
+   "size": 3,
+   "start": "2016-01-27",
+   "status": "PASSED",
+   "when": "2016-03-01 16:00 ET (close of the 10th trading day)",
+   "trading_days": 10,
+   "sessions": 24,
+   "net_profit": 7206.0,
+   "max_drawdown": 1653.0,
+   "lowest_buffer_to_mll": 1036.0,
+   "worst_day": -1000.0,
+   "best_day": 3465.0,
+   "profit_factor": 3.01,
+   "win_rate": 0.538,
+   "avg_win": 1542.0,
+   "avg_loss": -598.0,
+   "reward_risk": 2.58,
+   "consistency": 0.481,
+   "target_at_end": 6299.0,
+   "violations": [
+    "DLL hit 2016-02-03 (day stopped, account continues)"
+   ],
+   "reason": "",
+   "contracts_used": [
+    3
+   ]
+  },
+  {
+   "size": 4,
+   "start": "2016-01-27",
+   "status": "PASSED",
+   "when": "2016-03-01 16:00 ET (close of the 10th trading day)",
+   "trading_days": 10,
+   "sessions": 24,
+   "net_profit": 9240.0,
+   "max_drawdown": 2307.0,
+   "lowest_buffer_to_mll": 557.0,
+   "worst_day": -1000.0,
+   "best_day": 4620.0,
+   "profit_factor": 3.13,
+   "win_rate": 0.5,
+   "avg_win": 2263.0,
+   "avg_loss": -723.0,
+   "reward_risk": 3.13,
+   "consistency": 0.5,
+   "target_at_end": 8399.0,
+   "violations": [
+    "DLL hit 2016-01-27 (day stopped, account continues)",
+    "DLL hit 2016-02-03 (day stopped, account continues)",
+    "DLL hit 2016-02-08 (day stopped, account continues)"
+   ],
+   "reason": "",
+   "contracts_used": [
+    4
+   ]
+  },
+  {
+   "size": 5,
+   "start": "2016-01-27",
+   "status": "PASSED",
+   "when": "2016-03-01 16:00 ET (close of the 10th trading day)",
+   "trading_days": 10,
+   "sessions": 24,
+   "net_profit": 12388.0,
+   "max_drawdown": 2546.0,
+   "lowest_buffer_to_mll": 393.0,
+   "worst_day": -1000.0,
+   "best_day": 5774.0,
+   "profit_factor": 3.7,
+   "win_rate": 0.5,
+   "avg_win": 2829.0,
+   "avg_loss": -765.0,
+   "reward_risk": 3.7,
+   "consistency": 0.466,
+   "target_at_end": 10499.0,
+   "violations": [
+    "DLL hit 2016-01-27 (day stopped, account continues)",
+    "DLL hit 2016-02-03 (day stopped, account continues)",
+    "DLL hit 2016-02-08 (day stopped, account continues)",
+    "DLL hit 2016-02-10 (day stopped, account continues)"
+   ],
+   "reason": "",
+   "contracts_used": [
+    5
+   ]
+  },
+  {
+   "size": 6,
+   "start": "2016-01-27",
+   "status": "PASSED",
+   "when": "2016-03-01 16:00 ET (close of the 10th trading day)",
+   "trading_days": 10,
+   "sessions": 24,
+   "net_profit": 15666.0,
+   "max_drawdown": 2988.0,
+   "lowest_buffer_to_mll": 72.0,
+   "worst_day": -1000.0,
+   "best_day": 6929.0,
+   "profit_factor": 4.33,
+   "win_rate": 0.5,
+   "avg_win": 3395.0,
+   "avg_loss": -784.0,
+   "reward_risk": 4.33,
+   "consistency": 0.442,
+   "target_at_end": 12599.0,
+   "violations": [
+    "DLL hit 2016-01-27 (day stopped, account continues)",
+    "DLL hit 2016-02-03 (day stopped, account continues)",
+    "DLL hit 2016-02-08 (day stopped, account continues)",
+    "DLL hit 2016-02-10 (day stopped, account continues)"
+   ],
+   "reason": "",
+   "contracts_used": [
+    6
+   ]
+  },
+  {
+   "size": 7,
+   "start": "2016-01-27",
+   "status": "FAILED",
+   "when": "2016-01-27 10:30 ET",
+   "trading_days": 1,
+   "sessions": 1,
+   "net_profit": -2000.0,
+   "max_drawdown": 2250.0,
+   "lowest_buffer_to_mll": -250.0,
+   "worst_day": -2000.0,
+   "best_day": -2000.0,
+   "profit_factor": null,
+   "win_rate": 0.0,
+   "avg_win": null,
+   "avg_loss": null,
+   "reward_risk": null,
+   "consistency": null,
+   "target_at_end": 3000.0,
+   "violations": [
+    "MLL"
+   ],
+   "reason": "Maximum Loss Limit touched intraday (7 MNQ, open loss -2250)",
+   "contracts_used": [
+    7
+   ]
+  },
+  {
+   "size": 8,
+   "start": "2016-01-27",
+   "status": "FAILED",
+   "when": "2016-01-27 10:30 ET",
+   "trading_days": 1,
+   "sessions": 1,
+   "net_profit": -2000.0,
+   "max_drawdown": 2571.0,
+   "lowest_buffer_to_mll": -571.0,
+   "worst_day": -2000.0,
+   "best_day": -2000.0,
+   "profit_factor": null,
+   "win_rate": 0.0,
+   "avg_win": null,
+   "avg_loss": null,
+   "reward_risk": null,
+   "consistency": null,
+   "target_at_end": 3000.0,
+   "violations": [
+    "MLL"
+   ],
+   "reason": "Maximum Loss Limit touched intraday (8 MNQ, open loss -2571)",
+   "contracts_used": [
+    8
+   ]
+  },
+  {
+   "size": 9,
+   "start": "2016-01-27",
+   "status": "FAILED",
+   "when": "2016-01-27 10:30 ET",
+   "trading_days": 1,
+   "sessions": 1,
+   "net_profit": -2000.0,
+   "max_drawdown": 2892.0,
+   "lowest_buffer_to_mll": -892.0,
+   "worst_day": -2000.0,
+   "best_day": -2000.0,
+   "profit_factor": null,
+   "win_rate": 0.0,
+   "avg_win": null,
+   "avg_loss": null,
+   "reward_risk": null,
+   "consistency": null,
+   "target_at_end": 3000.0,
+   "violations": [
+    "MLL"
+   ],
+   "reason": "Maximum Loss Limit touched intraday (9 MNQ, open loss -2892)",
+   "contracts_used": [
+    9
+   ]
+  },
+  {
+   "size": 10,
+   "start": "2016-01-27",
+   "status": "FAILED",
+   "when": "2016-01-27 10:30 ET",
+   "trading_days": 1,
+   "sessions": 1,
+   "net_profit": -2000.0,
+   "max_drawdown": 3214.0,
+   "lowest_buffer_to_mll": -1214.0,
+   "worst_day": -2000.0,
+   "best_day": -2000.0,
+   "profit_factor": null,
+   "win_rate": 0.0,
+   "avg_win": null,
+   "avg_loss": null,
+   "reward_risk": null,
+   "consistency": null,
+   "target_at_end": 3000.0,
+   "violations": [
+    "MLL"
+   ],
+   "reason": "Maximum Loss Limit touched intraday (10 MNQ, open loss -3214)",
+   "contracts_used": [
+    10
+   ]
+  },
+  {
+   "size": "adaptive",
+   "start": "2016-01-27",
+   "status": "PASSED",
+   "when": "2016-02-05 16:00 ET (close of the 5th trading day)",
+   "trading_days": 5,
+   "sessions": 8,
+   "net_profit": 4887.0,
+   "max_drawdown": 1086.0,
+   "lowest_buffer_to_mll": 1036.0,
+   "worst_day": -649.0,
+   "best_day": 2516.0,
+   "profit_factor": 3.8,
+   "win_rate": 0.5,
+   "avg_win": 1658.0,
+   "avg_loss": -436.0,
+   "reward_risk": 3.8,
+   "consistency": 0.515,
+   "target_at_end": 4574.0,
+   "violations": [],
+   "reason": "",
+   "contracts_used": [
+    1,
+    3
+   ]
+  }
+ ],
+ "every_start": {
+  "1": {
+   "attempts": 2697,
+   "incomplete_rate": 0.064,
+   "pass_rate": 0.752,
+   "fail_rate": 0.184,
+   "median_days_to_pass": 53.0,
+   "mean_days_to_pass": 57.2,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.0,
+   "pass_within_3d": 0.0,
+   "pass_within_5d": 0.003,
+   "pass_within_10d": 0.019,
+   "pass_within_15d": 0.043,
+   "pass_within_20d": 0.073,
+   "pass_ci90": [
+    0.738,
+    0.766
+   ]
+  },
+  "2": {
+   "attempts": 2704,
+   "incomplete_rate": 0.0,
+   "pass_rate": 0.472,
+   "fail_rate": 0.528,
+   "median_days_to_pass": 23.0,
+   "mean_days_to_pass": 26.1,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.0,
+   "pass_within_3d": 0.001,
+   "pass_within_5d": 0.021,
+   "pass_within_10d": 0.087,
+   "pass_within_15d": 0.144,
+   "pass_within_20d": 0.21,
+   "pass_ci90": [
+    0.456,
+    0.487
+   ]
+  },
+  "3": {
+   "attempts": 2717,
+   "incomplete_rate": 0.0,
+   "pass_rate": 0.375,
+   "fail_rate": 0.625,
+   "median_days_to_pass": 14.0,
+   "mean_days_to_pass": 17.3,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.003,
+   "pass_within_3d": 0.011,
+   "pass_within_5d": 0.042,
+   "pass_within_10d": 0.133,
+   "pass_within_15d": 0.215,
+   "pass_within_20d": 0.27,
+   "pass_ci90": [
+    0.36,
+    0.39
+   ]
+  },
+  "4": {
+   "attempts": 2721,
+   "incomplete_rate": 0.001,
+   "pass_rate": 0.28,
+   "fail_rate": 0.72,
+   "median_days_to_pass": 10.0,
+   "mean_days_to_pass": 14.1,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.006,
+   "pass_within_3d": 0.018,
+   "pass_within_5d": 0.054,
+   "pass_within_10d": 0.148,
+   "pass_within_15d": 0.201,
+   "pass_within_20d": 0.225,
+   "pass_ci90": [
+    0.266,
+    0.294
+   ]
+  },
+  "5": {
+   "attempts": 2723,
+   "incomplete_rate": 0.001,
+   "pass_rate": 0.22,
+   "fail_rate": 0.779,
+   "median_days_to_pass": 9.0,
+   "mean_days_to_pass": 13.1,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.007,
+   "pass_within_3d": 0.019,
+   "pass_within_5d": 0.057,
+   "pass_within_10d": 0.129,
+   "pass_within_15d": 0.161,
+   "pass_within_20d": 0.188,
+   "pass_ci90": [
+    0.208,
+    0.234
+   ]
+  },
+  "6": {
+   "attempts": 2714,
+   "incomplete_rate": 0.001,
+   "pass_rate": 0.2,
+   "fail_rate": 0.8,
+   "median_days_to_pass": 9.0,
+   "mean_days_to_pass": 14.2,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.007,
+   "pass_within_3d": 0.019,
+   "pass_within_5d": 0.05,
+   "pass_within_10d": 0.115,
+   "pass_within_15d": 0.139,
+   "pass_within_20d": 0.161,
+   "pass_ci90": [
+    0.187,
+    0.213
+   ]
+  },
+  "7": {
+   "attempts": 2716,
+   "incomplete_rate": 0.0,
+   "pass_rate": 0.156,
+   "fail_rate": 0.844,
+   "median_days_to_pass": 9.0,
+   "mean_days_to_pass": 13.7,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.003,
+   "pass_within_3d": 0.015,
+   "pass_within_5d": 0.043,
+   "pass_within_10d": 0.095,
+   "pass_within_15d": 0.117,
+   "pass_within_20d": 0.133,
+   "pass_ci90": [
+    0.145,
+    0.168
+   ]
+  },
+  "8": {
+   "attempts": 2720,
+   "incomplete_rate": 0.0,
+   "pass_rate": 0.125,
+   "fail_rate": 0.875,
+   "median_days_to_pass": 9.0,
+   "mean_days_to_pass": 16.2,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.003,
+   "pass_within_3d": 0.011,
+   "pass_within_5d": 0.03,
+   "pass_within_10d": 0.072,
+   "pass_within_15d": 0.092,
+   "pass_within_20d": 0.107,
+   "pass_ci90": [
+    0.115,
+    0.136
+   ]
+  },
+  "9": {
+   "attempts": 2723,
+   "incomplete_rate": 0.0,
+   "pass_rate": 0.122,
+   "fail_rate": 0.877,
+   "median_days_to_pass": 9.0,
+   "mean_days_to_pass": 16.8,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.004,
+   "pass_within_3d": 0.012,
+   "pass_within_5d": 0.031,
+   "pass_within_10d": 0.069,
+   "pass_within_15d": 0.089,
+   "pass_within_20d": 0.098,
+   "pass_ci90": [
+    0.112,
+    0.133
+   ]
+  },
+  "10": {
+   "attempts": 2725,
+   "incomplete_rate": 0.001,
+   "pass_rate": 0.096,
+   "fail_rate": 0.903,
+   "median_days_to_pass": 11.0,
+   "mean_days_to_pass": 17.9,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.002,
+   "pass_within_3d": 0.007,
+   "pass_within_5d": 0.023,
+   "pass_within_10d": 0.046,
+   "pass_within_15d": 0.063,
+   "pass_within_20d": 0.073,
+   "pass_ci90": [
+    0.087,
+    0.106
+   ]
+  },
+  "adaptive": {
+   "attempts": 2709,
+   "incomplete_rate": 0.0,
+   "pass_rate": 0.496,
+   "fail_rate": 0.504,
+   "median_days_to_pass": 17.0,
+   "mean_days_to_pass": 22.2,
+   "pass_within_1d": 0.0,
+   "pass_within_2d": 0.01,
+   "pass_within_3d": 0.015,
+   "pass_within_5d": 0.055,
+   "pass_within_10d": 0.139,
+   "pass_within_15d": 0.218,
+   "pass_within_20d": 0.3,
+   "pass_ci90": [
+    0.48,
+    0.512
+   ]
+  }
+ }
+}

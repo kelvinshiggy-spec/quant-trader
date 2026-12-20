@@ -1,0 +1,110 @@
+{
+ "noise": {
+  "DEV": {
+   "mean_day": 30.88,
+   "sharpe": 1.59,
+   "pf": 1.51,
+   "win": 0.449,
+   "worst_day": -2609.0,
+   "days_traded": 0.59
+  },
+  "CONF": {
+   "mean_day": 26.16,
+   "sharpe": 1.58,
+   "pf": 1.5,
+   "win": 0.484,
+   "worst_day": -836.0,
+   "days_traded": 0.577
+  },
+  "topstep": {
+   "DEV": {
+    "pass_rate": 0.557,
+    "n": 1510,
+    "median_days": 31.0,
+    "within10": 0.081,
+    "funded_net_yr": 4485.0,
+    "alive120": 0.857
+   },
+   "CONF": {
+    "pass_rate": 0.504,
+    "n": 962,
+    "median_days": 27.0,
+    "within10": 0.058,
+    "funded_net_yr": 2777.0,
+    "alive120": 0.766
+   }
+  }
+ },
+ "orb": {
+  "DEV": {
+   "mean_day": 24.57,
+   "sharpe": 1.67,
+   "pf": 1.53,
+   "win": 0.486,
+   "worst_day": -994.0,
+   "days_traded": 0.436
+  },
+  "CONF": {
+   "mean_day": 7.75,
+   "sharpe": 0.63,
+   "pf": 1.16,
+   "win": 0.437,
+   "worst_day": -658.0,
+   "days_traded": 0.437
+  },
+  "topstep": {
+   "DEV": {
+    "pass_rate": 0.452,
+    "n": 1510,
+    "median_days": 35.0,
+    "within10": 0.06,
+    "funded_net_yr": 2946.0,
+    "alive120": 0.7
+   },
+   "CONF": {
+    "pass_rate": 0.299,
+    "n": 961,
+    "median_days": 30.0,
+    "within10": 0.029,
+    "funded_net_yr": 228.0,
+    "alive120": 0.814
+   }
+  }
+ },
+ "noise+orb": {
+  "DEV": {
+   "mean_day": 55.45,
+   "sharpe": 1.96,
+   "pf": 1.58,
+   "win": 0.434,
+   "worst_day": -2609.0,
+   "days_traded": 0.707
+  },
+  "CONF": {
+   "mean_day": 33.91,
+   "sharpe": 1.41,
+   "pf": 1.37,
+   "win": 0.42,
+   "worst_day": -1006.0,
+   "days_traded": 0.693
+  },
+  "topstep": {
+   "DEV": {
+    "pass_rate": 0.441,
+    "n": 1510,
+    "median_days": 18.0,
+    "within10": 0.121,
+    "funded_net_yr": 5029.0,
+    "alive120": 0.554
+   },
+   "CONF": {
+    "pass_rate": 0.289,
+    "n": 966,
+    "median_days": 14.0,
+    "within10": 0.09,
+    "funded_net_yr": 2330.0,
+    "alive120": 0.353
+   }
+  }
+ }
+}
