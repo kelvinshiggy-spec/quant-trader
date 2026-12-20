@@ -1,0 +1,173 @@
+{
+ "n_real": 39,
+ "n_proxy": 39,
+ "matched": 36,
+ "real_total": 3546.7299999999996,
+ "proxy_total": 4182.335516335778,
+ "proxy_total_dayscale": 3900.7694553858464,
+ "scale_mean": 0.9783415461788139,
+ "gap_total": -635.6055163357787,
+ "component_notional_convention": -281.56606094993185,
+ "component_same_trade_price_path": 81.6781694135325,
+ "n_same_exit": 27,
+ "same_exit_median_diff": -0.8335184401181266,
+ "component_exit_timing": -19.333458791709802,
+ "n_diff_exit": 9,
+ "diff_exit_rows": [
+  {
+   "date": "2026-10-27",
+   "side": 1,
+   "entry_m": 90.0,
+   "exit_m": 389.0,
+   "xb": 270.0,
+   "usd_real": 207.8,
+   "usd_proxy_dayscale": 159.4,
+   "why_real": "close"
+  },
+  {
+   "date": "2026-11-04",
+   "side": 1,
+   "entry_m": 150.0,
+   "exit_m": 270.0,
+   "xb": 240.0,
+   "usd_real": -278.7,
+   "usd_proxy_dayscale": -108.1,
+   "why_real": "signal"
+  },
+  {
+   "date": "2026-11-05",
+   "side": -1,
+   "entry_m": 30.0,
+   "exit_m": 43.0,
+   "xb": 40.0,
+   "usd_real": 450.2,
+   "usd_proxy_dayscale": 420.2,
+   "why_real": "target"
+  },
+  {
+   "date": "2026-11-09",
+   "side": 1,
+   "entry_m": 30.0,
+   "exit_m": 389.0,
+   "xb": 380.0,
+   "usd_real": 437.3,
+   "usd_proxy_dayscale": 719.6,
+   "why_real": "close"
+  },
+  {
+   "date": "2026-12-01",
+   "side": 1,
+   "entry_m": 30.0,
+   "exit_m": 44.0,
+   "xb": 60.0,
+   "usd_real": -472.5,
+   "usd_proxy_dayscale": -348.9,
+   "why_real": "stop"
+  },
+  {
+   "date": "2026-12-03",
+   "side": 1,
+   "entry_m": 120.0,
+   "exit_m": 240.0,
+   "xb": 210.0,
+   "usd_real": -88.2,
+   "usd_proxy_dayscale": 77.2,
+   "why_real": "signal"
+  },
+  {
+   "date": "2026-12-04",
+   "side": -1,
+   "entry_m": 60.0,
+   "exit_m": 120.0,
+   "xb": 90.0,
+   "usd_real": -272.7,
+   "usd_proxy_dayscale": -6.5,
+   "why_real": "signal"
+  },
+  {
+   "date": "2026-12-10",
+   "side": -1,
+   "entry_m": 90.0,
+   "exit_m": 389.0,
+   "xb": 120.0,
+   "usd_real": 707.3,
+   "usd_proxy_dayscale": -90.6,
+   "why_real": "close"
+  },
+  {
+   "date": "2026-12-11",
+   "side": 1,
+   "entry_m": 60.0,
+   "exit_m": 389.0,
+   "xb": 360.0,
+   "usd_real": 284.3,
+   "usd_proxy_dayscale": 171.6,
+   "why_real": "close"
+  }
+ ],
+ "component_unmatched": -416.3841660076703,
+ "unmatched_rows": [
+  {
+   "date": "2026-10-27",
+   "side": 1,
+   "entry_m": null,
+   "eb": 330.0,
+   "usd_real": null,
+   "usd_proxy_dayscale": 10.6,
+   "_merge": "right_only"
+  },
+  {
+   "date": "2026-11-05",
+   "side": -1,
+   "entry_m": 120.0,
+   "eb": null,
+   "usd_real": 869.8,
+   "usd_proxy_dayscale": null,
+   "_merge": "left_only"
+  },
+  {
+   "date": "2026-11-05",
+   "side": -1,
+   "entry_m": null,
+   "eb": 150.0,
+   "usd_real": null,
+   "usd_proxy_dayscale": 762.7,
+   "_merge": "right_only"
+  },
+  {
+   "date": "2026-11-05",
+   "side": -1,
+   "entry_m": 240.0,
+   "eb": null,
+   "usd_real": 358.3,
+   "usd_proxy_dayscale": null,
+   "_merge": "left_only"
+  },
+  {
+   "date": "2026-12-10",
+   "side": -1,
+   "entry_m": null,
+   "eb": 150.0,
+   "usd_real": null,
+   "usd_proxy_dayscale": 631.9,
+   "_merge": "right_only"
+  },
+  {
+   "date": "2026-12-16",
+   "side": 1,
+   "entry_m": 360.0,
+   "eb": null,
+   "usd_real": -239.2,
+   "usd_proxy_dayscale": null,
+   "_merge": "left_only"
+  }
+ ],
+ "roll_day_effect": 112.68213503782607,
+ "check_sum_equals_gap": -635.6055163357794,
+ "gap_per_trade_ex_roll_todaynotional": -19.428013074882333,
+ "gap_per_trade_ex_roll_dayscaled": -12.282147116412467,
+ "gap_per_trade_ex_roll_dayscaled_90ci": [
+  -43.09511876365467,
+  22.591825911909318
+ ]
+}

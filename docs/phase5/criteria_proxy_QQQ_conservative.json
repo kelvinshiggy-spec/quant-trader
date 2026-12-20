@@ -1,0 +1,30 @@
+{
+ "source": "proxy/QQQ/conservative trades 2019+",
+ "n_trades": 1864,
+ "mean": 13.58,
+ "20_trades": {
+  "sum_p5": -1385.0,
+  "sum_p10": -1040.0,
+  "sum_p50": 217.0,
+  "maxdd_p95": 2099.0,
+  "maxdd_p99": 3511.0,
+  "p_sum_negative": 0.42
+ },
+ "40_trades": {
+  "sum_p5": -1922.0,
+  "sum_p10": -1423.0,
+  "sum_p50": 431.0,
+  "maxdd_p95": 3018.0,
+  "maxdd_p99": 4909.0,
+  "p_sum_negative": 0.38
+ },
+ "100_trades": {
+  "sum_p5": -2476.0,
+  "sum_p10": -1800.0,
+  "sum_p50": 1260.0,
+  "maxdd_p95": 4909.0,
+  "maxdd_p99": 6053.0,
+  "p_sum_negative": 0.302
+ },
+ "consec_losses_100_trades_p99": 16
+}
