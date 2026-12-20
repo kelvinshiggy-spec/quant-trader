@@ -1,0 +1,30 @@
+{
+ "source": "proxy/QQQ/optimistic trades 2019+",
+ "n_trades": 1864,
+ "mean": 29.62,
+ "20_trades": {
+  "sum_p5": -1064.0,
+  "sum_p10": -719.0,
+  "sum_p50": 537.0,
+  "maxdd_p95": 1870.0,
+  "maxdd_p99": 3462.0,
+  "p_sum_negative": 0.305
+ },
+ "40_trades": {
+  "sum_p5": -1281.0,
+  "sum_p10": -779.0,
+  "sum_p50": 1073.0,
+  "maxdd_p95": 2701.0,
+  "maxdd_p99": 4828.0,
+  "p_sum_negative": 0.232
+ },
+ "100_trades": {
+  "sum_p5": -873.0,
+  "sum_p10": -197.0,
+  "sum_p50": 2864.0,
+  "maxdd_p95": 4321.0,
+  "maxdd_p99": 5338.0,
+  "p_sum_negative": 0.116
+ },
+ "consec_losses_100_trades_p99": 15
+}

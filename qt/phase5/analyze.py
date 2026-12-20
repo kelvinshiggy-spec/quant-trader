@@ -6,9 +6,9 @@ python -m qt.phase5.analyze --proxy            -> data/phase5/proxy_records.txt 
 Costs (TopstepX, help article 8284213, read 2026-12-20): round turn $1.22 MNQ, $3.78 NQ (commission + exchange/NFA).
 Spread / slippage scenarios per contract, on top of commission:
   optimistic   engine model: half a tick per market fill, +1 tick on stops, limit targets free
-  baseline     engine model + 1 extra tick per round trip (market-order slippage)
-  conservative engine model + 2 extra ticks per round trip and 2 extra on stops + $8 per MNQ per trade (the measured
-               cost of filling one minute late on 2024-26 proxy data; replaced by the futures measurement when available)
+  baseline     engine model + 1 extra tick per round trip + $6 per MNQ per trade (half the measured real-MNQ gap)
+  conservative engine model + 2 extra ticks per round trip and 2 extra on stops + $15 per MNQ per trade (the measured
+               real-MNQ-bar vs QQQ gap of about -$12/trade, Oct 27-Dec 18 2026, plus live slippage)
 Point values: NQ $20, MNQ $2; tick 0.25."""
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ OUT = Path('data/phase5'); OUT.mkdir(parents=True, exist_ok=True)
 PV = {'NQ': 20.0, 'MNQ': 2.0, 'QQQ': 2.0}
 COMM = {'NQ': 3.78, 'MNQ': 1.22, 'QQQ': 1.22}
 TICK = 0.25
-SCEN = {'optimistic': (0.0, 0.0, 0.0), 'baseline': (1.0, 0.0, 0.0), 'conservative': (2.0, 2.0, 8.0)}  # extra ticks RT, extra on stops, $/trade (1-min latency)
+SCEN = {'optimistic': (0.0, 0.0, 0.0), 'baseline': (1.0, 0.0, 6.0), 'conservative': (2.0, 2.0, 15.0)}  # extra ticks RT, extra on stops, $/trade (1-min latency)
 GRID = Q.GRID
 
 
@@ -99,16 +99,19 @@ def proxy_records(lo='2015-11-01', hi='2026-12-31'):
 
 
 # ------------------------------------------------------------------------------------------------------ costs and stats
-def dollars(T, root, scen='baseline'):
+def dollars(T, root, scen='baseline', today=True):
+    """$ per contract. today=True re-values each trade at today's contract value (points x last price / entry
+    price), the convention for forward projections; commission and the per-trade haircut are not scaled."""
     ex, exs, hc = SCEN[scen]
     pv = PV[root]
     cost_pts = 0.5 * TICK + np.where(T['why'] == 2, 0.0, 0.5 * TICK) + np.where(T['why'] == 1, TICK + exs * TICK, 0.0) \
         + ex * TICK
-    pts = T['side'] * (T['xp'] - T['ep']) - cost_pts
+    k = (T.sort_values('date')['ep'].iloc[-1] / T['ep']) if today else 1.0
+    pts = T['side'] * (T['xp'] - T['ep']) * k - cost_pts
     X = T.copy()
     X['usd'] = pts * pv - COMM[root] - hc * pv / 2.0
-    X['risk_usd'] = 2.0 * X['sig'] * X['ep'] * pv + COMM[root]
-    X['mae_usd'] = np.minimum(X['mae'], 0) * pv - COMM[root]
+    X['risk_usd'] = 2.0 * X['sig'] * X['ep'] * k * pv + COMM[root]
+    X['mae_usd'] = np.minimum(X['mae'], 0) * k * pv - COMM[root]
     return X
 
 
