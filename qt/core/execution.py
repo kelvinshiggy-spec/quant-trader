@@ -29,7 +29,9 @@ PLATFORMS = {
                     "checks": {"automation": "Lucid (official 'Other trading activities'): automated systems permitted; "
                                              "FundedNext (official art. 14298560, 2026-04-09): EAs and bots allowed",
                                "connection": "NinjaTrader 8 is Windows-only; prop logins need no licence key on NT 8.1+ "
-                                             "(third-party CrossTrade) - confirm with the firm",
+                                             "(third-party CrossTrade) - confirm with the firm. On a Mac: Windows VM "
+                                             "(VirtualBox/Parallels) or Boot Camp (Intel); NinjaTrader does not officially "
+                                             "support Macs but says many clients run it that way",
                                "where": "decided per firm by FIRM_EXECUTION", "costs": "unmeasured"}},
     "ibkr": {"instruments": ["MNQ"], "status": "PAPER adapter built 2026-12-04 (qt/ibkr); not yet run against a real "
                                          "IB Gateway; paper accounts only (DU...), live ports refused",
@@ -50,7 +52,10 @@ FIRM_EXECUTION = {
     "Topstep": {"cloud": False, "verified": True,
                 "source": "help.topstep.com 11187768 (2026-09-17): VPS, VPNs and remote servers prohibited; no API on Live Funded"},
     "Lucid": {"cloud": None, "verified": False,
-              "source": "support.lucidtrading.com: automation permitted; VPS/cloud not stated -> treat as local only"},
+              "source": "support.lucidtrading.com (re-read 2026-12-05): automation and trade copiers permitted; HFT, "
+                        "microscalping and hedging banned; VPS/cloud not stated anywhere -> local only; no API documented. "
+                        "Platforms: CQG (NinjaTrader, Tradovate, TradingView) or Rithmic (Quantower, R|Trader Pro, ...). "
+                        "See qt/core/config/firms/lucid.json"},
     "FundedNext": {"cloud": True, "verified": True,
                    "source": "helpfutures.fundednext.com 14264100 (2026-04-07): 'A trader may use a VPS ... or VPN'"},
     None: {"cloud": True, "verified": True, "source": "personal brokerage account (own API terms)"},

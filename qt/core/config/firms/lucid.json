@@ -1,0 +1,349 @@
+{
+ "_note": "Lucid Trading rules as data for qt/core/propsim.py. Read 2026-12-05 from the official help centre (support.lucidtrading.com) unless 'verified' says otherwise. All $ are relative to the starting balance. Nothing here buys, opens or trades anything.",
+ "firm": "Lucid",
+ "read_on": "2026-12-05",
+ "sources": {
+  "platforms": "https://support.lucidtrading.com/en/articles/11404614-what-platforms-are-supported (Oct 12 2026)",
+  "automation": "https://support.lucidtrading.com/en/articles/11404728-other-trading-activities (undated, 'updated over 2 weeks ago')",
+  "flex_eval": "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account (Oct 19 2026)",
+  "flex_drawdown": "https://support.lucidtrading.com/en/articles/12945815 (Aug 26 2026)",
+  "flex_funded": "https://support.lucidtrading.com/en/articles/12945795-lucidflex-funded-account (Oct 13 2026)",
+  "flex_payouts": "https://support.lucidtrading.com/en/articles/12945796 (Jul 28 2026)",
+  "flex_scaling": "https://support.lucidtrading.com/en/articles/12945808-lucidflex-scaling-plan (May 6 2026)",
+  "hours": "https://support.lucidtrading.com/en/articles/11404729-allowed-trading-times (Aug 26 2026)",
+  "hedging": "https://support.lucidtrading.com/en/articles/11404734-prohibited-hedging",
+  "hft": "https://support.lucidtrading.com/en/articles/11404736-prohibited-high-frequency-trading (Aug 26 2026, read 2026-12-02)",
+  "prices_third_party": "https://newyorkcityservers.com/blog/lucid-trading-review (Nov 26 2026, from a Nov 16 2026 archive of lucidtrading.com; lucidtrading.com itself was unreachable from here)"
+ },
+ "execution": {
+  "automation": {
+   "allowed": true,
+   "verified": true,
+   "quote": "Automated trading systems and trade copiers are permitted. All automated activity must comply with Lucid Trading rules. Traders are fully responsible for any software errors."
+  },
+  "banned": [
+   "high-frequency trading (high volume within seconds)",
+   "microscalping (>50% of profit from trades held <= 5 seconds)",
+   "all forms of hedging (incl. across accounts)"
+  ],
+  "vps_or_cloud": {
+   "allowed": null,
+   "verified": false,
+   "note": "Not stated anywhere in the help centre (also searched by a third party, Nov 26 2026). Treat as local-only until Lucid confirms in writing."
+  },
+  "direct_api": {
+   "available": false,
+   "verified": "Lucid documents none (help centre + announcements tracker, 2026-12-05)",
+   "routes": {
+    "tradovate_trade_api": "personal API keys do not reach prop accounts; API add-on (~$25/mo) needs an own funded Tradovate account; OAuth for other users' accounts = vendor/partner programme (docs.ninjatrader.com/api/authentication). Not available to an individual.",
+    "rithmic_r_protocol": "websocket+protobuf, OS/language independent (Rithmic staff 2019); production needs Rithmic conformance + firm permission; not documented by Lucid. Unverified.",
+    "cqg_webapi": "official: formal conformance test required before production; free public demo server wss://demoapi.cqg.com; prop end-customer use not addressed. Unverified.",
+    "third_party_bridges": "TradersPost / PickMyTrade ($50/mo) / CrossTrade reach Lucid Tradovate logins via OAuth; paid; not endorsed by Lucid."
+   }
+  },
+  "connections": {
+   "CQG": [
+    "NinjaTrader",
+    "Tradovate",
+    "TradingView"
+   ],
+   "Rithmic": [
+    "Quantower (Lucid partner)",
+    "Tradesea",
+    "MotiveWave",
+    "Sierra Chart",
+    "Jigsaw",
+    "Bookmap",
+    "ATAS",
+    "R|Trader Pro",
+    "MultiCharts"
+   ]
+  },
+  "practice_account": {
+   "available": false,
+   "verified": false,
+   "note": "Lucid offers no free practice/demo (help centre, announcements tracker 2026-12-05). Free vendor sims: NinjaTrader sim (14-day real-time trial then unlimited), CQG WebAPI demo server (any OS, API), IBKR paper (in use)."
+  },
+  "mac_routes": [
+   {
+    "route": "NinjaTrader 8 Desktop + NinjaScript bridge in a Windows virtual machine (VirtualBox, free) or Boot Camp on Kelvin's Intel Mac",
+    "automation": "yes (NinjaScript strategy taking orders from the Python core over localhost)",
+    "cost": "Windows licence; NinjaTrader free plan (whether it runs live strategies on a prop login is unverified)",
+    "status": "best fit; NinjaTrader says it does not officially support Macs but many clients run it via Boot Camp/Parallels/VMware"
+   },
+   {
+    "route": "MotiveWave (native macOS, Rithmic login)",
+    "automation": "only PRO/Ultimate editions run strategies (Java SDK)",
+    "cost": "paid licence (14-day free trial)",
+    "status": "possible, paid"
+   },
+   {
+    "route": "Tradovate / TradingView native Mac apps",
+    "automation": "no native bot route; TradingView alerts need a paid third-party webhook bridge (e.g. CrossTrade, PickMyTrade, TradersPost)",
+    "cost": "monthly subscription",
+    "status": "paid, not approved ($0 budget)"
+   }
+  ]
+ },
+ "common": {
+  "flat_by_et": "16:45",
+  "flat_note": "All positions must be closed by 4:45 PM ET Mon-Fri; Lucid auto-closes at that time (holding past it does not fail the account). Reopen 6:00 PM ET Sun-Thu; on holidays with early close, flat before the close.",
+  "news": "allowed on LucidFlex/LucidPro/LucidDirect (official policy as summarised by a third party, Oct 9 2026)",
+  "microscalp_max_profit_share_le_5s": 0.5,
+  "min_hold_seconds_flag": 5,
+  "challenge_horizon_days": 250,
+  "funded_horizon_days": 250
+ },
+ "plans": {
+  "flex_25k": {
+   "plan": "LucidFlex",
+   "size": 25000,
+   "verified": true,
+   "eval": {
+    "target": 1250,
+    "mdd": 1000,
+    "drawdown": "eod_trailing",
+    "lock": 100,
+    "dll": null,
+    "consistency": 0.4,
+    "min_days": 0,
+    "max_micros": 20
+   },
+   "funded": {
+    "mdd": 1000,
+    "lock": 100,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 100,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     1000
+    ],
+    "min_payout": 500,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 5,
+    "after_max_payouts": "moved to Lucid live account",
+    "scaling": [
+     [
+      0,
+      10
+     ],
+     [
+      1000,
+      20
+     ]
+    ]
+   },
+   "price_usd": 65,
+   "price_verified": false,
+   "price_note": "third-party list price with Lucid's default checkout options (Nov 16 2026 archive); the Flex daily-loss limit amount is not published on the pages read and turning it OFF costs more"
+  },
+  "flex_50k": {
+   "plan": "LucidFlex",
+   "size": 50000,
+   "verified": true,
+   "eval": {
+    "target": 3000,
+    "mdd": 2000,
+    "drawdown": "eod_trailing",
+    "lock": 100,
+    "dll": null,
+    "consistency": 0.4,
+    "min_days": 0,
+    "max_micros": 40
+   },
+   "funded": {
+    "mdd": 2000,
+    "lock": 100,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 150,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     2000
+    ],
+    "min_payout": 500,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 5,
+    "after_max_payouts": "moved to Lucid live account",
+    "scaling": [
+     [
+      0,
+      20
+     ],
+     [
+      1000,
+      30
+     ],
+     [
+      2000,
+      40
+     ]
+    ]
+   },
+   "price_usd": 115,
+   "price_verified": false,
+   "price_note": "third-party list price with Lucid's default checkout options (Nov 16 2026 archive); the Flex daily-loss limit amount is not published on the pages read and turning it OFF costs more"
+  },
+  "flex_100k": {
+   "plan": "LucidFlex",
+   "size": 100000,
+   "verified": true,
+   "eval": {
+    "target": 6000,
+    "mdd": 3000,
+    "drawdown": "eod_trailing",
+    "lock": 100,
+    "dll": null,
+    "consistency": 0.4,
+    "min_days": 0,
+    "max_micros": 60
+   },
+   "funded": {
+    "mdd": 3000,
+    "lock": 100,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 200,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     2500
+    ],
+    "min_payout": 500,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 5,
+    "after_max_payouts": "moved to Lucid live account",
+    "scaling": [
+     [
+      0,
+      30
+     ],
+     [
+      1000,
+      40
+     ],
+     [
+      2000,
+      50
+     ],
+     [
+      3000,
+      60
+     ]
+    ]
+   },
+   "price_usd": 215,
+   "price_verified": false,
+   "price_note": "third-party list price with Lucid's default checkout options (Nov 16 2026 archive); the Flex daily-loss limit amount is not published on the pages read and turning it OFF costs more"
+  },
+  "flex_150k": {
+   "plan": "LucidFlex",
+   "size": 150000,
+   "verified": true,
+   "eval": {
+    "target": 9000,
+    "mdd": 4500,
+    "drawdown": "eod_trailing",
+    "lock": 100,
+    "dll": null,
+    "consistency": 0.4,
+    "min_days": 0,
+    "max_micros": 100
+   },
+   "funded": {
+    "mdd": 4500,
+    "lock": 100,
+    "dll": null,
+    "consistency": null,
+    "win_days": 5,
+    "win_usd": 250,
+    "pct_of": "profit",
+    "pct": 0.5,
+    "caps": [
+     3000
+    ],
+    "min_payout": 500,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 5,
+    "after_max_payouts": "moved to Lucid live account",
+    "scaling": [
+     [
+      0,
+      40
+     ],
+     [
+      1000,
+      50
+     ],
+     [
+      2000,
+      60
+     ],
+     [
+      3000,
+      80
+     ],
+     [
+      4500,
+      100
+     ]
+    ]
+   },
+   "price_usd": 379,
+   "price_verified": false,
+   "price_note": "$379 = third-party price with the daily loss limit OFF (saveonpropfirms, read 2026-12-02), which is what the simulator models; default options were $323 (Nov 16 2026 archive). Not verified on lucidtrading.com (unreachable from here)."
+  },
+  "pro_150k": {
+   "plan": "LucidPro",
+   "size": 150000,
+   "verified": "rules read 2026-12-02 (help centre 12890029/12890136/12890092), not re-read 2026-12-05; funded DLL and payouts-before-live are assumptions",
+   "eval": {
+    "target": 9000,
+    "mdd": 4500,
+    "drawdown": "eod_trailing",
+    "lock": 100,
+    "dll": 2700,
+    "consistency": null,
+    "min_days": 0,
+    "max_micros": 100
+   },
+   "funded": {
+    "mdd": 4500,
+    "lock": 100,
+    "dll": 2700,
+    "consistency": 0.4,
+    "win_days": 0,
+    "win_usd": 0,
+    "pct_of": "cycle_profit",
+    "pct": 1.0,
+    "caps": [
+     3000,
+     3500
+    ],
+    "min_payout": 500,
+    "split": 0.9,
+    "post_payout_floor": 100,
+    "max_payouts": 5,
+    "min_cycle_profit": 1000,
+    "buffer": 4600,
+    "after_max_payouts": "assumed moved live",
+    "scaling": null
+   },
+   "price_usd": 365,
+   "price_verified": false
+  }
+ },
+ "_defaults": {
+  "payout_cushion_note": "Frozen payout policy (master 2026-12-02): withdraw only what keeps one full max loss above the post-payout floor. Override with --cushion."
+ }
+}

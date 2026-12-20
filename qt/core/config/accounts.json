@@ -131,7 +131,7 @@
   "platform": "ninjatrader",
   "verified": false,
   "one_time_fee": 379,
-  "_why": "LucidFlex rules official (support.lucidtrading.com 12945790/12945815, read 2026-12-02); price third-party; VPS policy not stated"
+  "_why": "LucidFlex 150K rules re-verified 2026-12-05 on support.lucidtrading.com (qt/core/config/firms/lucid.json, simulator qt/core/propsim.py). Price third-party ($379 DLL off / $323 default). Platform: NinjaTrader 8 via Lucid's CQG login (Windows-only; Kelvin's Mac needs a Windows VM). VPS/cloud not stated -> local only. No order adapter yet: research/shadow only."
  },
  "lucid_150k_flex_funded": {
   "kind": "prop",
@@ -144,13 +144,13 @@
   "drawdown_lock": 100.0,
   "daily_loss_limit": null,
   "consistency": null,
-  "max_contracts": 100,
+  "max_contracts": 40,
   "risk_frac": 0.15,
   "instrument": "MNQ",
   "platform": "ninjatrader",
   "verified": false,
   "payout_cushion": 4600,
-  "_why": "LucidFlex funded: 5 days >= $250, 50% of profit up to $3,000, min $500, 90/10, 5 payouts then live (official 12945796)"
+  "_why": "LucidFlex 150K funded (official 2026-12-05): EOD trailing $4,500 locking at +$100, no consistency, optional DLL, scaling 40 micros below +$1k profit up to 100 at +$4.5k, 5 days >= $250 per payout, 50% of profit up to $3,000, min $500, 90/10, 5 payouts then moved live, flat by 4:45 PM ET."
  },
  "fundednext_150k_flex_challenge": {
   "kind": "prop",
