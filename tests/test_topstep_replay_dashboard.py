@@ -37,6 +37,7 @@ def test_dll_stops_day_without_failing():
 def test_virtual_combine_taper():
     plan = load_json("topstep_rules.json")["plans"]["50K"]
     bot = load_json("topstep_bot.json")
+    bot["contracts"] = dict(bot["contracts"], combine=3)          # taper logic at the original 3-MNQ plan
     T = [dict(day=f"2026-12-{7 + i:02d}", qty="1", pnl_usd=str(p), dry_run="False", exit_time="x")
          for i, p in enumerate([400, 400, 100, -100])]
     v = virtual_combine(T, plan, bot)

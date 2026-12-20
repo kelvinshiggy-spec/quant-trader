@@ -18,6 +18,14 @@
   python -m qt.topstep fleet status|run|kill|unkill       five-account launcher (one process per account + monitor)
   python -m qt.topstep set-mll ID LEVEL   owner confirms the current MLL level shown in TopstepX (blocks until set)
   python -m qt.topstep authorize ID KIND  owner authorizes a Combine/XFA account (after a passed self-test)
+  python -m qt.topstep go-combine   find the 50K Combine, typed YES, authorize it and make it the bot's account
+  python -m qt.topstep resume       clear a bot suspension (owner)
+  python -m qt.topstep repair-day DATE   fill in a trade booked without an exit price from Topstep's balances
+  python -m qt.topstep set-size N [KIND]   contracts per trade for the account kind (default combine)
+  python -m qt.topstep set-guard mll|checkpoint|off [KIND]  pre-trade guard: skip an entry whose full stop + slippage
+                                              + fees could reach the MLL (mll) or the owner's checkpoint floor
+  python -m qt.topstep set-skip on|off [KIND]  risk-allowance rule: skip/size down entries whose full worst loss does
+                                    not fit the daily room and the MLL cushion (owner rule 2026-12-14)
 """
 from __future__ import annotations
 
@@ -181,6 +189,121 @@ def kill(on=True):
         print("kill switch cleared")
 
 
+def resume():
+    """Owner's resume after a bot suspension: clears the suspension flags. The bot re-syncs its expected position and
+    balance with TopstepX on its own at the next start (only when the account is flat)."""
+    from .runner import FileDB
+    db = FileDB(ROOT)
+    ctl = db.kv_get("topstep_ctl") or {}
+    print("was:", ctl or "not suspended")
+    db.kv_set("topstep_ctl", {"suspended": False, "resumed_at": dt.datetime.now(dt.timezone.utc).isoformat(), "by": "owner",
+                              "previous": ctl})
+    for aid in _local().get("account_allowlist", []):
+        st = AccountState.load(aid, ROOT)
+        if st.suspended:
+            print(f"account {aid}: clearing suspension ({st.suspend_reason})")
+        st.suspended, st.suspend_reason = False, ""
+        st.save(ROOT)
+    if (ctl.get("reason") or "").find("checkpoint") >= 0:
+        db.kv_set("topstep_floor_ack", {"at": dt.datetime.now(dt.timezone.utc).isoformat(), "by": "owner"})
+        print("balance checkpoint acknowledged: it will not pause again")
+    print("resumed: new entries allowed again (kill switch untouched)")
+
+
+def set_size(n, kind="combine"):
+    n = int(n)
+    cap = int(load_json("topstep_bot.json")["max_contracts"].get(kind, 1))
+    if not 1 <= n <= cap:
+        raise SystemExit(f"size must be 1..{cap} for {kind}")
+    loc = _local()
+    loc["contracts"] = {**load_json("topstep_bot.json").get("contracts", {}), **loc.get("contracts", {}), kind: n}
+    _save_local(loc)
+    print(f"{kind}: {n} MNQ per trade (takes effect when the bot starts)")
+
+
+def set_skip(on, kind="combine"):
+    on = str(on).lower() in ("on", "true", "1", "yes")
+    loc = _local()
+    ra = dict(load_json("topstep_bot.json").get("risk_allowance", {}), **loc.get("risk_allowance", {}))
+    ra[kind] = {"daily_room": on, "mll_cushion": on}
+    loc["risk_allowance"] = ra
+    _save_local(loc)
+    print(f"{kind}: skip trades that do not fit the room left = {'ON' if on else 'OFF'} (takes effect when the bot starts)")
+
+
+def set_guard(mode, kind="combine"):
+    """Pre-trade guard (owner, 2026-12-18): skip an entry whose FULL stop loss + slippage + fees could reach
+    mll  = the Maximum Loss Limit (with mll_buffer_usd), checkpoint = the owner's pause_below_balance_usd floor
+    (and the MLL), off = no guard (trade every signal)."""
+    mode = str(mode).lower()
+    if mode not in ("mll", "checkpoint", "off"):
+        raise SystemExit("guard must be mll, checkpoint or off")
+    loc = _local()
+    ra = dict(load_json("topstep_bot.json").get("risk_allowance", {}), **loc.get("risk_allowance", {}))
+    g = {"daily_room": False, "mll_cushion": mode != "off"}
+    if mode == "checkpoint":
+        floor = bot_config().get("pause_below_balance_usd", {}).get(kind)
+        if not floor:
+            raise SystemExit(f"no checkpoint balance set for {kind}")
+        g["floor_usd"] = float(floor)
+    ra[kind] = g
+    loc["risk_allowance"] = ra
+    _save_local(loc)
+    print(f"{kind}: pre-trade guard = {mode.upper()} (takes effect when the bot starts)")
+
+
+def repair_day(day, aid=None):
+    """Fills in a trade the bot booked without an exit price (2026-12-14: Topstep's daily limit liquidated the short)
+    from Topstep's own end-of-day balances: that trade's P&L = day's balance change - the other trades' P&L. Updates the
+    trade ledger, the bot state and trades.csv. Safe to run twice."""
+    import pandas as pd
+    from .runner import FileDB
+    aid = str(aid or _local().get("active_account", ""))
+    st = AccountState.load(aid, ROOT)
+    eod = dict(st.eod)
+    if day not in eod:
+        print(f"no end-of-day balance recorded for {day}; nothing repaired"); return 0
+    prev = [b for d, b in st.eod if d < day]
+    start = prev[-1] if prev else st.start_balance
+    db = FileDB(ROOT)
+    allt = db.kv_get("topstep_noise_trades") or []
+    state = db.kv_get("topstep_noise_state") or {}
+    mine = [t for t in allt if t.get("day") == day]
+    unknown = [t for t in mine if t.get("price_unknown")]
+    if len(unknown) != 1 or start is None:
+        print(f"{day}: {len(unknown)} trades without a price; repair needs exactly one"); return 0
+    t = unknown[0]
+    pnl = round(float(eod[day]) - float(start) - sum(float(x["pnl_usd"]) for x in mine if x is not t), 2)
+    side = 1 if t["side"] == "long" else -1
+    fees = float(t.get("fees") or 0.0)
+    px = round(float(t["entry_px"]) + side * (pnl + fees) / (2.0 * int(t["qty"])), 2)
+    fix = dict(exit_px=px, pnl_usd=pnl, points=round(side * (px - float(t["entry_px"])), 2), price_unknown=False,
+               why=f"{t['why']} (repaired from Topstep balance)", repaired_at=dt.datetime.now(dt.timezone.utc).isoformat())
+
+    def same(x):
+        return x.get("day") == t["day"] and x.get("entry_time") == t.get("entry_time") and x.get("side") == t["side"]
+    for lst in (allt, state.get("trades", [])):
+        for x in lst:
+            if same(x):
+                x.update(fix)
+    db.kv_set("topstep_noise_trades", allt)
+    if state:
+        db.kv_set("topstep_noise_state", state)
+    f = ROOT / "topstep" / "trades.csv"
+    if f.exists():
+        T = pd.read_csv(f)
+        m = (T["day"].astype(str) == t["day"]) & (T["entry_time"].astype(str) == str(t.get("entry_time")))
+        for k, v in fix.items():
+            T.loc[m, k] = v
+        T.to_csv(f, index=False)
+    if st.day == day:                                   # the bot's own day P&L for that session, too
+        st.day_pnl = round(float(eod[day]) - float(start), 2)
+        st.save(ROOT)
+    print(f"{day}: {t['side']} {t['qty']} @ {t['entry_px']} -> exit {px}, P&L {pnl:+.2f} "
+          f"(day {float(eod[day]) - float(start):+.2f} from Topstep balances)")
+    return 1
+
+
 def set_mll(aid, level):
     st = AccountState.load(aid, ROOT)
     kind = _local().get("kinds", {}).get(aid, st.kind)
@@ -191,16 +314,12 @@ def set_mll(aid, level):
     print(f"account {aid}: MLL level set to {level} (peak EOD {st.peak_eod})")
 
 
-def authorize(aid, kind):
-    if kind not in ("combine", "xfa"):
-        sys.exit("kind must be combine or xfa (Live accounts can never be traded by the API)")
+def _selftest_passed() -> bool:
     rep = ROOT / "selftest_report.json"
-    if not rep.exists() or not json.loads(rep.read_text()).get("all_critical_passed"):
-        sys.exit("run `python -m qt.topstep selftest` on the Practice account first; it must pass")
-    print(f"This lets the bot trade {kind} account {aid} with the evaluation settings in topstep_bot.json.")
-    if input('Type exactly "I authorize the bot to trade this account": ').strip() != "I authorize the bot to trade this account":
-        sys.exit("not authorized")
-    who = input("Your name: ").strip()
+    return rep.exists() and bool(json.loads(rep.read_text()).get("all_critical_passed"))
+
+
+def _write_authorization(aid, kind, who):
     doc = json.dumps({"account_id": str(aid), "kind": kind, "by": who, "date": dt.date.today().isoformat(),
                       "statement": "I authorize the bot to trade this account"}, indent=1)
     (ROOT / "AUTHORIZATION.json").write_text(doc)
@@ -218,7 +337,79 @@ def authorize(aid, kind):
         st.peak_eod = st.start_balance
         st.expected_balance = st.start_balance
         st.save(ROOT)
+
+
+def authorize(aid, kind):
+    if kind not in ("combine", "xfa"):
+        sys.exit("kind must be combine or xfa (Live accounts can never be traded by the API)")
+    if not _selftest_passed():
+        sys.exit("run `python -m qt.topstep selftest` on the Practice account first; it must pass")
+    print(f"This lets the bot trade {kind} account {aid} with the evaluation settings in topstep_bot.json.")
+    if input('Type exactly "I authorize the bot to trade this account": ').strip() != "I authorize the bot to trade this account":
+        sys.exit("not authorized")
+    who = input("Your name: ").strip()
+    _write_authorization(aid, kind, who)
     print("authorized. If the account has already traded, also run set-mll with the MLL shown in TopstepX.")
+
+
+def practice_id() -> str:
+    """The allowlisted Practice account (the self-test always runs there, whatever account the bot trades)."""
+    loc = _local()
+    kinds = loc.get("kinds", {})
+    ids = [a for a in loc.get("account_allowlist", []) if kinds.get(a, "practice") == "practice"]
+    return ids[0] if ids else ""
+
+
+def go_combine():
+    """The owner's one step to trade the Topstep 50K Combine: finds the Combine on this TopstepX login, shows it, asks
+    for a typed YES, then authorizes it and makes it the bot's only trading account (Practice keeps the self-test).
+    Exit codes: 0 ready, 2 no Combine found / not authorized (the bot then stays on Practice)."""
+    if not _selftest_passed():
+        print("The Practice self-test has not passed, so the Combine cannot be switched on.")
+        sys.exit(2)
+    from .broker import TopstepBroker, name_kind
+    env = _env()
+    b = TopstepBroker(user=env.get("TOPSTEPX_USER", ""), api_key=env.get("TOPSTEPX_API_KEY", ""), account="",
+                      declared_kind="practice", env=env)
+    accts = b._post("Account/search", {"onlyActiveAccounts": True}).get("accounts") or []
+    combos = [a for a in accts if name_kind(a.get("name", "")) == "combine"]
+    others = [a for a in accts if name_kind(a.get("name", "")) not in ("practice", "live", "combine", "xfa")]
+    if len(combos) != 1:
+        print("\nAccounts on your TopstepX login:")
+        for a in accts:
+            print(f"   id {a.get('id')}   {a.get('name')}   balance {a.get('balance')}")
+        pool = combos or others
+        if not pool:
+            print("\nNo Combine account was found (is it bought and active in TopstepX?).")
+            sys.exit(2)
+        pick = input("\nType the id number of your 50K COMBINE account (or press Enter to stay on Practice): ").strip()
+        combos = [a for a in pool if str(a.get("id")) == pick]
+        if not combos:
+            print("No Combine chosen."); sys.exit(2)
+    a = combos[0]
+    aid, name, bal = str(a.get("id")), a.get("name"), float(a.get("balance") or 0)
+    loc = _local()
+    if loc.get("active_account") == aid and (ROOT / f"AUTHORIZATION_{aid}.json").exists():
+        print(f"Combine {name} is already switched on."); return 0
+    print(f"\n  Combine found: {name}   (id {aid})   balance ${bal:,.2f}")
+    print("  The bot will place real orders on this Topstep evaluation account: Noise strategy only,")
+    print("  1 to 3 MNQ, every Topstep safety rule on, broker-side stop on every trade. Practice stops trading.")
+    if input("\n  Type YES to allow it: ").strip() != "YES":
+        print("Not allowed: the bot stays on Practice."); sys.exit(2)
+    import getpass as _gp
+    _write_authorization(aid, "combine", f"{_gp.getuser()} (typed YES on this Mac)")
+    if abs(bal - 50000.0) > 1.0:
+        print(f"\n  This Combine has already traded (balance ${bal:,.2f}, not $50,000).")
+        lvl = input("  Type the Maximum Loss Limit level that TopstepX shows for it (for example 48000): ").strip()
+        try:
+            set_mll(aid, float(lvl.replace(",", "").replace("$", "")))
+        except ValueError:
+            print("That was not a number: the bot will not trade until the MLL level is set."); sys.exit(2)
+        st = AccountState.load(aid, ROOT)
+        st.expected_balance = bal
+        st.save(ROOT)
+    print(f"\n  Combine {name} switched on.")
+    return 0
 
 
 def _status(b, A, M, r, contracts, res):
@@ -252,9 +443,13 @@ def run():
     contracts = int(loc.get("contracts", {}).get(st.kind, e.bot.get("contracts", {}).get(st.kind, contracts)))
     from . import fleet
     from .runner import build
-    r = build(env, b, e, st, ROOT, contracts, others=lambda: fleet.peers(ROOT, str(b.account_id)))
+    from .alerts import make_notify
+    notify = make_notify(ROOT, title=f"Topstep bot ({st.kind})")
+    r = build(env, b, e, st, ROOT, contracts, notify=notify, others=lambda: fleet.peers(ROOT, str(b.account_id)))
     last_pub = 0.0
+    fails = 0
     log.info("Topstep bot on %s (%s), %d MNQ, orders %s", b.account, st.kind, contracts, r.cfg.orders)
+    notify("info", f"bot started on {b.account} ({st.kind}), {contracts} MNQ, orders {'ON' if r.cfg.orders else 'OFF'}")
     while True:
         try:
             res = r.step()
@@ -263,9 +458,21 @@ def run():
                 fleet.publish(ROOT, A, st)
                 _status(b, A, M, r, contracts, res)
                 last_pub = time.time()
+            if fails >= 3:
+                notify("info", f"connection back after {fails} failed cycles")
+            fails = 0
         except Exception as ex:  # noqa: BLE001 - connection loss etc.: log, back off, keep the stop at the broker
             log.exception("step failed: %s", ex)
             res = "error"
+            fails += 1
+            if fails == 3:
+                notify("disconnect", f"3 cycles failed in a row ({type(ex).__name__}: {str(ex)[:120]}); retrying. "
+                                     "Stops and targets stay at Topstep.")
+            if fails >= 3 and fails % 3 == 0:
+                try:
+                    b.token = None                      # force a fresh login on the next call
+                except Exception:  # noqa: BLE001
+                    pass
             time.sleep(10)
         time.sleep(5 if res == "session" else 30)
 
@@ -295,13 +502,22 @@ def main():
         from .selftest import main as st_main
         return st_main()
     fn = {"setup": setup, "check": check, "status": status, "run": run, "kill": lambda: kill(True),
-          "unkill": lambda: kill(False)}.get(cmd)
+          "unkill": lambda: kill(False), "resume": resume,
+          "go-combine": go_combine, "practice-id": lambda: print(practice_id())}.get(cmd)
     if fn:
         return fn()
     if cmd == "set-mll":
         return set_mll(a[1], a[2])
     if cmd == "authorize":
         return authorize(a[1], a[2])
+    if cmd == "repair-day":
+        return repair_day(*a[1:3])
+    if cmd == "set-size":
+        return set_size(*a[1:3])
+    if cmd == "set-skip":
+        return set_skip(*a[1:3])
+    if cmd == "set-guard":
+        return set_guard(*a[1:3])
     print(__doc__)
 
 

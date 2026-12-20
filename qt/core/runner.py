@@ -41,6 +41,15 @@ CHECK_WINDOW = dt.timedelta(minutes=5)     # a check that could not run within 5
 LEGS = (("-s", "stop"), ("-t", "target"), ("-c", "end of session (broker timed exit)"))
 
 
+def _f(x, default=0.0):
+    """Any broker number (float, int, decimal.Decimal, numeric string, None) as a plain float."""
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return default
+    return v if v == v and abs(v) < 1e30 else default
+
+
 def _b(env, k, d):
     return str(env.get(k, d)).strip().lower() in ("1", "true", "yes", "on")
 
@@ -100,6 +109,11 @@ class NoiseRunner:
         st["trades"] = st["trades"][-200:]
         self.db.kv_set(self.k + "_state", st)
 
+    @property
+    def where(self):
+        """Broker name for messages (the Topstep bot reuses this runner)."""
+        return "Topstep" if self.cfg.prefix == "topstep" else "IBKR"
+
     def ctl(self):
         return self.db.kv_get(self.cfg.prefix + "_ctl") or {"suspended": False}
 
@@ -107,7 +121,7 @@ class NoiseRunner:
         log.log(logging.WARNING if level in ("warning", "critical", "error") else logging.INFO, msg)
         self.db.event(level, self.cfg.prefix, msg)
         if level in ("critical", "error"):
-            self.notify("risk_alert", f"IBKR MNQ: {msg}")
+            self.notify("risk_alert", f"{self.where} MNQ: {msg}")
 
     def suspend(self, st, reason):
         self.db.kv_set(self.cfg.prefix + "_ctl", {"suspended": True, "reason": reason, "at": self.clock().isoformat(), "by": "bot"})
@@ -156,12 +170,13 @@ class NoiseRunner:
         return b
 
     # ------------------------------------------------------------ orders
-    def _send(self, cid, side, qty, why):
+    def _send(self, cid, side, qty, why, contract=None):
+        name = contract or self.ad.label()
         if not self.cfg.orders:
-            self.event("info", f"[orders off] would {why}: {side} {qty} {self.ad.label()}")
+            self.event("info", f"[orders off] would {why}: {side} {qty} {name}")
             return {"cid": cid, "status": "filled", "filled_qty": qty, "avg_price": self._mark(), "dry": True}
-        o = self.ad.market(cid, side, qty)
-        self.event("info", f"{why}: {side} {qty} {self.ad.label()} -> {o.get('status')}")
+        o = self.ad.market(cid, side, qty, contract=contract) if contract else self.ad.market(cid, side, qty)
+        self.event("info", f"{why}: {side} {qty} {name} -> {o.get('status')}")
         return o
 
     def _mark(self):
@@ -200,7 +215,7 @@ class NoiseRunner:
             p["protected"] = True
             c = self.ad.order(p["cid"] + "-c") if self._flat_at else None
             p["timed_exit"] = bool(c and c["status"] in ("accepted", "filled"))
-            self.event("info", f"stop {p['stop_px']} / target {p['tgt_px']} placed at IBKR (one cancels the other); "
+            self.event("info", f"stop {p['stop_px']} / target {p['tgt_px']} placed at {self.where} (one cancels the other); "
                                f"broker-side 3:59 PM exit {'placed' if p['timed_exit'] else 'NOT accepted (bot closes instead)'}")
             return True
         self.event("critical", f"protective stop not confirmed ({r.get('error', 'no acknowledgement')}); closing the position")
@@ -217,36 +232,44 @@ class NoiseRunner:
             self.ad.cancel(p["cid"] + leg)
         if self.cfg.orders:
             self.ad.sleep(1.0)
-        held = self.ad.position() if self.cfg.orders else p["side"] * p["qty"]
+        month = p.get("contract")
+        held = self.ad.position(month) if self.cfg.orders else p["side"] * p["qty"]
         px = None
         if held:
             cid = f"{p['cid']}-x{tag}"
-            o = self._send(cid, "SELL" if held > 0 else "BUY", abs(held), f"exit ({why})")
+            o = self._send(cid, "SELL" if held > 0 else "BUY", abs(held), f"exit ({why})", contract=month)
             o = self._wait(cid) if self.cfg.orders else o
             if not o or o.get("status") != "filled":
                 p["exit_cid"] = cid
                 self.event("warning", f"exit order {cid} not filled yet ({(o or {}).get('status')}); will keep checking")
                 return False
-            px = (o or {}).get("avg_price") or self._mark()
-            p["fees"] = p.get("fees", 0) + (o or {}).get("commission", 0)
+            px = _f((o or {}).get("avg_price"), None) or self._mark()
+            p["fees"] = _f(p.get("fees")) + _f((o or {}).get("commission"))
         else:      # already flat: the stop or the target filled at IBKR
             for leg, name in LEGS:
                 o = self.ad.order(p["cid"] + leg)
                 if o and o["status"] == "filled":
-                    px, why = o["avg_price"], name
-                    p["fees"] = p.get("fees", 0) + o.get("commission", 0)
+                    px, why = _f(o.get("avg_price"), None), name
+                    p["fees"] = _f(p.get("fees")) + _f(o.get("commission"))
         self._book(st, px, why)
         return True
 
     def _book(self, st, px, why):
         p, st["pos"] = st["pos"], None
-        mult = getattr(self.ad, "multiplier", 2.0)
-        pts = p["side"] * ((px or p["entry_px"]) - p["entry_px"])
-        fees = p.get("fees") or 1.24 * p["qty"]
+        mult = _f(getattr(self.ad, "multiplier", 2.0), 2.0)
+        entry = _f(p.get("entry_px"), None) or None
+        px = _f(px, None) or None
+        known = bool(entry and px)
+        pts = p["side"] * (px - entry) if known else 0.0
+        fees = _f(p.get("fees")) or 1.24 * p["qty"]
         rec = {"day": p["day"], "contract": p.get("contract"), "side": "long" if p["side"] > 0 else "short", "qty": p["qty"],
-               "entry_time": p["entry_time"], "entry_px": p["entry_px"], "exit_time": self.clock().astimezone(ET).isoformat(timespec="seconds"),
+               "entry_time": p.get("entry_time"), "entry_px": entry, "exit_time": self.clock().astimezone(ET).isoformat(timespec="seconds"),
                "exit_px": px, "why": why, "points": round(pts, 2), "fees": round(fees, 2),
-               "pnl_usd": round(pts * mult * p["qty"] - fees, 2), "dry_run": not self.cfg.orders}
+               "pnl_usd": round(pts * mult * p["qty"] - fees, 2), "dry_run": not self.cfg.orders,
+               "price_unknown": not known}
+        if not known:
+            self.event("critical", f"booked {rec['side']} {rec['contract']} without a complete price (entry {entry}, exit "
+                                   f"{px}); P&L recorded as fees only. Check the IBKR statement for the real result")
         st["trades"].append(rec)
         allt = self.db.kv_get(self.k + "_trades") or []
         allt.append(rec)
@@ -260,10 +283,10 @@ class NoiseRunner:
                 log.warning("trade CSV append failed: %s", e)
         self.event("info", f"closed {rec['side']} {rec['qty']} {rec['contract']} ({why}): {rec['points']:+.2f} pts, "
                            f"${rec['pnl_usd']:+.2f} after fees")
-        self.notify("trade_close", f"IBKR MNQ {rec['side']} closed ({why}): ${rec['pnl_usd']:+.2f}")
+        self.notify("trade_close", f"{self.where} MNQ {rec['side']} closed ({why}): ${rec['pnl_usd']:+.2f}")
 
     def day_pnl(self, st, today):
-        return sum(t["pnl_usd"] for t in st["trades"] if t["day"] == str(today))
+        return sum(_f(t.get("pnl_usd")) for t in st["trades"] if t["day"] == str(today))
 
     # ------------------------------------------------------------ one decision
     def check(self, st, today, open_, t):
@@ -293,13 +316,18 @@ class NoiseRunner:
             D["checks"][-1]["skip"] = "daily loss stop"; return
         if D["entries"] >= self.cfg.max_entries:
             self.suspend(st, f"{D['entries']} entries today (cap {self.cfg.max_entries}): possible duplicate-order loop"); return
-        if self.cfg.orders and self.ad.position() != 0:
-            self.suspend(st, f"unexpected MNQ position {self.ad.position()} at IBKR before an entry"); return
+        held = self.ad.positions() if self.cfg.orders else {}
+        if held:
+            self.suspend(st, f"unexpected MNQ position at {self.where} before an entry: {held}"); return
         cid = f"{self.cfg.prefix}-{today:%Y%m%d}-{t}"
         side = "BUY" if new > 0 else "SELL"
         D["entries"] += 1
         o = self._send(cid, side, D["qty"], f"entry {'long' if new > 0 else 'short'} (QQQ {price:.2f} vs UB "
                                                 f"{ub[t]:.2f} / LB {lb[t]:.2f}, VWAP {vwap:.2f})")
+        if o.get("status") == "rejected" and o.get("blocked"):
+            # refused by the risk layer before reaching the broker: not an order, so it does not count toward the
+            # duplicate-order cap (2026-12-10: six blocked signals counted as six orders and suspended the bot)
+            D["entries"] -= 1
         st["pos"] = {"cid": cid, "side": int(new), "qty": D["qty"], "day": str(today), "t": t, "sigma_t": float(D["sigma"][t]),
                      "contract": D.get("contract"), "status": "pending", "fees": 0.0,
                      "entry_time": self.clock().astimezone(ET).isoformat(timespec="seconds")}
@@ -313,7 +341,7 @@ class NoiseRunner:
             st["pos"] = None; return
         if o.get("status") != "filled":
             return                                    # still working: sync() protects it when it fills
-        px = o.get("avg_price") or self._mark()
+        px = _f(o.get("avg_price"), None) or self._mark()
         if not px:
             if self.cfg.orders:                       # filled but no price reported: close rather than trade blind
                 p.update(status="open", entry_px=0.0)
@@ -321,7 +349,7 @@ class NoiseRunner:
                 self._close(st, "no fill price", "np"); self.suspend(st, "entry fill price missing"); return
             self.event("warning", "dry run: no MNQ quote to simulate the entry; skipped")
             st["pos"] = None; return
-        p.update(status="open", entry_px=float(px), fees=p["fees"] + o.get("commission", 0))
+        p.update(status="open", entry_px=float(px), fees=_f(p.get("fees")) + _f(o.get("commission")))
         self._protect(st, p)
 
     # ------------------------------------------------------------ every cycle
@@ -335,11 +363,16 @@ class NoiseRunner:
         if p.get("exit_cid"):                             # an exit that was still working
             o = self.ad.order(p["exit_cid"])
             if o and o["status"] == "filled":
-                p["fees"] = p.get("fees", 0) + o.get("commission", 0)
-                self._book(st, o["avg_price"], "exit (late fill)")
+                p["fees"] = _f(p.get("fees")) + _f(o.get("commission"))
+                self._book(st, o.get("avg_price"), "exit (late fill)")
             return
         if p["status"] == "pending":
             self._on_entry(st, self.ad.order(p["cid"]) if self.cfg.orders else {"status": "filled"}); return
+        if p["status"] == "open" and not p.get("protected"):
+            self.event("critical", f"position {p['cid']} open without a confirmed stop; placing it now")
+            if not p.get("entry_px"):
+                self._close(st, "no entry price", "np"); self.suspend(st, "open position without an entry price"); return
+            self._protect(st, p); return
         if not self.cfg.orders:
             q = self._mark()                              # dry run: simulate the stop/target on the quote
             if q and ((p["side"] > 0 and q <= p["stop_px"]) or (p["side"] < 0 and q >= p["stop_px"])):
@@ -350,13 +383,70 @@ class NoiseRunner:
         for leg, name in LEGS:
             o = self.ad.order(p["cid"] + leg)
             if o and o["status"] == "filled":
-                p["fees"] = p.get("fees", 0) + o.get("commission", 0)
-                self._book(st, o["avg_price"], name); return
+                p["fees"] = _f(p.get("fees")) + _f(o.get("commission"))
+                self._book(st, o.get("avg_price"), name); return
         o = self.ad.order(p["cid"] + "-s")
         if not o or o["status"] in ("canceled", "rejected"):
             self.event("critical", f"protective stop is {(o or {}).get('status', 'missing')}; closing the position")
             self._close(st, "stop lost", "sl")
             self.suspend(st, "protective stop was lost")
+
+    def _guard(self, st, what, fn, *a):
+        """Runs one phase; an error is logged, counted and alerted but never stops the end-of-day close
+        (2026-12-09: one error after an entry stopped every later step, including the flatten at the close)."""
+        try:
+            return fn(*a)
+        except Exception as e:  # noqa: BLE001
+            log.exception("%s failed", what)
+            D = st.get("day") or {}
+            D["errors"] = D.get("errors", 0) + 1
+            if D["errors"] <= 3:
+                self.event("critical", f"{what} failed: {type(e).__name__}: {str(e)[:200]}")
+            if self.cfg.orders and not self.ad.connected():
+                raise                                   # lost the gateway: let the service loop reconnect
+            return None
+
+    def reconcile(self, st, today):
+        """Broker positions the bot does not track (any contract month) are reported and block new entries."""
+        if not self.cfg.orders:
+            return {}
+        held = self.ad.positions()
+        mine = st["pos"]
+        extra = {k: v for k, v in held.items() if not (mine and k == mine.get("contract"))}
+        D = st["day"]
+        if extra and D.get("unexpected") != extra:
+            D["unexpected"] = extra
+            self.suspend(st, f"MNQ positions at {self.where} not opened by the bot: {extra}")
+        return extra
+
+    def flatten_unknown(self, st, today):
+        """At the close, closes every MNQ month held that the bot is not tracking, in that same month."""
+        mine = st["pos"]
+        for month, n in self.ad.positions().items():
+            if mine and month == mine.get("contract"):
+                continue
+            self.event("critical", f"{n:+d} {month} at {self.where} not opened by the bot; closing it at the close")
+            self._send(f"{self.cfg.prefix}-{today:%Y%m%d}-eodflat-{month}", "SELL" if n > 0 else "BUY", abs(n),
+                       "close unknown position", contract=month)
+
+    def summary(self, st, today):
+        tr = [t for t in st["trades"] if t["day"] == str(today)]
+        D = st["day"]
+        held = self.ad.positions() if self.cfg.orders else {}
+        bits = [f"{self.where} MNQ {today}: {len(tr)} trades, ${self.day_pnl(st, today):+.2f} after fees "
+                f"({'paper' if self.cfg.orders else 'dry run'})"]
+        if any(t.get("price_unknown") for t in tr):
+            bits.append("some P&L unknown (check the IBKR statement)")
+        if D.get("errors"):
+            bits.append(f"{D['errors']} errors today")
+        if self.ctl().get("suspended"):
+            bits.append(f"PAUSED: {self.ctl().get('reason', '')}")
+        if held:
+            bits.append(f"STILL OPEN AT IBKR AFTER THE CLOSE: {held}")
+            self.event("critical", f"positions still open at {self.where} after the close: {held}")
+        msg = "; ".join(bits)
+        self.event("info", msg)
+        self.notify("daily_summary", msg)
 
     def step(self):
         now = self.clock()
@@ -372,23 +462,19 @@ class NoiseRunner:
                 return "pre-open"
             if (st.get("day") or {}).get("date") != str(today):
                 self.prep(st, today, open_, close_)
-            self.sync(st, today)
+                self._guard(st, "reconcile", self.reconcile, st, today)
+            self._guard(st, "sync", self.sync, st, today)
             D = st["day"]
             flat_at = close_ - dt.timedelta(minutes=1)
             if now >= flat_at:
                 if st["pos"]:
-                    self._close(st, "end of session", "eod")
-                elif self.cfg.orders and not D.get("eod_flat_checked") and self.ad.position() != 0:
-                    self.event("critical", f"MNQ position {self.ad.position()} at IBKR not opened by the bot; closing at the close")
-                    cid = f"{self.cfg.prefix}-{today:%Y%m%d}-eodflat"
-                    n = self.ad.position()
-                    self._send(cid, "SELL" if n > 0 else "BUY", abs(n), "close unknown position")
+                    self._guard(st, "end-of-day close", self._close, st, "end of session", "eod")
+                if self.cfg.orders and not D.get("eod_flat_checked"):
+                    self._guard(st, "end-of-day flatten", self.flatten_unknown, st, today)
                 D["eod_flat_checked"] = True
                 if now >= close_ and not D.get("reported"):
                     D["reported"] = True
-                    tr = [t for t in st["trades"] if t["day"] == str(today)]
-                    self.notify("daily_summary", f"IBKR MNQ {today}: {len(tr)} trades, ${self.day_pnl(st, today):+.2f} "
-                                                 f"after fees ({'paper' if self.cfg.orders else 'dry run'})")
+                    self._guard(st, "daily summary", self.summary, st, today)
                 return "after-close"
             if D.get("skip"):
                 return "skip: " + D["skip"]
@@ -400,7 +486,7 @@ class NoiseRunner:
                 if now - due > CHECK_WINDOW:
                     D["checks"].append({"t": t, "skip": "missed (runner was not running)"})
                     continue
-                self.check(st, today, open_, t)
+                self._guard(st, f"check {t}", self.check, st, today, open_, t)
             return "session"
         finally:
             self.save(st)

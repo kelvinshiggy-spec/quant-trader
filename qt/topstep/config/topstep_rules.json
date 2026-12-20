@@ -1,7 +1,7 @@
 {
  "_note": "Topstep rules as data for the compliance engine (qt/topstep/compliance.py). Every value was read on the official help centre (help.topstep.com) on verified_on. The engine refuses to open positions when verified_on is older than max_age_days or when a rule it needs is not marked verified. Re-read the sources and bump verified_on to re-enable.",
  "firm": "Topstep",
- "verified_on": "2026-12-06",
+ "verified_on": "2026-12-18",
  "max_age_days": 14,
  "sources": {
   "combine": "https://help.topstep.com/en/articles/8284197-trading-combine-parameters",
@@ -192,5 +192,6 @@
   "start_balance_share_of_xfa": 0.2,
   "min_start_balance": 10000,
   "dll_50k": 2000
- }
+ },
+ "_reverified": "2026-12-15: combine parameters, MLL, DLL, API access, news windows re-read on help.topstep.com (Dec 14-15 fetches): unchanged ($3,000 target, $2,000 EOD-trailing MLL locking at $50,000 incl. unrealized, optional $1,000 DLL = forced break not a violation, 55% consistency, 2 days, 50 micros, no time limit; API: own device only, no VPS/VPN, no Live; Tier 1 news windows CPI/NFP/PPI 7:25-7:35 CT, FOMC 12:55-1:05 and 1:25-1:35 CT, 50K Standard cap 3 micros). | 2026-12-18: re-read combine parameters (50K: target 3,000, MLL 2,000 EOD trailing incl. unrealized, locks at start balance, DLL 1,000 optional = forced break, 50 micros, 2 days, best day < 55% of target, locks 3:10 PM CT), hours (flat by 3:10 PM CT, flattening from 3:08), holidays (Dec 24 flat by 12:00 CT, Dec 25 + Jan 1 closed, reopen Sun 17:00 CT), API page (own device only, no VPS/VPN/remote servers, not on Live). All match; next re-check by 2027-01-01."
 }

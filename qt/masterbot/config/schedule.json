@@ -16,7 +16,7 @@
   },
   "orb": {
    "mode": "shadow",
-   "status": "passed the 2016-22 DEV gate (BH q 0.012, 2x costs, neighbours); 2023-26 previously examined: +0.082R t1.31 (consistent, not significant). Frozen challenger: forward shadow + virtual books only, no orders. Activation needs forward evidence AND Kelvin approval.",
+   "status": "Dec 13 2026 dual-strategy study (qt/dual, docs/dual/NOISE_ORB_DUAL_REPORT.md): NO-GO for active trading. 0 of 49,000 QQQ/SPY ORB variants survive multiple-testing on 2016-22; frozen ORB 2023-26 +0.082R t1.31, matched-random p 0.12; every Noise+ORB combination has lower Sharpe and deeper drawdown than Noise alone on 2023-26; Topstep 50K pass-in-10 at most +3.4 pts with fails up more. Shadow only: every session logged by qt/dual/shadow.py (kv dual_orb_shadow). Activation needs a new pre-registration, forward evidence AND Kelvin approval.",
    "validated": [],
    "shadow_config": {
     "sym": "QQQ",

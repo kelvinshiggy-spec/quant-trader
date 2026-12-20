@@ -12,3 +12,7 @@ reports/
 backups/
 .venv/
 /data-local/
+__pycache__/
+*.pyc
+*.nbi
+*.nbc

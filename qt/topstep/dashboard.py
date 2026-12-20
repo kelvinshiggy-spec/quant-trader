@@ -123,8 +123,10 @@ def gather(root: Path = ROOT) -> dict:
     rules = load_json("topstep_rules.json")
     out = dict(now=now.isoformat(timespec="seconds"), accounts=[], alerts=[],
                rules_verified_on=rules.get("verified_on"), kill_all=(root / "KILL").exists())
+    active = str(bot.get("active_account") or "")
     for f in sorted(root.glob("state_*.json")):
         aid = f.stem.split("_", 1)[1]
+        standby = bool(active) and aid != active        # e.g. Practice, used only for the self-test
         st = AccountState.load(aid, root)
         S = _read(root / f"status_{aid}.json") or {}
         sa = _age(S.get("at"), now)
@@ -155,7 +157,8 @@ def gather(root: Path = ROOT) -> dict:
                 a["payout"] = standard_eligibility(st, bal)
             except Exception as ex:  # noqa: BLE001
                 a["payout"] = {"error": str(ex)}
-        if not running:
+        a["standby"] = standby
+        if not running and not standby:
             out["alerts"].append(f"{aid}: bot NOT running (no status for {int(sa) if sa else '?'} s)")
         elif pa is None or pa > STALE_PRICE_S:
             out["alerts"].append(f"{aid}: market data stale or missing ({int(pa) if pa else '?'} s)")
@@ -212,10 +215,10 @@ Live (real-money) trading: <span class="tag bad">DISABLED</span></p>"""]
         tag = {"practice": "paper", "combine": "virt", "xfa": "virt"}.get(a["kind"], "bad")
         label = {"practice": "REAL-TIME PAPER (TopstepX Practice)", "combine": "TRADING COMBINE (paid evaluation)",
                  "xfa": "EXPRESS FUNDED (simulated funded)"}.get(a["kind"], a["kind"])
-        st = "running" if a["running"] else "NOT RUNNING"
-        rows = [("Bot status", f"<span class='tag {'ok' if a['running'] else 'bad'}'>{st}</span> (last report "
+        st = "running" if a["running"] else ("standby (self-test only)" if a.get("standby") else "NOT RUNNING")
+        rows = [("Bot status", f"<span class='tag {'ok' if a['running'] else ('virt' if a.get('standby') else 'bad')}'>{st}</span> (last report "
                  f"{_fmt(int(a['status_age_s'])) if a['status_age_s'] is not None else '-'} s ago; step {_fmt(a['step'])})"),
-                ("Connection", _fmt(a["connected"])), ("Orders", "ON (Practice)" if a["orders"] else "OFF (dry run)"),
+                ("Connection", _fmt(a["connected"])), ("Orders", f"ON ({a['kind'].capitalize()})" if a["orders"] else "OFF (dry run)"),
                 ("Active strategy", _fmt(a["strategy"])), ("Contract / size", f"{_fmt(a['contract'])} / {_fmt(a['contracts'])} MNQ"),
                 ("Last price", f"{_fmt(a['last'])} ({_fmt(int(a['price_age_s'])) if a['price_age_s'] is not None else '-'} s old)"),
                 ("Balance", _fmt(a["balance"], True)), ("Today's P&L", _fmt(a["day_pnl"], True)),

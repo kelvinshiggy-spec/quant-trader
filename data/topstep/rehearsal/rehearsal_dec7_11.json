@@ -1,0 +1,1213 @@
+{
+ "note": "Offline execution rehearsal: the REAL Topstep runner + compliance guard + state, driven minute by minute through\nthe week of Dec 7-11 2026 on real prices, against a simulated TopstepX that fills market orders at the bar and the\nbroker-side stop/target when the price crosses them (the way TopstepX does, without telling the bot).",
+ "mnq_per_qqq": 41.9,
+ "A_clean_week": {
+  "scenario": "A",
+  "days": [
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11"
+  ],
+  "broker_fills": [
+   {
+    "t": "2026-12-09T15:00+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 27378.875,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-09T15:30+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 27327.125,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T16:00+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26862.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T16:30+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26908.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T17:00+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26831.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T20:59+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26489.875,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-11T15:30+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26692.625,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-11T20:30+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26777.375,
+    "why": "market"
+   }
+  ],
+  "orders_sent": 12,
+  "bot_trades": [
+   {
+    "day": "2026-12-09",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "long",
+    "qty": 1,
+    "entry_time": "2026-12-09T10:00:05-05:00",
+    "entry_px": 27378.875,
+    "exit_time": "2026-12-09T10:30:05-05:00",
+    "exit_px": 27327.125,
+    "why": "signal exit 59",
+    "points": -51.75,
+    "fees": 1.24,
+    "pnl_usd": -104.74,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-10",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "short",
+    "qty": 1,
+    "entry_time": "2026-12-10T11:00:05-05:00",
+    "entry_px": 26862.375,
+    "exit_time": "2026-12-10T11:30:05-05:00",
+    "exit_px": 26908.375,
+    "why": "signal exit 119",
+    "points": -46.0,
+    "fees": 1.24,
+    "pnl_usd": -93.24,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-10",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "short",
+    "qty": 1,
+    "entry_time": "2026-12-10T12:00:05-05:00",
+    "entry_px": 26831.375,
+    "exit_time": "2026-12-10T15:59:05-05:00",
+    "exit_px": 26489.875,
+    "why": "end of session",
+    "points": 341.5,
+    "fees": 1.24,
+    "pnl_usd": 681.76,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-11",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "long",
+    "qty": 1,
+    "entry_time": "2026-12-11T10:30:05-05:00",
+    "entry_px": 26692.625,
+    "exit_time": "2026-12-11T15:30:05-05:00",
+    "exit_px": 26777.375,
+    "why": "signal exit 359",
+    "points": 84.75,
+    "fees": 1.24,
+    "pnl_usd": 168.26,
+    "dry_run": false,
+    "price_unknown": false
+   }
+  ],
+  "broker_pnl_usd": 652.04,
+  "bot_expected_balance": 150652.04000000004,
+  "broker_balance": 150652.04,
+  "final_broker_position": 0,
+  "bot_expected_position": 0,
+  "suspended": false,
+  "suspend_reason": null,
+  "kill": false,
+  "resync_notes": [],
+  "blocked": 0,
+  "allowed": 4,
+  "statuses": [
+   [
+    "after-close",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ]
+  ],
+  "start_balance": 150000.0,
+  "reports": [
+   "daily_2026-12-07.md",
+   "daily_2026-12-08.md",
+   "daily_2026-12-09.md",
+   "daily_2026-12-10.md",
+   "daily_2026-12-11.md"
+  ],
+  "decisions_rows": 60,
+  "entries_sent": [
+   [
+    "MKT",
+    "topstep-20261209-29",
+    "BUY",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261210-89",
+    "SELL",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261210-149",
+    "SELL",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261211-59",
+    "BUY",
+    1
+   ]
+  ],
+  "protects": 4,
+  "events_tail": [
+   "2026-12-18T20:35:05+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
+   "2026-12-18T20:35:05+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
+   "2026-12-18T20:35:05+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:05+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:05+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
+   "2026-12-18T20:35:05+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
+   "2026-12-18T20:35:05+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:05+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:05+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:06+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:06+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
+   "2026-12-18T20:35:06+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
+  ]
+ },
+ "B_dec10_incident": {
+  "scenario": "B",
+  "days": [
+   "2026-12-10",
+   "2026-12-11"
+  ],
+  "broker_fills": [
+   {
+    "t": "2026-12-10T16:00+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26862.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T16:30+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26908.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T17:00+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26831.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T20:59+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26489.875,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-11T15:30+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26692.625,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-11T20:30+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26777.375,
+    "why": "market"
+   }
+  ],
+  "orders_sent": 9,
+  "bot_trades": [
+   {
+    "day": "2026-12-10",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "short",
+    "qty": 1,
+    "entry_time": "2026-12-10T11:00:05-05:00",
+    "entry_px": 26862.375,
+    "exit_time": "2026-12-10T11:30:05-05:00",
+    "exit_px": 26908.375,
+    "why": "signal exit 119",
+    "points": -46.0,
+    "fees": 1.24,
+    "pnl_usd": -93.24,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-10",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "short",
+    "qty": 1,
+    "entry_time": "2026-12-10T12:00:05-05:00",
+    "entry_px": 26831.375,
+    "exit_time": "2026-12-10T15:59:05-05:00",
+    "exit_px": 26489.875,
+    "why": "end of session",
+    "points": 341.5,
+    "fees": 1.24,
+    "pnl_usd": 681.76,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-11",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "long",
+    "qty": 1,
+    "entry_time": "2026-12-11T10:30:05-05:00",
+    "entry_px": 26692.625,
+    "exit_time": "2026-12-11T15:30:05-05:00",
+    "exit_px": 26777.375,
+    "why": "signal exit 359",
+    "points": 84.75,
+    "fees": 1.24,
+    "pnl_usd": 168.26,
+    "dry_run": false,
+    "price_unknown": false
+   }
+  ],
+  "broker_pnl_usd": 700.84,
+  "bot_expected_balance": 150700.84000000003,
+  "broker_balance": 150700.84,
+  "final_broker_position": 0,
+  "bot_expected_position": 0,
+  "suspended": false,
+  "suspend_reason": null,
+  "kill": false,
+  "resync_notes": [
+   "RE-SYNC: broker is flat but the bot expected +1: exit was not recorded",
+   "RE-SYNC: balance 149944.06 vs books 150000.00 (-55.94, unrecorded fills/fees)"
+  ],
+  "blocked": 0,
+  "allowed": 3,
+  "statuses": [
+   [
+    "after-close",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ]
+  ],
+  "start_balance": 150000.0,
+  "reports": [
+   "daily_2026-12-10.md",
+   "daily_2026-12-11.md"
+  ],
+  "decisions_rows": 24,
+  "entries_sent": [
+   [
+    "MKT",
+    "topstep-20261210-89",
+    "SELL",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261210-149",
+    "SELL",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261211-59",
+    "BUY",
+    1
+   ]
+  ],
+  "protects": 3,
+  "events_tail": [
+   "2026-12-18T20:35:06+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
+   "2026-12-18T20:35:06+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
+   "2026-12-18T20:35:06+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:07+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:07+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
+   "2026-12-18T20:35:07+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
+   "2026-12-18T20:35:07+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:07+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:07+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:07+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:07+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
+   "2026-12-18T20:35:07+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
+  ]
+ },
+ "C_restarts": {
+  "scenario": "C",
+  "days": [
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11"
+  ],
+  "broker_fills": [
+   {
+    "t": "2026-12-09T15:00+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 27378.875,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-09T15:30+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 27327.125,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T16:00+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26862.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T16:30+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26908.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T17:00+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26831.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T20:59+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26489.875,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-11T15:30+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26692.625,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-11T20:30+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26777.375,
+    "why": "market"
+   }
+  ],
+  "orders_sent": 12,
+  "bot_trades": [
+   {
+    "day": "2026-12-09",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "long",
+    "qty": 1,
+    "entry_time": "2026-12-09T10:00:05-05:00",
+    "entry_px": 27378.875,
+    "exit_time": "2026-12-09T10:30:05-05:00",
+    "exit_px": 27327.125,
+    "why": "signal exit 59",
+    "points": -51.75,
+    "fees": 1.24,
+    "pnl_usd": -104.74,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-10",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "short",
+    "qty": 1,
+    "entry_time": "2026-12-10T11:00:05-05:00",
+    "entry_px": 26862.375,
+    "exit_time": "2026-12-10T11:30:05-05:00",
+    "exit_px": 26908.375,
+    "why": "signal exit 119",
+    "points": -46.0,
+    "fees": 1.24,
+    "pnl_usd": -93.24,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-10",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "short",
+    "qty": 1,
+    "entry_time": "2026-12-10T12:00:05-05:00",
+    "entry_px": 26831.375,
+    "exit_time": "2026-12-10T15:59:05-05:00",
+    "exit_px": 26489.875,
+    "why": "end of session",
+    "points": 341.5,
+    "fees": 1.24,
+    "pnl_usd": 681.76,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-11",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "long",
+    "qty": 1,
+    "entry_time": "2026-12-11T10:30:05-05:00",
+    "entry_px": 26692.625,
+    "exit_time": "2026-12-11T15:30:05-05:00",
+    "exit_px": 26777.375,
+    "why": "signal exit 359",
+    "points": 84.75,
+    "fees": 1.24,
+    "pnl_usd": 168.26,
+    "dry_run": false,
+    "price_unknown": false
+   }
+  ],
+  "broker_pnl_usd": 652.04,
+  "bot_expected_balance": 150000.0,
+  "broker_balance": 150652.04,
+  "final_broker_position": 0,
+  "bot_expected_position": 0,
+  "suspended": false,
+  "suspend_reason": null,
+  "kill": false,
+  "resync_notes": [],
+  "blocked": 0,
+  "allowed": 0,
+  "statuses": [
+   [
+    "after-close",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ]
+  ],
+  "start_balance": 150000.0,
+  "reports": [
+   "daily_2026-12-07.md",
+   "daily_2026-12-08.md",
+   "daily_2026-12-09.md",
+   "daily_2026-12-10.md",
+   "daily_2026-12-11.md"
+  ],
+  "decisions_rows": 60,
+  "entries_sent": [
+   [
+    "MKT",
+    "topstep-20261209-29",
+    "BUY",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261210-89",
+    "SELL",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261210-149",
+    "SELL",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261211-59",
+    "BUY",
+    1
+   ]
+  ],
+  "protects": 4,
+  "events_tail": [
+   "2026-12-18T20:35:11+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
+   "2026-12-18T20:35:11+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
+   "2026-12-18T20:35:11+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:11+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:11+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
+   "2026-12-18T20:35:11+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
+   "2026-12-18T20:35:11+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:11+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:11+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:12+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:12+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
+   "2026-12-18T20:35:12+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
+  ]
+ },
+ "D_refused_signals": {
+  "scenario": "D",
+  "days": [
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11"
+  ],
+  "broker_fills": [],
+  "orders_sent": 0,
+  "bot_trades": [],
+  "broker_pnl_usd": 0.0,
+  "bot_expected_balance": 150000.0,
+  "broker_balance": 150000.0,
+  "final_broker_position": 0,
+  "bot_expected_position": 0,
+  "suspended": false,
+  "suspend_reason": null,
+  "kill": false,
+  "resync_notes": [],
+  "blocked": 20,
+  "allowed": 0,
+  "statuses": [
+   [
+    "after-close",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ]
+  ],
+  "start_balance": 150000.0,
+  "reports": [
+   "daily_2026-12-07.md",
+   "daily_2026-12-08.md",
+   "daily_2026-12-09.md",
+   "daily_2026-12-10.md",
+   "daily_2026-12-11.md"
+  ],
+  "decisions_rows": 60,
+  "entries_sent": [],
+  "protects": 0,
+  "events_tail": [
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry topstep-20261211-239 unknown; no position",
+   "2026-12-18T20:35:16+00:00 INFO topstep entry long (QQQ 26944.00 vs UB 26818.37 / LB 26230.65, VWAP 26774.77): BUY 1 MNQH7 -> rejected",
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry topstep-20261211-269 unknown; no position",
+   "2026-12-18T20:35:16+00:00 INFO topstep entry long (QQQ 26891.25 vs UB 26829.77 / LB 26219.27, VWAP 26784.99): BUY 1 MNQH7 -> rejected",
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
+   "2026-12-18T20:35:16+00:00 WARNING topstep entry topstep-20261211-299 unknown; no position",
+   "2026-12-18T20:35:17+00:00 INFO topstep entry long (QQQ 26863.25 vs UB 26852.06 / LB 26197.03, VWAP 26789.17): BUY 1 MNQH7 -> rejected",
+   "2026-12-18T20:35:17+00:00 WARNING topstep entry refused by compliance: bot_position_limit: 1 > bot limit 0",
+   "2026-12-18T20:35:17+00:00 WARNING topstep entry topstep-20261211-329 unknown; no position",
+   "2026-12-18T20:35:17+00:00 INFO topstep Topstep MNQ 2026-12-11: 0 trades, $+0.00 after fees (paper)"
+  ]
+ },
+ "E_kill_switch": {
+  "scenario": "E",
+  "days": [
+   "2026-12-09"
+  ],
+  "broker_fills": [
+   {
+    "t": "2026-12-09T15:00+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 27378.875,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-09T15:01+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 27379.5,
+    "why": "flatten"
+   }
+  ],
+  "orders_sent": 3,
+  "bot_trades": [],
+  "broker_pnl_usd": 0.01,
+  "bot_expected_balance": 150000.0,
+  "broker_balance": 150000.01,
+  "final_broker_position": 0,
+  "bot_expected_position": 1,
+  "suspended": false,
+  "suspend_reason": null,
+  "kill": true,
+  "resync_notes": [],
+  "blocked": 0,
+  "allowed": 1,
+  "statuses": [
+   [
+    "killed",
+    "session"
+   ]
+  ],
+  "start_balance": 150000.0,
+  "reports": [],
+  "decisions_rows": 0,
+  "entries_sent": [
+   [
+    "MKT",
+    "topstep-20261209-29",
+    "BUY",
+    1
+   ]
+  ],
+  "protects": 1,
+  "events_tail": [
+   "2026-12-18T20:35:17+00:00 INFO topstep ready 2026-12-09: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:17+00:00 INFO topstep entry long (QQQ 27378.75 vs UB 27333.20 / LB 26984.07, VWAP 27295.93): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:17+00:00 INFO topstep stop 27152.68 / target 27718.17 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:17+00:00 CRITICAL topstep KILL SWITCH: canceled orders and flattened: {}"
+  ]
+ },
+ "F_dll_liquidation": {
+  "scenario": "F",
+  "days": [
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10"
+  ],
+  "broker_fills": [
+   {
+    "t": "2026-12-09T15:00+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 27378.875,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-09T15:08+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 27418.5,
+    "why": "TOPSTEP DLL liquidation"
+   },
+   {
+    "t": "2026-12-10T16:00+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26862.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T16:08+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26885.25,
+    "why": "TOPSTEP DLL liquidation"
+   }
+  ],
+  "orders_sent": 4,
+  "bot_trades": [
+   {
+    "day": "2026-12-09",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "long",
+    "qty": 1,
+    "entry_time": "2026-12-09T10:00:05-05:00",
+    "entry_px": 27378.875,
+    "exit_time": "2026-12-09T10:08:05-05:00",
+    "exit_px": 27418.19,
+    "why": "Topstep daily loss limit (firm liquidation)",
+    "points": 39.31,
+    "fees": 0.62,
+    "pnl_usd": 78.01,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-10",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "short",
+    "qty": 1,
+    "entry_time": "2026-12-10T11:00:05-05:00",
+    "entry_px": 26862.375,
+    "exit_time": "2026-12-10T11:08:05-05:00",
+    "exit_px": 26885.56,
+    "why": "Topstep daily loss limit (firm liquidation)",
+    "points": -23.19,
+    "fees": 0.62,
+    "pnl_usd": -46.99,
+    "dry_run": false,
+    "price_unknown": false
+   }
+  ],
+  "broker_pnl_usd": 31.02,
+  "bot_expected_balance": 150031.02000000002,
+  "broker_balance": 150031.02,
+  "final_broker_position": 0,
+  "bot_expected_position": 0,
+  "suspended": false,
+  "suspend_reason": null,
+  "kill": false,
+  "resync_notes": [],
+  "blocked": 0,
+  "allowed": 2,
+  "statuses": [
+   [
+    "after-close",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session",
+    "skip: Topstep daily loss limit reached: no new entries until the next session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session",
+    "skip: Topstep daily loss limit reached: no new entries until the next session"
+   ]
+  ],
+  "start_balance": 150000.0,
+  "reports": [
+   "daily_2026-12-08.md",
+   "daily_2026-12-09.md",
+   "daily_2026-12-10.md"
+  ],
+  "decisions_rows": 16,
+  "entries_sent": [
+   [
+    "MKT",
+    "topstep-20261209-29",
+    "BUY",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261210-89",
+    "SELL",
+    1
+   ]
+  ],
+  "protects": 2,
+  "events_tail": [
+   "2026-12-18T20:35:18+00:00 INFO topstep ready 2026-12-09: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:18+00:00 INFO topstep entry long (QQQ 27378.75 vs UB 27333.20 / LB 26984.07, VWAP 27295.93): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:18+00:00 INFO topstep stop 27152.68 / target 27718.17 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:18+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (Topstep daily loss limit (firm liquidation)): +39.31 pts, $+78.01 after fees",
+   "2026-12-18T20:35:18+00:00 CRITICAL topstep Topstep daily loss limit (firm liquidation): Topstep closed the position and locked the account for today. Balance 150078.01. No new entries until the next session.",
+   "2026-12-18T20:35:19+00:00 INFO topstep Topstep MNQ 2026-12-09: 1 trades, $+78.01 after fees (paper)",
+   "2026-12-18T20:35:19+00:00 INFO topstep ready 2026-12-10: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:19+00:00 INFO topstep entry short (QQQ 26862.50 vs UB 27598.92 / LB 26896.54, VWAP 27223.58): SELL 1 MNQH7 -> filled",
+   "2026-12-18T20:35:19+00:00 INFO topstep stop 27260.32 / target 26265.46 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:19+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (Topstep daily loss limit (firm liquidation)): -23.19 pts, $-46.99 after fees",
+   "2026-12-18T20:35:19+00:00 CRITICAL topstep Topstep daily loss limit (firm liquidation): Topstep closed the position and locked the account for today. Balance 150031.02. No new entries until the next session.",
+   "2026-12-18T20:35:20+00:00 INFO topstep Topstep MNQ 2026-12-10: 1 trades, $-46.99 after fees (paper)"
+  ],
+  "liquidations": 2,
+  "liquidations_booked": 2,
+  "entries_after_liquidation_same_day": 0
+ },
+ "G_combine_from_48990": {
+  "scenario": "G",
+  "days": [
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11"
+  ],
+  "broker_fills": [
+   {
+    "t": "2026-12-09T15:00+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 27378.875,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-09T15:30+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 27327.125,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T16:00+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26862.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T16:30+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26908.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T17:00+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26831.375,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-10T20:59+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26489.875,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-11T15:30+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 26692.625,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-11T20:30+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 26777.375,
+    "why": "market"
+   }
+  ],
+  "orders_sent": 12,
+  "bot_trades": [
+   {
+    "day": "2026-12-09",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "long",
+    "qty": 1,
+    "entry_time": "2026-12-09T10:00:05-05:00",
+    "entry_px": 27378.875,
+    "exit_time": "2026-12-09T10:30:05-05:00",
+    "exit_px": 27327.125,
+    "why": "signal exit 59",
+    "points": -51.75,
+    "fees": 1.24,
+    "pnl_usd": -104.74,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-10",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "short",
+    "qty": 1,
+    "entry_time": "2026-12-10T11:00:05-05:00",
+    "entry_px": 26862.375,
+    "exit_time": "2026-12-10T11:30:05-05:00",
+    "exit_px": 26908.375,
+    "why": "signal exit 119",
+    "points": -46.0,
+    "fees": 1.24,
+    "pnl_usd": -93.24,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-10",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "short",
+    "qty": 1,
+    "entry_time": "2026-12-10T12:00:05-05:00",
+    "entry_px": 26831.375,
+    "exit_time": "2026-12-10T15:59:05-05:00",
+    "exit_px": 26489.875,
+    "why": "end of session",
+    "points": 341.5,
+    "fees": 1.24,
+    "pnl_usd": 681.76,
+    "dry_run": false,
+    "price_unknown": false
+   },
+   {
+    "day": "2026-12-11",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "long",
+    "qty": 1,
+    "entry_time": "2026-12-11T10:30:05-05:00",
+    "entry_px": 26692.625,
+    "exit_time": "2026-12-11T15:30:05-05:00",
+    "exit_px": 26777.375,
+    "why": "signal exit 359",
+    "points": 84.75,
+    "fees": 1.24,
+    "pnl_usd": 168.26,
+    "dry_run": false,
+    "price_unknown": false
+   }
+  ],
+  "broker_pnl_usd": 652.04,
+  "bot_expected_balance": 49642.71999999998,
+  "broker_balance": 49642.72,
+  "final_broker_position": 0,
+  "bot_expected_position": 0,
+  "suspended": false,
+  "suspend_reason": null,
+  "kill": false,
+  "resync_notes": [],
+  "blocked": 0,
+  "allowed": 4,
+  "statuses": [
+   [
+    "after-close",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ]
+  ],
+  "start_balance": 50000.0,
+  "reports": [
+   "daily_2026-12-07.md",
+   "daily_2026-12-08.md",
+   "daily_2026-12-09.md",
+   "daily_2026-12-10.md",
+   "daily_2026-12-11.md"
+  ],
+  "decisions_rows": 60,
+  "entries_sent": [
+   [
+    "MKT",
+    "topstep-20261209-29",
+    "BUY",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261210-89",
+    "SELL",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261210-149",
+    "SELL",
+    1
+   ],
+   [
+    "MKT",
+    "topstep-20261211-59",
+    "BUY",
+    1
+   ]
+  ],
+  "protects": 4,
+  "events_tail": [
+   "2026-12-18T20:35:23+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (signal exit 119): -46.00 pts, $-93.24 after fees",
+   "2026-12-18T20:35:24+00:00 INFO topstep entry short (QQQ 26831.50 vs UB 27607.24 / LB 26888.31, VWAP 27130.11): SELL 1 MNQH7 -> filled",
+   "2026-12-18T20:35:24+00:00 INFO topstep stop 27245.15 / target 26210.71 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:24+00:00 INFO topstep exit (end of session): BUY 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:24+00:00 INFO topstep closed short 1 CON.F.US.MNQ.H27 (end of session): +341.50 pts, $+681.76 after fees",
+   "2026-12-18T20:35:24+00:00 INFO topstep Topstep MNQ 2026-12-10: 2 trades, $+588.52 after fees (paper)",
+   "2026-12-18T20:35:24+00:00 INFO topstep ready 2026-12-11: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:24+00:00 INFO topstep entry long (QQQ 26692.50 vs UB 26684.17 / LB 26364.59, VWAP 26580.61): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:24+00:00 INFO topstep stop 26422.85 / target 27097.29 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:25+00:00 INFO topstep exit (signal exit 359): SELL 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:25+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 359): +84.75 pts, $+168.26 after fees",
+   "2026-12-18T20:35:25+00:00 INFO topstep Topstep MNQ 2026-12-11: 1 trades, $+168.26 after fees (paper)"
+  ]
+ },
+ "H_disconnect": {
+  "scenario": "H",
+  "days": [
+   "2026-12-08",
+   "2026-12-09"
+  ],
+  "broker_fills": [
+   {
+    "t": "2026-12-09T15:00+00:00",
+    "side": "buy",
+    "qty": 1,
+    "px": 27378.875,
+    "why": "market"
+   },
+   {
+    "t": "2026-12-09T15:30+00:00",
+    "side": "sell",
+    "qty": 1,
+    "px": 27327.125,
+    "why": "market"
+   }
+  ],
+  "orders_sent": 3,
+  "bot_trades": [
+   {
+    "day": "2026-12-09",
+    "contract": "CON.F.US.MNQ.H27",
+    "side": "long",
+    "qty": 1,
+    "entry_time": "2026-12-09T10:00:05-05:00",
+    "entry_px": 27378.875,
+    "exit_time": "2026-12-09T10:30:05-05:00",
+    "exit_px": 27327.125,
+    "why": "signal exit 59",
+    "points": -51.75,
+    "fees": 1.24,
+    "pnl_usd": -104.74,
+    "dry_run": false,
+    "price_unknown": false
+   }
+  ],
+  "broker_pnl_usd": -104.74,
+  "bot_expected_balance": 149895.26,
+  "broker_balance": 149895.26,
+  "final_broker_position": 0,
+  "bot_expected_position": 0,
+  "suspended": false,
+  "suspend_reason": null,
+  "kill": false,
+  "resync_notes": [],
+  "blocked": 0,
+  "allowed": 1,
+  "statuses": [
+   [
+    "after-close",
+    "session"
+   ],
+   [
+    "after-close",
+    "pre-open",
+    "session"
+   ]
+  ],
+  "start_balance": 150000.0,
+  "reports": [
+   "daily_2026-12-08.md",
+   "daily_2026-12-09.md"
+  ],
+  "decisions_rows": 24,
+  "entries_sent": [
+   [
+    "MKT",
+    "topstep-20261209-29",
+    "BUY",
+    1
+   ]
+  ],
+  "protects": 1,
+  "events_tail": [
+   "2026-12-18T20:35:25+00:00 INFO topstep ready 2026-12-08: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:26+00:00 INFO topstep Topstep MNQ 2026-12-08: 0 trades, $+0.00 after fees (paper)",
+   "2026-12-18T20:35:26+00:00 INFO topstep ready 2026-12-09: 1 x CON.F.US.MNQ.H27 on PRACTICE-REHEARSAL (signal: TopstepX MNQ bars; orders ON)",
+   "2026-12-18T20:35:26+00:00 INFO topstep entry long (QQQ 27378.75 vs UB 27333.20 / LB 26984.07, VWAP 27295.93): BUY 1 MNQH7 -> filled",
+   "2026-12-18T20:35:26+00:00 INFO topstep stop 27152.68 / target 27718.17 placed at Topstep (one cancels the other); broker-side 3:59 PM exit NOT accepted (bot closes instead)",
+   "2026-12-18T20:35:26+00:00 INFO topstep exit (signal exit 59): SELL 1 CON.F.US.MNQ.H27 -> filled",
+   "2026-12-18T20:35:26+00:00 INFO topstep closed long 1 CON.F.US.MNQ.H27 (signal exit 59): -51.75 pts, $-104.74 after fees",
+   "2026-12-18T20:35:27+00:00 INFO topstep Topstep MNQ 2026-12-09: 1 trades, $-104.74 after fees (paper)"
+  ],
+  "minutes_down": 12
+ },
+ "passed": {
+  "A": true,
+  "B": true,
+  "C": true,
+  "D": true,
+  "E": true,
+  "F": true,
+  "G": true,
+  "H": true
+ }
+}

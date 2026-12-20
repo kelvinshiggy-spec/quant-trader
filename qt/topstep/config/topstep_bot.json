@@ -1,5 +1,5 @@
 {
- "_note": "Bot limits for Topstep (ours, stricter than the firm). allowed_kinds starts as Practice only. Combine/XFA trading also needs data-local/topstep/AUTHORIZATION.json written by Kelvin AND a passed Practice self-test (qt.topstep.selftest) in the last 7 days. 'live' can never be added (Topstep bans the API on Live Funded). Evaluation profile (study 2026-12-06): 3 MNQ, firm DLL $1,000, no new entries after +$1,350 in a day, 1 MNQ after 2 losing days in a row. Funded: 1 MNQ, Standard payouts, keep $2,500 after each payout.",
+ "_note": "Bot limits for Topstep (ours, stricter than the firm). allowed_kinds starts as Practice only. Combine/XFA trading also needs data-local/topstep/AUTHORIZATION.json written by Kelvin AND a passed Practice self-test (qt.topstep.selftest) in the last 7 days. 'live' can never be added (Topstep bans the API on Live Funded). Evaluation profile (study 2026-12-06): 3 MNQ, firm DLL $1,000, no new entries after +$1,350 in a day, 1 MNQ after 2 losing days in a row. Funded: 1 MNQ, Standard payouts, keep $2,500 after each payout. 2026-12-14 (owner): Combine at 1 MNQ after day 1 (-$1,009.32); risk_allowance skip rule; scale-up tiers tested, none adopted (qt/riskadj).",
  "plan": "50K",
  "required_platform": "darwin",
  "allowed_kinds": [
@@ -55,7 +55,7 @@
  "aggregate_risk_usd": 6000,
  "contracts": {
   "practice": 1,
-  "combine": 3,
+  "combine": 1,
   "xfa": 1
  },
  "loss_days_size_cut": {
@@ -72,5 +72,16 @@
    "within_usd": 1000,
    "contracts": 1
   }
+ },
+ "risk_allowance": {
+  "_note": "Owner rule 2026-12-14: skip/size down any entry whose full worst loss (stop + 8 ticks slippage + fees) exceeds the daily room (min of firm DLL - buffer, own daily cap) and/or the MLL cushion - mll_buffer. Backtest qt/riskadj: removes nearly all failures but ~6 in 10 attempts stall (pass 36-38% vs 57-63% without). Switch: python -m qt.topstep set-skip on|off. 2026-12-14 7 PM PT owner chose OFF (trade every 1 MNQ signal).",
+  "combine": {
+   "daily_room": false,
+   "mll_cushion": false
+  }
+ },
+ "pause_below_balance_usd": {
+  "_note": "Owner agreed Dec 14 7 PM PT: below this balance the bot pauses before its next trade and waits for him (resume = Topstep_Resume.command / qt.topstep resume, which acknowledges it once).",
+  "combine": 48400
  }
 }

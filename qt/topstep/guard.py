@@ -28,7 +28,7 @@ class GuardedBroker:
 
     # pass-through, read-only
     def __getattr__(self, k):
-        if k in ("front", "label", "quote", "sleep", "position", "order", "connected", "account_summary", "bars",
+        if k in ("front", "label", "quote", "sleep", "position", "positions", "order", "connected", "account_summary", "bars",
                  "last_price", "snapshot", "clock", "account_id", "account", "tick", "contract"):
             return getattr(self.b, k)
         raise AttributeError(k)
@@ -56,10 +56,20 @@ class GuardedBroker:
         return d, acct
 
     # ------------------------------------------------------------------ orders
-    def market(self, cid: str, side: str, qty: int) -> dict:
+    def market(self, cid: str, side: str, qty: int, contract: str | None = None) -> dict:
+        """contract: an exit in a specific month (e.g. a position left in the old month after a roll). An order that
+        can only reduce that month's position is an exit; anything else is an entry and needs a registered stop."""
         sgn = 1 if side.lower() == "buy" else -1
-        pos = self.b.position()
+        pos = self.b.position(contract) if contract else self.b.position()
         purpose = "entry" if pos == 0 or (pos > 0) == (sgn > 0) else "exit"
+        if purpose == "exit" and contract:
+            # reduce-only in that month (checked here per month; the engine only sees the net of all months, which a
+            # calendar spread nets to 0): always allowed, logged like every other decision
+            n = min(int(qty), abs(int(pos)))
+            self.decisions.append((cid, "exit", True, []))
+            self.st.note(self._now(), f"ALLOW exit {cid} {sgn:+d}x{n} in {contract} (reduce-only in that month)")
+            self.st.save(self.root)
+            return self.b.market(cid, side, n, contract=contract)
         kw = {}
         if purpose == "entry":
             it = self.intent.get(cid)
@@ -73,7 +83,7 @@ class GuardedBroker:
         d, acct = self._check(cid, sgn, qty, "MKT", purpose, **kw)
         if not d.allow:
             if purpose == "entry":
-                self.notify("risk_alert", f"Topstep entry blocked: {'; '.join(d.reasons)[:300]}")
+                self.notify("entry_blocked", f"Topstep entry blocked: {'; '.join(d.reasons)[:300]}")
             return {"cid": cid, "status": "rejected", "blocked": d.reasons}
         if purpose == "entry":
             self.st.on_entry_sent(cid, self._now(), d.worst_loss)
