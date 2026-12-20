@@ -1,0 +1,30 @@
+{
+ "source": "proxy/QQQ/baseline trades 2019+",
+ "n_trades": 1864,
+ "mean": 29.12,
+ "20_trades": {
+  "sum_p5": -1074.0,
+  "sum_p10": -729.0,
+  "sum_p50": 527.0,
+  "maxdd_p95": 1876.0,
+  "maxdd_p99": 3463.0,
+  "p_sum_negative": 0.308
+ },
+ "40_trades": {
+  "sum_p5": -1301.0,
+  "sum_p10": -799.0,
+  "sum_p50": 1053.0,
+  "maxdd_p95": 2709.0,
+  "maxdd_p99": 4831.0,
+  "p_sum_negative": 0.236
+ },
+ "100_trades": {
+  "sum_p5": -923.0,
+  "sum_p10": -247.0,
+  "sum_p50": 2814.0,
+  "maxdd_p95": 4333.0,
+  "maxdd_p99": 5358.0,
+  "p_sum_negative": 0.119
+ },
+ "consec_losses_100_trades_p99": 15
+}
