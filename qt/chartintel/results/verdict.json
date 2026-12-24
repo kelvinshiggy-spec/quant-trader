@@ -1,0 +1,10 @@
+{
+ "status": "REJECTED",
+ "confirm_layer": "FAIL",
+ "ai_only_strategy": "FAIL",
+ "probabilities": "uncalibrated (OOS Brier does not beat base rate)",
+ "recommended_mode": "shadow",
+ "generated": "2026-12-05T07:11:42+00:00",
+ "protocol": "qt/chartintel/PROTOCOL.md",
+ "oos": "2021-01-01..2026-12-04"
+}

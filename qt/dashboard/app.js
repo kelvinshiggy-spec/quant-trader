@@ -413,7 +413,46 @@ async function renderBot() {
   const bf = $("#noiseFlatten"); if (bf) bf.onclick = () => go("flatten");
 }
 
-const renderers = {bot: renderBot, overview: renderOverview, daytrade: renderDaytrade, books: renderBooks, scanner: renderScanner, positions: renderPositions, guardian: renderGuardian,
+
+async function renderChartAI() {
+  const d = await api("/api/chartintel");
+  const V = d.validation || {}, vd = V.verdict || {}, L = d.live || {}, S = (V.summary || {})["1x"] || {}, S2 = (V.summary || {})["2x"] || {};
+  const n = (x, k = 2) => (x === null || x === undefined) ? "—" : (typeof x === "number" ? x.toFixed(k) : esc(String(x)));
+  const verdict = vd.status ? `<span class="${vd.status === "validated" ? "pos" : "neg"}">${esc(vd.status)}</span>` : `<span class="muted">not validated yet</span>`;
+  const sys = ["strategy_only", "confirm", "ai_only", "combined", "combined_confirm"].map((k) => ({k, ...(S[k] || {}), r2: (S2[k] || {}).mean_r}));
+  const label = {strategy_only: "16 strategies (original)", confirm: "16 + AI confirmation", ai_only: "AI only (AI_chart)", combined: "16 + AI_chart", combined_confirm: "AI-confirmed 16 + AI_chart"};
+  const recs = (L.recommendations || []).slice().reverse();
+  const snaps = Object.values(L.snapshots || {});
+  const cal = V.calibration || {}, mr = V.matched_random || {}, ch = V.champion_noise_area || {};
+  const yrs = V.yearly || {}, years = Object.keys(yrs.strategy_only || {});
+  $("#chartai").innerHTML = `
+  <div class="card"><h2>Chart intelligence</h2>
+    <p>Mode: <b>${esc(d.mode || "shadow")}</b> · Validation: ${verdict} · confirm layer <b>${esc(vd.confirm_layer || "—")}</b> · AI-only strategy <b>${esc(vd.ai_only_strategy || "—")}</b></p>
+    <p class="muted">Deterministic rules on real bars (no paid AI, no LLM decisions). Shadow = recommendations are logged and never change an order. The AI can only veto; it can never raise size or bypass the guardian. Probabilities: ${esc(vd.probabilities || "uncalibrated")}.</p></div>
+  <div class="card"><h2>Out-of-sample comparison ${esc(vd.oos || "")}</h2>
+    ${table([["System", (r) => esc(label[r.k])], ["Trades", (r) => n(r.trades, 0)], ["Net $", (r) => n(r.net_pnl, 0)], ["Mean R", (r) => n(r.mean_r, 3)],
+      ["PF", (r) => n(r.profit_factor)], ["Sharpe", (r) => n(r.sharpe_daily_ann)], ["Max DD $", (r) => n(r.max_drawdown_usd, 0)],
+      ["Win %", (r) => r.win_rate == null ? "—" : (r.win_rate * 100).toFixed(1)], ["Trades/day", (r) => n(r.trades_per_day)], ["Mean R 2x costs", (r) => n(r.r2, 3)]], sys.filter((r) => r.trades !== undefined))}
+    <p class="muted">$10,000 per trade, costs included. Matched-random filter: observed mean R ${n(mr.observed_mean_r, 3)} vs random ${n(mr.random_mean_r, 3)} (p = ${n(mr.p_value, 3)}).</p></div>
+  <div class="card"><h2>By year (mean R)</h2>${table([["Year", (y) => esc(y)], ...["strategy_only", "confirm", "ai_only"].map((k) => [label[k], (y) => n(((yrs[k] || {})[y] || {}).mean_r, 3)])], years)}</div>
+  <div class="card"><h2>Confidence calibration (out of sample)</h2>
+    <p class="muted">Score = setup quality (0-100), NOT a probability. Brier ${n(cal.oos_brier, 4)} vs base rate ${n(cal.oos_brier_base_rate, 4)} (lower is better).</p>
+    ${table([["Predicted win %", (r) => esc(r.bin)], ["Trades", (r) => n(r.n, 0)], ["Predicted", (r) => n(r.predicted * 100, 1)], ["Observed", (r) => n(r.observed * 100, 1)]], cal.reliability || [])}</div>
+  <div class="card"><h2>Frozen MNQ champion as a filter test</h2>
+    <p class="muted">${esc(ch.note || "")}</p>
+    ${table([["Set", (r) => esc(r[0])], ["Trades", (r) => n(r[1].trades, 0)], ["Mean R", (r) => n(r[1].mean_r, 3)], ["Net $", (r) => n(r[1].net_usd, 0)], ["Sharpe", (r) => n(r[1].sharpe_daily_ann)], ["Max DD $", (r) => n(r[1].max_drawdown_usd, 0)]],
+      ch.baseline_2018_2026 ? [["Champion as is", ch.baseline_2018_2026], ["With AI confirmation", ch.confirm_2018_2026]] : [])}</div>
+  <div class="card"><h2>Live recommendations (latest first)</h2>
+    ${table([["Time", (r) => esc((r.ts || "").slice(5, 16))], ["Symbol", (r) => esc(r.symbol)], ["Strategy", (r) => esc(r.strategy)], ["AI", (r) => `<span class="${r.ai_action === "NO_TRADE" ? "neg" : "pos"}">${esc(r.ai_action)}</span>`],
+      ["Score", (r) => n(r.score, 1)], ["Win prob", (r) => r.probability == null ? "uncalibrated" : (r.probability * 100).toFixed(0) + "%"], ["Entry/Stop/Target", (r) => `${n(r.entry)} / ${n(r.stop)} / ${n(r.target)}`], ["R:R", (r) => n(r.rr)],
+      ["Engine", (r) => esc(r.engine_status)], ["Why", (r) => esc((r.reasons || []).slice(0, 2).join("; "))]], recs.slice(0, 60))}</div>
+  <div class="card"><h2>Daily activity</h2>${table([["Day", (r) => esc(r.day)], ["Signals", (r) => n(r.signals, 0)], ["AI buy", (r) => n(r.ai_buy, 0)], ["AI no-trade", (r) => n(r.ai_no_trade, 0)], ["Executed", (r) => n(r.executed, 0)]], d.daily || [])}</div>
+  <div class="card"><h2>Market regime and patterns</h2>${table([["Symbol", (s) => esc(s.symbol)], ["Regime", (s) => esc(s.regime)], ["5m", (s) => esc(((s.timeframes || {})["5m"] || {}).trend || "—")],
+      ["1h", (s) => esc(((s.timeframes || {})["1h"] || {}).trend || "—")], ["Daily", (s) => esc(((s.timeframes || {})["1d"] || {}).trend || "—")],
+      ["Events", (s) => esc([...(((s.timeframes || {})["5m"] || {}).events || []), ...(s.candles || []), ...(s.chart_patterns || []), ...(s.volume_anomalies || [])].join(", ") || "—")]], snaps)}</div>`;
+}
+
+const renderers = {bot: renderBot, chartai: renderChartAI, overview: renderOverview, daytrade: renderDaytrade, books: renderBooks, scanner: renderScanner, positions: renderPositions, guardian: renderGuardian,
   tournament: renderTournament, research: renderResearch, trades: renderTrades, reports: renderReports, system: renderSystem, control: renderControl};
 // A tab that fails to load shows the reason instead of a blank page, and keeps retrying every 15 seconds.
 const reported = new Set();

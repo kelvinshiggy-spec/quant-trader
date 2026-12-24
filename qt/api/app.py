@@ -260,6 +260,31 @@ def create_app(settings=None, db: DB | None = None) -> FastAPI:
                 "forward_status": db.kv_get("daytrade_forward_last") or {},
                 "paper": {k: v for k, v in (db.kv_get("daytrade_state") or {}).items() if k in ("pos", "trades", "halted", "day")}}
 
+    @app.get("/api/chartintel")
+    def chartintel(user=Depends(auth)):
+        """Chart intelligence: live mode + recent recommendations (accepted / rejected), latest per-symbol
+        snapshots (regime, patterns), and the walk-forward validation verdict, comparison and calibration."""
+        import json as _json
+        live = db.kv_get("chartintel") or {}
+        res = Path(__file__).resolve().parent.parent / "chartintel" / "results" / "validation.json"
+        try:
+            v = _json.loads(res.read_text())
+        except (OSError, ValueError):
+            v = {}
+        recs = live.get("recommendations") or []
+        days: dict = {}
+        for r in recs:
+            d = days.setdefault((r.get("ts") or "")[:10], {"day": (r.get("ts") or "")[:10], "signals": 0, "ai_buy": 0,
+                                                            "ai_no_trade": 0, "executed": 0})
+            d["signals"] += 1
+            d["ai_buy" if r.get("ai_action") in ("BUY", "SELL") else "ai_no_trade"] += 1
+            d["executed"] += 1 if r.get("engine_status") == "EXECUTE" else 0
+        from ..chartintel.master import load_config
+        return {"mode": load_config().mode, "live": live, "daily": sorted(days.values(), key=lambda x: x["day"], reverse=True),
+                "validation": {k: v.get(k) for k in ("verdict", "criteria_confirm", "criteria_ai_only", "summary", "yearly",
+                                                     "matched_random", "calibration", "champion_noise_area", "folds",
+                                                     "per_strategy", "data")}}
+
     @app.get("/api/noise")
     def noise(user=Depends(auth)):
         """The frozen Improved Noise Area bot: live state, forward metrics, simulated challenge, milestones, gates."""

@@ -8,7 +8,7 @@ The strategy is **frozen** (owner instruction, 2026-12-02). No parameter, filter
 
 | Piece | Where it runs | What it does |
 |---|---|---|
-| NOISE sleeve (`qt/daytrade/live.py`) | Cloud VM `daytrade` container, every 15 s | 9:00 ET prep (14-day noise band, size), checks at 10:00, 10:30 ... 15:30 ET, market entries, broker stop at 2 band widths, 3-band-width target, market-on-close exit |
+| NOISE sleeve (`qt/daytrade/live.py`) | Cloud VM `daytrade` container, every 15 s | 9:00 ET prep (14-day noise band, size), checks at 10:00, 10:30 ... 15:30 ET, market entries, broker stop at 2 band widths, 3-band-width target, market exit at 15:57 ET |
 | Forward tracker (`qt/core/forward.py`) | Same container, 16:05 ET | Day record, simulated Topstep 150K challenge, daily report, weekly report (last session of the week), milestone checks |
 | Free MNQ archive (`qt/core/mnq_data.py`) | Same container, 16:25 ET | Downloads Yahoo MNQ=F 1-minute bars (last ~30 days), keeps them in `data/mnq/`, compares QQQ and MNQ decisions |
 | Dashboard "MNQ bot" tab | Cloud VM `api` container | Status, heartbeat, latest data time, position, P&L, win rate, PF, drawdown, challenge progress, checks, trades, milestones, gates, reports, kill switch |
@@ -23,10 +23,10 @@ is a futures result. Actual MNQ results need a futures platform (see section 6).
 | Control | Behaviour |
 |---|---|
 | Duplicate orders | Every order has a deterministic client order id (date + check time), so a restart can never send the same order twice. Hard cap of 12 entries a day; hitting it stops entries and raises a critical alert. |
-| Unintended positions | Every cycle the broker's QQQ position is compared with what the bot expects. 3 mismatches in a row: critical alert and the sleeve is suspended. |
+| Unintended positions | Every cycle the broker's QQQ position is compared with what the bot expects. After 3 mismatches in a row, shares the bot doesn't know about are closed at market (critical alert; booked as an execution error, not a strategy trade); a second time the same day also suspends the sleeve. If the bot thinks it holds more than the broker, the sleeve is suspended. A position is sized only from a *finished* entry order (a part-filled order is waited on; one cancelled part-filled is closed, never left behind). |
 | Stop-loss | Placed at the broker right after the fill and **confirmed** (order status read back). Not confirmed or rejected: position closed at market, sleeve suspended. If the stop later disappears it is placed once more; the second time the position is closed and the sleeve suspended. |
 | Take-profit | Watched against the live quote every 15 s; touching it sends a market exit (Alpaca can't hold a stop and a limit on the same shares). |
-| Flat by the close | Market-on-close order at 15:49 ET (market order if later). A refused close order is replaced with a market order. Any position still open at 16:03 is a critical incident and is closed at the next open. |
+| Flat by the close | Plain market order at 15:57 ET (Alpaca paper let market-on-close orders expire on Dec 3 and 4). A close order the broker drops is sent again at market, up to twice, before 16:00. Any position still open at 16:03 is a critical incident and is closed at the next open. |
 | Stale data | No bar for 3+ minutes and no quote: the check is skipped and logged. The heartbeat shows the newest data timestamp. |
 | Daily loss | All day-trading sleeves together: -$1,000 flattens and stops for the day. |
 | Simulated prop max loss | Topstep 150K: $4,500 end-of-day trailing, breached in real time. Touching it intraday flattens the sleeve for the day; the attempt is recorded as failed and a new one starts. |
