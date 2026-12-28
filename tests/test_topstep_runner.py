@@ -179,3 +179,26 @@ def test_resync_never_hides_a_real_position(tmp_path):
     r.step()
     assert st.expected_position == 0 and not any("RE-SYNC" in x for _, x in st.log)
     assert fb.sent == [] or fb.sent[0][0] != "MKT" or fb.sent[0][2] == "SELL"   # never adds to it
+
+
+def test_setup_cut_off_by_a_dead_network_is_retried(tmp_path):
+    """2026-12-28: the Mac woke before the network; the failed setup was saved half-done and never retried."""
+    import pytest
+    fb, r, st = setup(tmp_path)
+    at = lambda h, m: dt.datetime.combine(DAY, dt.time(h, m, 5), ET).astimezone(UTC)  # noqa: E731
+    real, fb.now = r.bars, at(14, 10)
+
+    def dead(*a, **k):
+        raise ConnectionError("no network")
+    r.bars = dead
+    for _ in range(3):
+        with pytest.raises(ConnectionError):
+            r.step()
+    r.bars, fb.now = real, at(14, 11)
+    assert r.step() == "session" and "sigma" in r.load()["day"]
+    fb.now = at(14, 30)
+    r.step()
+    assert [x[0] for x in fb.sent] == ["MKT", "PROTECT"]              # the next check trades normally
+    n = len(r.load()["day"]["checks"])
+    r.step()
+    assert len(r.load()["day"]["checks"]) == n                        # set up once, not on every step

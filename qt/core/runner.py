@@ -460,8 +460,16 @@ class NoiseRunner:
             self._flat_at = close_ - dt.timedelta(minutes=1)
             if now < open_ + dt.timedelta(minutes=1):
                 return "pre-open"
-            if (st.get("day") or {}).get("date") != str(today):
-                self.prep(st, today, open_, close_)
+            D = st.get("day") or {}
+            # no sigma and no skip reason = the setup was cut off (2026-12-28: the Mac woke before the network, the bar
+            # request failed after the empty day was saved, and nothing retried it, so the whole day could not trade)
+            if D.get("date") != str(today) or ("sigma" not in D and not D.get("skip")):
+                try:
+                    self.prep(st, today, open_, close_)
+                except Exception:  # noqa: BLE001 - retried on the next step; an open position is still managed below
+                    if not st.get("pos"):
+                        raise
+                    log.exception("daily setup failed; retrying on the next step")
                 self._guard(st, "reconcile", self.reconcile, st, today)
             self._guard(st, "sync", self.sync, st, today)
             D = st["day"]
