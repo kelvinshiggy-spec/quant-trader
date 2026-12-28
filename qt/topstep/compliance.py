@@ -91,6 +91,7 @@ class ComplianceEngine:
         self.bot = bot or load_json("topstep_bot.json")
         self.news = news or load_json("news_calendar.json")
         self.env = os.environ if env is None else env
+        self.limit_ref: tuple[str, float] | None = None    # (NY date, prior session's close), set by the runner
         raw = rules_text if rules_text is not None else json.dumps(self.rules, sort_keys=True)
         self.rules_sha = hashlib.sha256(raw.encode()).hexdigest()[:16]
 
@@ -148,6 +149,21 @@ class ComplianceEngine:
                 if t0 <= d <= t1:
                     return ev
         return None
+
+    # ---------------------------------------------------------------- CME price limits (Topstep's 2% rule)
+    def limit_cfg(self) -> dict | None:
+        """bot config "price_limit" when switched on, else None. During the strategy's hours CME's MNQ limits are
+        downside only (-7%, then -13% and -20%, from the prior day's 3:00 PM CT price) and Topstep prohibits holding
+        a position within 2% of one, i.e. from -5%. We stay out from there down, at every deeper level too."""
+        pl = self.bot.get("price_limit") or {}
+        return pl if pl.get("enabled") else None
+
+    def limit_move(self, now: dt.datetime, px: float | None) -> float | None:
+        """Price vs the prior session's close, or None when that close is not known for today."""
+        r = self.limit_ref
+        if not r or not px or not r[1] or r[0] != now.astimezone(ET).date().isoformat():
+            return None
+        return float(px) / float(r[1]) - 1
 
     def session_ok(self, now: dt.datetime) -> tuple[bool, str]:
         e = now.astimezone(ET)
@@ -268,6 +284,13 @@ class ComplianceEngine:
         stale = float(self.bot.get("stale_data_s", 90))
         need(mkt.last is not None and mkt.last_at is not None and (now - mkt.last_at).total_seconds() <= stale,
              "market_data_fresh", f"last price older than {stale:.0f}s or missing")
+        pl = self.limit_cfg()
+        if pl and not (self.bot.get("selftest_any_time") and acct.kind == "practice"):
+            mv = self.limit_move(now, mkt.last)
+            need(mv is not None, "price_limit_known", "yesterday's close is unknown: cannot rule out a CME price limit")
+            if mv is not None:
+                need(mv > float(pl["no_entry_at"]), "price_limit",
+                     f"MNQ is {mv:+.2%} from yesterday's close, too near the CME price limit (Topstep 2% rule)")
         need(acct.balance is not None and acct.balance_at is not None and
              (now - acct.balance_at).total_seconds() <= float(self.bot.get("stale_account_s", 60)),
              "account_fresh", "account balance unknown or stale")

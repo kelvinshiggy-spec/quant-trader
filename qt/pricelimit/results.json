@@ -1,0 +1,1172 @@
+{
+ "sessions": 2744,
+ "from": "2016-01-25",
+ "to": "2026-12-24",
+ "off": {
+  "trades": 2571,
+  "usd": 35977,
+  "usd_today": 70133,
+  "worst_day_today": -2521,
+  "max_dd_today": 5961,
+  "events": 0,
+  "event_days": 0,
+  "blocked": 0,
+  "closed": 0
+ },
+ "simple": {
+  "trades": 2565,
+  "usd": 35518,
+  "usd_today": 71236,
+  "worst_day_today": -2226,
+  "max_dd_today": 5961,
+  "events": 70,
+  "event_days": 18,
+  "blocked": 54,
+  "closed": 16,
+  "by_day": {
+   "2018-10-24": {
+    "off": 2375,
+    "with_check": 2442,
+    "diff": 67
+   },
+   "2020-03-11": {
+    "off": 373,
+    "with_check": 512,
+    "diff": 139
+   },
+   "2020-03-12": {
+    "off": 593,
+    "with_check": 0,
+    "diff": -593
+   },
+   "2020-03-18": {
+    "off": -2521,
+    "with_check": 0,
+    "diff": 2521
+   },
+   "2020-06-11": {
+    "off": 997,
+    "with_check": 932,
+    "diff": -65
+   },
+   "2020-09-03": {
+    "off": 2243,
+    "with_check": 2265,
+    "diff": 22
+   },
+   "2022-01-24": {
+    "off": -105,
+    "with_check": -150,
+    "diff": -46
+   },
+   "2022-05-05": {
+    "off": 1350,
+    "with_check": 1122,
+    "diff": -228
+   },
+   "2022-05-18": {
+    "off": 917,
+    "with_check": 947,
+    "diff": 30
+   },
+   "2022-06-13": {
+    "off": -122,
+    "with_check": -147,
+    "diff": -25
+   },
+   "2022-06-16": {
+    "off": -595,
+    "with_check": -191,
+    "diff": 403
+   },
+   "2022-09-13": {
+    "off": 993,
+    "with_check": 571,
+    "diff": -421
+   },
+   "2025-04-03": {
+    "off": -44,
+    "with_check": 0,
+    "diff": 44
+   },
+   "2025-04-04": {
+    "off": 533,
+    "with_check": 285,
+    "diff": -248
+   },
+   "2025-04-10": {
+    "off": -108,
+    "with_check": 696,
+    "diff": 803
+   },
+   "2026-06-05": {
+    "off": 1306,
+    "with_check": 1557,
+    "diff": 251
+   },
+   "2026-11-05": {
+    "off": 1429,
+    "with_check": 435,
+    "diff": -994
+   },
+   "2026-11-20": {
+    "off": 2071,
+    "with_check": 1513,
+    "diff": -558
+   }
+  },
+  "events_list": [
+   {
+    "date": "2018-10-24",
+    "m": 389,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0477
+   },
+   {
+    "date": "2020-03-11",
+    "m": 295,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0463
+   },
+   {
+    "date": "2020-03-11",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.047
+   },
+   {
+    "date": "2020-03-11",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.046
+   },
+   {
+    "date": "2020-03-11",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0494
+   },
+   {
+    "date": "2020-03-12",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0817
+   },
+   {
+    "date": "2020-03-18",
+    "m": 270,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0727
+   },
+   {
+    "date": "2020-03-18",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0784
+   },
+   {
+    "date": "2020-03-18",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.071
+   },
+   {
+    "date": "2020-06-11",
+    "m": 355,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0478
+   },
+   {
+    "date": "2020-06-11",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0473
+   },
+   {
+    "date": "2020-09-03",
+    "m": 126,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0459
+   },
+   {
+    "date": "2020-09-03",
+    "m": 182,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0479
+   },
+   {
+    "date": "2020-09-03",
+    "m": 210,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0506
+   },
+   {
+    "date": "2020-09-03",
+    "m": 240,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0452
+   },
+   {
+    "date": "2020-09-03",
+    "m": 270,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0503
+   },
+   {
+    "date": "2020-09-03",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0499
+   },
+   {
+    "date": "2020-09-03",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0555
+   },
+   {
+    "date": "2020-09-03",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0602
+   },
+   {
+    "date": "2022-01-24",
+    "m": 168,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0491
+   },
+   {
+    "date": "2022-05-05",
+    "m": 120,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0454
+   },
+   {
+    "date": "2022-05-05",
+    "m": 150,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0509
+   },
+   {
+    "date": "2022-05-05",
+    "m": 180,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0465
+   },
+   {
+    "date": "2022-05-05",
+    "m": 210,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0463
+   },
+   {
+    "date": "2022-05-05",
+    "m": 240,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0466
+   },
+   {
+    "date": "2022-05-05",
+    "m": 270,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0515
+   },
+   {
+    "date": "2022-05-05",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.055
+   },
+   {
+    "date": "2022-05-05",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0526
+   },
+   {
+    "date": "2022-05-05",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0598
+   },
+   {
+    "date": "2022-05-18",
+    "m": 264,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0474
+   },
+   {
+    "date": "2022-05-18",
+    "m": 270,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0466
+   },
+   {
+    "date": "2022-05-18",
+    "m": 304,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0477
+   },
+   {
+    "date": "2022-05-18",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0504
+   },
+   {
+    "date": "2022-05-18",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0514
+   },
+   {
+    "date": "2022-06-13",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0452
+   },
+   {
+    "date": "2022-06-16",
+    "m": 320,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0474
+   },
+   {
+    "date": "2022-06-16",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0457
+   },
+   {
+    "date": "2022-09-13",
+    "m": 323,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0476
+   },
+   {
+    "date": "2022-09-13",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0476
+   },
+   {
+    "date": "2022-09-13",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0523
+   },
+   {
+    "date": "2025-04-03",
+    "m": 90,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0494
+   },
+   {
+    "date": "2025-04-03",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0513
+   },
+   {
+    "date": "2025-04-04",
+    "m": 77,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0479
+   },
+   {
+    "date": "2025-04-04",
+    "m": 171,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0476
+   },
+   {
+    "date": "2025-04-04",
+    "m": 180,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0488
+   },
+   {
+    "date": "2025-04-04",
+    "m": 210,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0493
+   },
+   {
+    "date": "2025-04-04",
+    "m": 240,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0513
+   },
+   {
+    "date": "2025-04-04",
+    "m": 281,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0469
+   },
+   {
+    "date": "2025-04-04",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.054
+   },
+   {
+    "date": "2025-04-04",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0561
+   },
+   {
+    "date": "2025-04-04",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0497
+   },
+   {
+    "date": "2025-04-10",
+    "m": 141,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0472
+   },
+   {
+    "date": "2025-04-10",
+    "m": 150,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0512
+   },
+   {
+    "date": "2025-04-10",
+    "m": 180,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0652
+   },
+   {
+    "date": "2025-04-10",
+    "m": 210,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0496
+   },
+   {
+    "date": "2025-04-10",
+    "m": 240,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0511
+   },
+   {
+    "date": "2026-06-05",
+    "m": 347,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0474
+   },
+   {
+    "date": "2026-11-05",
+    "m": 60,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0469
+   },
+   {
+    "date": "2026-11-05",
+    "m": 90,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0558
+   },
+   {
+    "date": "2026-11-05",
+    "m": 150,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0495
+   },
+   {
+    "date": "2026-11-05",
+    "m": 180,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0536
+   },
+   {
+    "date": "2026-11-05",
+    "m": 210,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0573
+   },
+   {
+    "date": "2026-11-05",
+    "m": 240,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0575
+   },
+   {
+    "date": "2026-11-05",
+    "m": 270,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0561
+   },
+   {
+    "date": "2026-11-05",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0581
+   },
+   {
+    "date": "2026-11-05",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0506
+   },
+   {
+    "date": "2026-11-05",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0584
+   },
+   {
+    "date": "2026-11-20",
+    "m": 301,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0472
+   },
+   {
+    "date": "2026-11-20",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0466
+   },
+   {
+    "date": "2026-11-20",
+    "m": 360,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0513
+   }
+  ]
+ },
+ "strict": {
+  "trades": 2579,
+  "usd": 35422,
+  "usd_today": 69222,
+  "worst_day_today": -2521,
+  "max_dd_today": 5961,
+  "events": 54,
+  "event_days": 14,
+  "blocked": 39,
+  "closed": 15,
+  "by_day": {
+   "2020-03-11": {
+    "off": 373,
+    "with_check": 196,
+    "diff": -178
+   },
+   "2020-06-11": {
+    "off": 997,
+    "with_check": 1031,
+    "diff": 34
+   },
+   "2020-09-03": {
+    "off": 2243,
+    "with_check": 1762,
+    "diff": -481
+   },
+   "2022-01-24": {
+    "off": -105,
+    "with_check": -150,
+    "diff": -46
+   },
+   "2022-05-05": {
+    "off": 1350,
+    "with_check": 551,
+    "diff": -799
+   },
+   "2022-05-18": {
+    "off": 917,
+    "with_check": 836,
+    "diff": -80
+   },
+   "2022-06-16": {
+    "off": -595,
+    "with_check": -191,
+    "diff": 403
+   },
+   "2022-09-13": {
+    "off": 993,
+    "with_check": 728,
+    "diff": -265
+   },
+   "2025-04-03": {
+    "off": -44,
+    "with_check": 117,
+    "diff": 160
+   },
+   "2025-04-04": {
+    "off": 533,
+    "with_check": 909,
+    "diff": 376
+   },
+   "2025-04-10": {
+    "off": -108,
+    "with_check": 696,
+    "diff": 803
+   },
+   "2026-06-05": {
+    "off": 1306,
+    "with_check": 1557,
+    "diff": 251
+   },
+   "2026-11-05": {
+    "off": 1429,
+    "with_check": 727,
+    "diff": -702
+   },
+   "2026-11-20": {
+    "off": 2071,
+    "with_check": 1682,
+    "diff": -389
+   }
+  },
+  "events_list": [
+   {
+    "date": "2020-03-11",
+    "m": 295,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0463
+   },
+   {
+    "date": "2020-03-11",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.047
+   },
+   {
+    "date": "2020-03-11",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.046
+   },
+   {
+    "date": "2020-06-11",
+    "m": 355,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0478
+   },
+   {
+    "date": "2020-09-03",
+    "m": 126,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0459
+   },
+   {
+    "date": "2020-09-03",
+    "m": 182,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0479
+   },
+   {
+    "date": "2020-09-03",
+    "m": 210,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0506
+   },
+   {
+    "date": "2020-09-03",
+    "m": 240,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0452
+   },
+   {
+    "date": "2020-09-03",
+    "m": 270,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0503
+   },
+   {
+    "date": "2020-09-03",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0499
+   },
+   {
+    "date": "2020-09-03",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0555
+   },
+   {
+    "date": "2022-01-24",
+    "m": 168,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0491
+   },
+   {
+    "date": "2022-05-05",
+    "m": 120,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0454
+   },
+   {
+    "date": "2022-05-05",
+    "m": 150,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0509
+   },
+   {
+    "date": "2022-05-05",
+    "m": 180,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0465
+   },
+   {
+    "date": "2022-05-05",
+    "m": 210,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0463
+   },
+   {
+    "date": "2022-05-05",
+    "m": 240,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0466
+   },
+   {
+    "date": "2022-05-05",
+    "m": 270,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0515
+   },
+   {
+    "date": "2022-05-05",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.055
+   },
+   {
+    "date": "2022-05-05",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0526
+   },
+   {
+    "date": "2022-05-18",
+    "m": 264,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0474
+   },
+   {
+    "date": "2022-05-18",
+    "m": 270,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0466
+   },
+   {
+    "date": "2022-05-18",
+    "m": 304,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0477
+   },
+   {
+    "date": "2022-05-18",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0504
+   },
+   {
+    "date": "2022-06-16",
+    "m": 320,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0474
+   },
+   {
+    "date": "2022-06-16",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0457
+   },
+   {
+    "date": "2022-09-13",
+    "m": 323,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0476
+   },
+   {
+    "date": "2022-09-13",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0476
+   },
+   {
+    "date": "2025-04-03",
+    "m": 90,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0494
+   },
+   {
+    "date": "2025-04-04",
+    "m": 77,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0479
+   },
+   {
+    "date": "2025-04-04",
+    "m": 171,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0476
+   },
+   {
+    "date": "2025-04-04",
+    "m": 180,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0488
+   },
+   {
+    "date": "2025-04-04",
+    "m": 210,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0493
+   },
+   {
+    "date": "2025-04-04",
+    "m": 240,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0513
+   },
+   {
+    "date": "2025-04-04",
+    "m": 281,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0469
+   },
+   {
+    "date": "2025-04-04",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.054
+   },
+   {
+    "date": "2025-04-04",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0561
+   },
+   {
+    "date": "2025-04-10",
+    "m": 141,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0472
+   },
+   {
+    "date": "2025-04-10",
+    "m": 150,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0512
+   },
+   {
+    "date": "2025-04-10",
+    "m": 180,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0652
+   },
+   {
+    "date": "2025-04-10",
+    "m": 210,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0496
+   },
+   {
+    "date": "2025-04-10",
+    "m": 240,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0511
+   },
+   {
+    "date": "2026-06-05",
+    "m": 347,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0474
+   },
+   {
+    "date": "2026-11-05",
+    "m": 60,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0469
+   },
+   {
+    "date": "2026-11-05",
+    "m": 90,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0558
+   },
+   {
+    "date": "2026-11-05",
+    "m": 150,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0495
+   },
+   {
+    "date": "2026-11-05",
+    "m": 180,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0536
+   },
+   {
+    "date": "2026-11-05",
+    "m": 210,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0573
+   },
+   {
+    "date": "2026-11-05",
+    "m": 240,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0575
+   },
+   {
+    "date": "2026-11-05",
+    "m": 270,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0561
+   },
+   {
+    "date": "2026-11-05",
+    "m": 300,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0581
+   },
+   {
+    "date": "2026-11-05",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0506
+   },
+   {
+    "date": "2026-11-20",
+    "m": 301,
+    "what": "trade closed",
+    "side": -1,
+    "move": -0.0472
+   },
+   {
+    "date": "2026-11-20",
+    "m": 330,
+    "what": "entry blocked",
+    "side": -1,
+    "move": -0.0466
+   }
+  ]
+ },
+ "check_vs_champion_csv": {
+  "csv_legs": 2557,
+  "csv_usd": 34511,
+  "replay_legs": 2562,
+  "replay_usd": 34605
+ },
+ "held_in_zone_without_check": [
+  {
+   "date": "2020-03-11",
+   "side": -1,
+   "minutes": 21,
+   "usd_today": 373
+  },
+  {
+   "date": "2020-09-03",
+   "side": -1,
+   "minutes": 98,
+   "usd_today": 795
+  },
+  {
+   "date": "2022-05-05",
+   "side": -1,
+   "minutes": 121,
+   "usd_today": 228
+  },
+  {
+   "date": "2022-05-18",
+   "side": -1,
+   "minutes": 9,
+   "usd_today": 917
+  },
+  {
+   "date": "2022-09-13",
+   "side": -1,
+   "minutes": 13,
+   "usd_today": 751
+  },
+  {
+   "date": "2025-04-03",
+   "side": -1,
+   "minutes": 6,
+   "usd_today": -160
+  },
+  {
+   "date": "2025-04-04",
+   "side": -1,
+   "minutes": 3,
+   "usd_today": -661
+  },
+  {
+   "date": "2025-04-04",
+   "side": -1,
+   "minutes": 114,
+   "usd_today": 1193
+  },
+  {
+   "date": "2025-04-10",
+   "side": -1,
+   "minutes": 24,
+   "usd_today": 1609
+  },
+  {
+   "date": "2025-04-10",
+   "side": -1,
+   "minutes": 32,
+   "usd_today": -1238
+  },
+  {
+   "date": "2025-04-10",
+   "side": -1,
+   "minutes": 9,
+   "usd_today": -519
+  },
+  {
+   "date": "2026-11-05",
+   "side": -1,
+   "minutes": 10,
+   "usd_today": 730
+  },
+  {
+   "date": "2026-11-05",
+   "side": -1,
+   "minutes": 16,
+   "usd_today": -525
+  },
+  {
+   "date": "2026-11-05",
+   "side": -1,
+   "minutes": 202,
+   "usd_today": 790
+  },
+  {
+   "date": "2026-11-20",
+   "side": -1,
+   "minutes": 12,
+   "usd_today": 430
+  }
+ ]
+}

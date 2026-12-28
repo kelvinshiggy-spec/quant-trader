@@ -270,7 +270,62 @@ class TopstepRunner(NoiseRunner):
                 self.event("warning", "re-synced with TopstepX: " + n)
             s.save(self.ad.root)
 
+    # ------------------------------------------------------------ CME price limit (Topstep's 2% rule), off by default
+    _ref_try: dt.datetime | None = None
+
+    def _limit_reference(self, today):
+        """MNQ's last price before the previous NYSE session closed (4:00 PM ET, earlier on a short day): within a few
+        points of CME's 3:00 PM CT reference price, and from the same contract the bot trades today."""
+        for back in range(1, 11):
+            s = self.sessions(today - dt.timedelta(days=back))
+            if s:
+                b = self.bars(s[1] - dt.timedelta(minutes=10), s[1])
+                b = b[b["t"] < s[1]] if b is not None and len(b) else b
+                return float(b.sort_values("t")["c"].iloc[-1]) if b is not None and len(b) else None
+        return None
+
+    def _limit_watch(self, st, today):
+        """Gives the compliance engine today's reference price (it refuses entries near a limit, or when the reference
+        is unknown) and closes an open position before it is inside the 2% zone. A close the broker refuses is retried."""
+        e, D = self.ad.e, st["day"]
+        pl = e.limit_cfg()
+        if not pl:
+            return
+        now = self.clock()
+        if not D.get("limit_ref") and not (self._ref_try and (now - self._ref_try).total_seconds() < 60):
+            self._ref_try = now
+            D["limit_ref"] = self._limit_reference(today)
+            if D["limit_ref"]:
+                self.event("info", f"price limit check ON: yesterday's close {D['limit_ref']:.2f}")
+            elif not D.get("limit_ref_warned"):
+                D["limit_ref_warned"] = True
+                self.event("warning", "price limit check: yesterday's close not available; no new trades until it is")
+        e.limit_ref = (str(today), D["limit_ref"]) if D.get("limit_ref") else None
+        p = st.get("pos")
+        if not p or p.get("status") != "open" or p.get("day") != str(today):
+            return
+        n = int(p.get("limit_tries", 0))
+        if p.get("exit_cid"):
+            if not (n and (self.ad.order(p["exit_cid"]) or {}).get("status") in ("canceled", "rejected")):
+                return
+            p.pop("exit_cid")                                   # our stop is already canceled: never leave it open
+        else:
+            mv = e.limit_move(now, self._mark())
+            if mv is None or mv > float(pl["close_at"]):
+                return
+            self.event("critical", f"MNQ is {mv:+.2%} from yesterday's close, near the CME price limit: closing the trade "
+                                   "(Topstep does not allow holding within 2% of a limit)")
+        p["limit_tries"] = n + 1
+        self._close(st, "price limit", f"pl{n + 1}")
+
     def sync(self, st, today):
+        try:
+            self._limit_watch(st, today)
+        except Exception as ex:  # noqa: BLE001 - never stop the normal stop/target handling below
+            log.warning("price limit check failed: %s", ex)
+        return self._sync_firm(st, today)
+
+    def _sync_firm(self, st, today):
         """Recognises a position Topstep closed itself (2026-12-14: the firm Daily Loss Limit liquidated the short and
         canceled our stop; the bot saw 'stop lost', booked no price, under-counted the day by ~$390 and suspended).
         When our stop is canceled, none of our legs filled, no exit of ours is working and the account is FLAT, the

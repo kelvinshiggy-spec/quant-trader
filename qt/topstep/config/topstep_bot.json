@@ -83,5 +83,11 @@
  "pause_below_balance_usd": {
   "_note": "Owner agreed Dec 14 7 PM PT: below this balance the bot pauses before its next trade and waits for him (resume = Topstep_Resume.command / qt.topstep resume, which acknowledges it once).",
   "combine": 48400
+ },
+ "price_limit": {
+  "_note": "Topstep prohibits holding a position within 2% of a CME price limit (help.topstep.com 8284225). In the strategy's hours MNQ's limits are -7% / -13% / -20% from the prior day's close, downside only, so the zone starts at -5%. When enabled: no new trade at no_entry_at or lower, an open trade is closed at close_at or lower. OFF until Kelvin approves it (it changes when the bot can trade); study: qt/pricelimit.",
+  "enabled": false,
+  "no_entry_at": -0.045,
+  "close_at": -0.0475
  }
 }

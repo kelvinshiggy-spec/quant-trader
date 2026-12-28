@@ -116,6 +116,11 @@ def main():
     nb = {**botc, "selftest_any_time": False}
     must_block("tier1_news_window", ComplianceEngine(bot=nb, env=env).check(
         good, A, Market(px, fomc, connected=True, last_api_ok_at=fomc), st, fomc), "tier1_news")
+    if e.limit_cfg():                                 # only once the owner has switched the price-limit check on
+        e_lim, noon = ComplianceEngine(bot=nb, env=env), dt.datetime(2026, 12, 8, 17, 0, tzinfo=dt.timezone.utc)
+        e_lim.limit_ref = ("2026-12-08", px / 0.95)
+        must_block("price_limit_zone", e_lim.check(
+            good, A, Market(px, noon, connected=True, last_api_ok_at=noon), st, noon), "price_limit:")
     g = GuardedBroker(b, e, st, root=ROOT)
     r = g.market(f"{tag}-g1", "BUY", 1)              # through the real guard with no registered stop
     rec("guard_refuses_entry_without_stop", r.get("status") == "rejected", r)
